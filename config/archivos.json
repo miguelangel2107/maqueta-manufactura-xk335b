@@ -197,6 +197,16 @@
     "descripcion": "Revisión física de la planta, inventario de equipos y mapeo de E/S de las CPU.",
     "orden": 2
   },
+  "semestres/2026_II/informes/Informe_Laboratorio_2.pdf": {
+    "titulo": "Informe del Laboratorio 2 - P&ID, planos eléctricos y mockups",
+    "descripcion": "Normalización de los P&ID (ISA 5.1), planos eléctricos (IEC) y mockups de las pantallas del HMI y del ERP.",
+    "orden": 3
+  },
+  "semestres/2026_II/informes/Informe_Laboratorio_3.pdf": {
+    "titulo": "Informe del Laboratorio 3 - Git y modelo relacional",
+    "descripcion": "Control de versiones con Git y modelo entidad-relación de la base de datos de la planta.",
+    "orden": 4
+  },
   "semestres/2026_II/base-de-datos/": {
     "descripcion": "Scripts de prueba. Se reemplazarán por los del grupo de ETN-1000.",
     "orden": 1000

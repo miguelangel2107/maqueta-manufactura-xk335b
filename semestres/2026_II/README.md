@@ -31,6 +31,7 @@ En este semestre se sumó un brazo de 4 grados de libertad como sexta estación.
 |-----------------------|-----------|
 | `guias/`              | Guías de laboratorio 1 a 8. |
 | `ingenieria-inversa/` | Informe del laboratorio 1. |
+| `informes/`           | Informes de los laboratorios 2 y 3. |
 | `diagnostico-kaizen/` | Fotos de las fallas encontradas en la planta. |
 | `diagramas-bloques/`  | Diagramas de bloques de cada unidad. |
 | `planos/`             | P&ID, planos eléctricos y mockups de las pantallas del HMI y del ERP. |
