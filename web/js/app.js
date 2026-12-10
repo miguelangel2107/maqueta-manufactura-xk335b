@@ -120,12 +120,15 @@
   function pintarInicio() {
     const visibles = ARCHIVOS.filter(a => !a.recurso);
     const cuenta = f => visibles.filter(f).length;
+    // Accesos directos a lo principal del semestre
+    const s = 'semestres/' + C.actual;
     $('#stats').innerHTML = [
-      [C.semestres.length, 'Semestres'],
-      [visibles.length, 'Archivos'],
-      [cuenta(a => a.categoria === 'programa'), 'Programas'],
-      [cuenta(a => a.categoria === 'datasheet'), 'Datasheets']
-    ].map(([n, t]) => `<div class="stat"><b>${n}</b><span>${t}</span></div>`).join('');
+      ['simulador.html', 'Simulador 3D', 'Recorrido de una pieza por las cinco unidades'],
+      ['#galeria', 'Exposiciones', 'Diapositivas de las defensas de laboratorio'],
+      [`#repositorio/${s}/transferencia`, 'Función de transferencia', 'Identificación de la unidad de transporte'],
+      ['#codigos', 'Programas Micro/WIN', 'Proyectos de los PLC de cada unidad'],
+      [`#repositorio/${s}/planos/autocad-electrical`, 'Planos eléctricos', 'AutoCAD Electrical de toda la planta']
+    ].map(([href, t, d]) => `<a class="acceso" href="${href}"><strong>${t}</strong><span>${d}</span></a>`).join('');
 
     $('#unidades').innerHTML = C.estaciones.map(e => `
       <button class="unit" data-est="${e.id}">

@@ -360,10 +360,6 @@
     "titulo": "Placa armada",
     "orden": 4
   },
-  "semestres/2026_II/circuito-encoder/05_prototipo_terminado.jpg": {
-    "titulo": "Prototipo terminado",
-    "orden": 5
-  },
   "semestres/2026_II/circuito-encoder/PCB_cara_cobre_pulsos.pdf": {
     "titulo": "PCB - cara de cobre (Proteus)",
     "orden": 6,

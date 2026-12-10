@@ -152,13 +152,16 @@ main { flex: 1; width: 100%; max-width: 1320px; margin: 0 auto; padding: 1.75rem
 .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
 .btn-sm { padding: 0.4rem 0.7rem; font-size: 0.8rem; }
 
-.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.9rem; margin-top: 1.1rem; }
-.stat {
+.stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.9rem; margin-top: 1.1rem; }
+.acceso {
+  display: flex; flex-direction: column; gap: 0.25rem; text-decoration: none;
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md);
-  padding: 0.95rem 1.1rem;
+  padding: 0.9rem 1.05rem; transition: border-color 0.15s, box-shadow 0.15s;
 }
-.stat b { display: block; font-family: var(--mono); font-size: 1.55rem; color: var(--blue); line-height: 1.2; }
-.stat span { font-size: 0.76rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.acceso:hover { border-color: var(--blue); box-shadow: var(--shadow-md); }
+.acceso strong { color: var(--blue); font-size: 0.98rem; }
+.acceso strong::after { content: ' →'; }
+.acceso span { font-size: 0.8rem; color: var(--muted); line-height: 1.35; }
 
 .units { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.8rem; }
 .unit {
@@ -472,6 +475,7 @@ footer { border-top: 1px solid var(--border); background: var(--surface); margin
 /* ---------- Responsive ---------- */
 @media (max-width: 1100px) {
   .units { grid-template-columns: repeat(3, 1fr); }
+  .stats { grid-template-columns: repeat(3, 1fr); }
 }
 @media (max-width: 900px) {
   .hero { grid-template-columns: 1fr; padding: 1.4rem; }
