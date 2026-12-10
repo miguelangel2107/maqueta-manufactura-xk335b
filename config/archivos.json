@@ -208,8 +208,7 @@
     "orden": 4
   },
   "semestres/2026_II/base-de-datos/": {
-    "descripcion": "Scripts de prueba. Se reemplazarán por los del grupo de ETN-1000.",
-    "orden": 1000
+    "descripcion": "Base de datos de la planta (ETN-1000): esquema relacional del Lab 3, estructura de telemetría y lógica del servidor en PL/pgSQL de los Labs 4 y 5."
   },
   "semestres/2026_II/scada-web/index.html": {
     "titulo": "SCADA web de la celda",

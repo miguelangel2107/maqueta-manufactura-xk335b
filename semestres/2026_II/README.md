@@ -43,7 +43,4 @@ En este semestre se sumó un brazo de 4 grados de libertad como sexta estación.
 | `scada-web/`          | SCADA de la celda en el navegador, conectado al PLC de Transporte por Modbus RTU. |
 | `configuracion/`      | Configuración del variador PI9100, protocolo PPI, mapa de memoria y funcionamiento de la celda. |
 | `transferencia/`      | Identificación y función de transferencia de la unidad de transporte, con MATLAB y Simulink. |
-| `redes-petri/`        | Redes de Petri de la secuencia de cada unidad. |
-| `base-de-datos/`      | Esquema y scripts de la base de datos. |
-| `redes-industriales/` | Comunicación entre los PLC, el variador y el SCADA. |
-| `erp/`                | Sistema ERP de la planta. |
+| `base-de-datos/`      | Esquema relacional, estructura de telemetría y lógica del servidor (ETN-1000). |
