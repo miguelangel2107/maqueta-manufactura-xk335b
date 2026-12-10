@@ -39,7 +39,7 @@ En este semestre se sumó un brazo de 4 grados de libertad como sexta estación.
 | `circuito-encoder/`   | Esquemático, PCB y fotos de la placa que lee el encoder del servo de transporte. |
 | `mapeo-hardware/`     | Entradas y salidas de cada PLC. |
 | `programas-plc/`      | Proyectos Micro/WIN de las cinco unidades. |
-| `hmi-centro-control/` | Pantallas y proyectos del HMI MCGS y el Centro de Control. |
+| `hmi-centro-control/` | Proyectos del HMI MCGS y el Centro de Control. |
 | `scada-web/`          | SCADA de la celda en el navegador, conectado al PLC de Transporte por Modbus RTU. |
 | `configuracion/`      | Configuración del variador PI9100, protocolo PPI, mapa de memoria y funcionamiento de la celda. |
 | `transferencia/`      | Identificación y función de transferencia de la unidad de transporte, con MATLAB y Simulink. |

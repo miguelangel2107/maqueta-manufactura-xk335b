@@ -51,7 +51,7 @@ Sirve para conocer el SCADA sin el PLC. En *Diagnóstico* hay botones para simul
 
 ## 4. Mandos y seguridad
 
-- **Marcha** equivale al SB1 de Transporte en Automático. Rearma las estaciones que esperan rearme y les envía la orden de marcha. Con un solo clic arranca toda la celda.
+- **Marcha** equivale al SB1 de Transporte en Automático. Rearma las estaciones que esperan rearme y les envía la orden de marcha.
 - **SB1 / SB2 virtuales** (ventana Transporte) hacen exactamente lo mismo que los pulsadores físicos. La primera vez piden confirmación, porque la máquina se mueve.
 - Toda escritura de cotas y parámetros pide confirmación. El PLC la valida y, si el valor está fuera de rango, lo rechaza y el campo vuelve al valor vigente.
 - **El SCADA no sustituye a las setas de emergencia.** Cerrar el navegador o desconectar el cable no detiene la producción.
@@ -78,7 +78,7 @@ No usa librerías externas y funciona sin Internet.
 El mapa completo de registros está en `../configuracion/Mapeo_Memoria_Global.md`.
 
 - El SCADA lee los registros 40001 a 40128 (`VB1000..VB1255`) en dos tramas de 64 registros.
-- Trabaja con las mismas direcciones V que los programas AWL.
+- Usa las mismas direcciones V que los programas de los PLC.
 
 | Registros | Contenido |
 |---|---|

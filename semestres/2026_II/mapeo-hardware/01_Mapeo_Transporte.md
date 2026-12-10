@@ -6,7 +6,7 @@ Carro de transporte y manipulador. Es el PLC maestro de la red.
 - **Puerto 0:** esclavo Modbus RTU (19 200 bps, 8-N-1, dirección 1) para el SCADA web. La librería Modbus esclavo de Micro/WIN solo funciona en el puerto 0.
 - **Puerto 1:** maestro PPI (19 200 bps, 8-E-1) hacia los PLC 2 a 6. Se habilita en el primer ciclo con `MOVB 2, SMB130`; sin eso `NETR` y `NETW` devuelven error 5.
 
-Las tablas corresponden al cableado que usa el programa `programas-plc/awl/01_Transporte_Master.awl`.
+Las tablas corresponden al cableado que usa el programa `programas-plc/microwin/01_Unidad_Transporte.mwp`.
 
 ## 1. Entradas digitales
 
