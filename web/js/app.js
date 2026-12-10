@@ -113,7 +113,6 @@
   $('#btnTema').addEventListener('click', () => {
     const nuevo = temaOscuro() ? 'light' : 'dark';
     document.documentElement.dataset.theme = nuevo;
-    try { localStorage.setItem('tema', nuevo); } catch (e) { /* sin almacenamiento */ }
   });
 
   // ---------------------------------------------------------------- inicio

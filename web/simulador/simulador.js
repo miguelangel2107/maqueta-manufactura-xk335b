@@ -589,7 +589,6 @@ $('#btnTema').addEventListener('click', () => {
     || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   const nuevo = actual === 'dark' ? 'light' : 'dark';
   document.documentElement.dataset.theme = nuevo;
-  try { localStorage.setItem('tema', nuevo); } catch (e) { /* sin almacenamiento */ }
 });
 
 iniciar().catch(e => {

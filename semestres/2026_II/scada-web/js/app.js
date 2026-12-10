@@ -35,6 +35,7 @@
   XK.app = app;
   // Antes 19200 era el valor por defecto y no estaba 115200: con el PLC 1 a 115200 el puerto abría y no llegaba nada
   if (app.settings.baud === 19200 && !store.get('baudElegida', false)) app.settings.baud = 'auto';
+  app.settings.theme = 'light';   // siempre arranca en claro; el botón cambia el tema durante la visita
   const BAUDS_AUTO = [115200, 19200];
 
   // ------------------------------------------------------------------ tema
