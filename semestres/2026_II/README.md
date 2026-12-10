@@ -8,12 +8,12 @@ Auxiliares: Limber Ajnota, Fabián Plata, Franz Choque.
 ## Integrantes
 
 - Miguel Ángel López Rodríguez
-- Wilson Huanca
-- Juan Carlos Siñani
-- Henrry Torrez
-- Valeria Gandarillas
-- Paul Quisbert
-- Mauricio Cuevas
+- Valeria Erika Gandarillas Conde
+- Wilson David Huanca Challco
+- Paul Fernando Quisbert Bautista
+- Henrry Jherson Torrez Patty
+- Mauricio Cuevas Pérez
+- Juan Carlos Siñani Canaza
 
 ## Trabajo del semestre
 

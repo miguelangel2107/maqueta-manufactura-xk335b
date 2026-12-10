@@ -470,6 +470,23 @@ footer { border-top: 1px solid var(--border); background: var(--surface); margin
 }
 .foot h4 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 0.5rem; }
 .foot ul { list-style: none; display: grid; gap: 0.2rem; }
+.equipo {
+  display: grid; grid-template-columns: minmax(240px, 1fr) 2fr; gap: 0.9rem;
+}
+.equipo-guia, .equipo-integrantes {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: 1rem 1.15rem;
+}
+.equipo-guia { display: flex; flex-direction: column; gap: 0.9rem; }
+.equipo small { display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 0.25rem; }
+.equipo strong { font-size: 0.92rem; font-weight: 600; }
+.equipo ul { list-style: none; margin: 0.2rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.4rem 1.2rem; }
+.equipo li { font-size: 0.92rem; padding-left: 0.9rem; position: relative; }
+.equipo li::before { content: ''; position: absolute; left: 0; top: 0.55em; width: 5px; height: 5px; border-radius: 50%; background: var(--blue); }
+@media (max-width: 700px) {
+  .equipo { grid-template-columns: 1fr; }
+  .equipo ul { grid-template-columns: 1fr; }
+}
+
 .foot-bottom { border-top: 1px solid var(--border); text-align: center; padding: 0.8rem; font-size: 0.75rem; color: var(--muted); font-family: var(--mono); }
 
 /* ---------- Responsive ---------- */
