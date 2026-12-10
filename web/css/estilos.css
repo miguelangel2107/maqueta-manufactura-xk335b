@@ -78,7 +78,9 @@ input, select { font-family: inherit; }
   background: color-mix(in srgb, var(--surface) 92%, transparent);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
+  transition: transform 0.25s ease;
 }
+.topbar.oculta { transform: translateY(-100%); }
 .topbar-inner {
   max-width: 1320px; margin: 0 auto; padding: 0.6rem 1.25rem;
   display: flex; align-items: center; gap: 1.25rem;
