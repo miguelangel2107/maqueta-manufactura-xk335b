@@ -346,8 +346,12 @@
   }
 
   // ---------------------------------------------------------------- galería
-  const galeria = { tab: 'fotos', sem: C.actual, est: 'all' };
-  const FOTOS = ARCHIVOS.filter(a => a.categoria === 'imagen' && !a.recurso).sort(ordenar);
+  // Cada grupo muestra primero una fila; el resto se despliega con un botón
+  const GAL_VISIBLES = 5;
+  const galeria = { tab: 'fotos', sem: C.actual, est: 'all', abiertos: new Set() };
+  // Imágenes y documentos con miniatura (PDF de planos, exposiciones...)
+  const FOTOS = ARCHIVOS.filter(a => !a.recurso && (a.categoria === 'imagen' || a.miniatura)).sort(ordenar);
+  const seccionGaleria = a => a.seccion || seccionDe(a);
   const VIDEOS_DRIVE = ARCHIVOS.filter(a => a.categoria === 'video').sort(ordenar);
 
   function idYoutube(url) {
@@ -375,11 +379,14 @@
       (galeria.est === 'all' || (estaciones || []).includes(+galeria.est));
   }
 
-  function tarjetaFoto(a) {
+  function tarjetaFoto(a, oculta) {
     const sub = carpetaDe(a.ruta).split('/').slice(a.semestre === 'global' ? 2 : 3).join(' / ');
+    const img = a.miniatura ? urlDe(a.miniatura) : urlArchivo(a);
+    const destino = a.vista ? `href="#ver/${urlDe(a.ruta)}"` : `href="${urlArchivo(a)}" download`;
     return `
-      <a class="shot" href="#ver/${urlDe(a.ruta)}">
-        <div class="thumb"><img src="${urlArchivo(a)}" alt="${esc(a.titulo)}" loading="lazy"></div>
+      <a class="shot${oculta ? ' hidden' : ''}" ${destino}>
+        <div class="thumb${a.miniatura ? ' doc' : ''}"><img src="${img}" alt="${esc(a.titulo)}" loading="lazy">
+          ${a.miniatura ? `<span class="thumb-tag">${esc(a.ext.toUpperCase())}</span>` : ''}</div>
         <div class="info"><strong>${esc(a.titulo)}</strong>${sub ? `<small>${esc(sub)}</small>` : ''}</div>
       </a>`;
   }
@@ -396,7 +403,7 @@
       // Agrupadas por semestre y sección (diagramas de bloques, diagnóstico Kaizen, ...)
       const grupos = new Map();
       for (const a of fotos) {
-        const k = a.semestre + '|' + seccionDe(a);
+        const k = a.semestre + '|' + seccionGaleria(a);
         if (!grupos.has(k)) grupos.set(k, []);
         grupos.get(k).push(a);
       }
@@ -408,8 +415,13 @@
         const [sem, sec] = k.split('|');
         const titulo = (galeria.sem === 'all' ? etiquetaSem(sem) + ' · ' : '') + etiquetaSeccion(sec);
         const items = grupos.get(k);
+        const abierto = galeria.abiertos.has(k);
+        const resto = items.length - GAL_VISIBLES;
+        const boton = resto > 0
+          ? `<div class="more"><button class="btn btn-sm" data-grupo="${esc(k)}">${abierto
+            ? 'Ver menos' : `Ver ${resto} más`}</button></div>` : '';
         return `<div class="group-title">${esc(titulo)} <span class="count">${items.length}</span></div>
-          <div class="gallery">${items.map(tarjetaFoto).join('')}</div>`;
+          <div class="gallery">${items.map((a, i) => tarjetaFoto(a, !abierto && i >= GAL_VISIBLES)).join('')}</div>${boton}`;
       }).join('');
     } else {
       const items = videosYt.map(([v, i]) => {
@@ -428,11 +440,18 @@
       if (items) html = `<div class="gallery">${items}</div>`;
     }
     cont.innerHTML = html || `<div class="empty">${galeria.tab === 'videos' ? 'No hay videos en este semestre.' : 'No hay imágenes con esos filtros.'}</div>`;
+    $$('[data-grupo]', cont).forEach(b => b.addEventListener('click', () => {
+      const k = b.dataset.grupo;
+      if (galeria.abiertos.has(k)) galeria.abiertos.delete(k); else galeria.abiertos.add(k);
+      const y = b.closest('.more').previousElementSibling.previousElementSibling.getBoundingClientRect().top + scrollY - 90;
+      pintarGaleria();
+      if (!galeria.abiertos.has(k)) scrollTo({ top: y });
+    }));
     $$('[data-video]', cont).forEach(b => b.addEventListener('click', () => {
       const v = C.videos[+b.dataset.video];
       const id = idYoutube(v.url);
       if (!id) { window.open(v.url, '_blank', 'noopener'); return; }
-      abrirVisor({ titulo: v.titulo, ruta: v.url, vista: 'youtube', youtube: id, externo: v.url });
+      abrirVisor({ titulo: v.titulo, ruta: v.url, vista: 'youtube', youtube: id, externo: v.url, vertical: /\/shorts\//.test(v.url) });
     }));
   }
 
@@ -692,7 +711,7 @@
           cuerpo.innerHTML = `<div class="video-wrap"><video src="${url}" controls></video></div>`;
           break;
         case 'youtube':
-          cuerpo.innerHTML = `<div class="video-wrap"><iframe src="https://www.youtube-nocookie.com/embed/${a.youtube}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(a.titulo)}"></iframe></div>`;
+          cuerpo.innerHTML = `<div class="video-wrap${a.vertical ? ' vertical' : ''}"><iframe src="https://www.youtube-nocookie.com/embed/${a.youtube}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(a.titulo)}"></iframe></div>`;
           break;
         case 'md': {
           const t = await obtenerTexto(url);

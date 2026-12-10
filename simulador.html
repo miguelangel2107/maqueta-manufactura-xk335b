@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador 3D · Planta XK-335B</title>
+  <meta name="description" content="Simulador sencillo de la planta XK-335B con su modelo 3D: ciclo completo de una pieza por las cinco unidades.">
+  <link rel="icon" href="web/img/logo_umsa.png">
+  <script>
+    try { var t = localStorage.getItem('tema'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="web/css/estilos.css">
+  <link rel="stylesheet" href="web/simulador/simulador.css">
+</head>
+<body class="sim-body">
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html#inicio">
+        <img src="web/img/logo_umsa.png" alt="UMSA">
+        <span>
+          <strong>Planta XK-335B</strong>
+          <small>Laboratorio de Control · UMSA</small>
+        </span>
+      </a>
+      <nav class="nav">
+        <a href="index.html#inicio">Inicio</a>
+        <a href="index.html#documentos">Documentos</a>
+        <a href="index.html#codigos">Programas</a>
+        <a href="index.html#galeria">Galería</a>
+        <a href="simulador.html" class="active">Simulador</a>
+        <a href="index.html#repositorio">Repositorio</a>
+      </nav>
+      <div class="top-actions">
+        <button class="icon-btn" id="btnTema" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="sim">
+    <section class="sim-escena">
+      <div class="sim-lienzo" id="lienzo">
+        <div class="sim-estado" id="estado">Cargando el modelo 3D…</div>
+        <div class="sim-paso" id="pasoActual"></div>
+      </div>
+      <div class="sim-vistas" id="vistas"></div>
+    </section>
+
+    <aside class="sim-panel">
+      <div class="sim-bloque">
+        <h2>Simulador de la planta</h2>
+        <p class="sim-nota">Recorrido de una pieza por las cinco unidades con el modelo 3D del gemelo. Es una animación de la secuencia, no ejecuta los programas del PLC.</p>
+      </div>
+
+      <div class="sim-bloque">
+        <label class="sim-campo">Tipo de pieza
+          <select class="select" id="tipo">
+            <option value="metal">Metálica (rampa 1)</option>
+            <option value="blanca">Plástico blanco (rampa 2)</option>
+            <option value="negra">Plástico negro (rampa 3, sin prensa)</option>
+            <option value="azar">Al azar</option>
+          </select>
+        </label>
+        <label class="sim-campo">Velocidad <span id="velTxt">1×</span>
+          <input type="range" id="vel" min="0.25" max="4" step="0.25" value="1">
+        </label>
+        <div class="sim-botones">
+          <button class="btn btn-primary" id="btnCiclo">▶ Un ciclo</button>
+          <button class="btn" id="btnContinuo">⟳ Continuo</button>
+          <button class="btn" id="btnPausa" disabled>❚❚ Pausa</button>
+          <button class="btn" id="btnReiniciar">↺ Reiniciar</button>
+        </div>
+      </div>
+
+      <div class="sim-bloque">
+        <h3>Contadores</h3>
+        <div class="sim-contadores" id="contadores"></div>
+      </div>
+
+      <div class="sim-bloque">
+        <h3>Unidades</h3>
+        <ul class="sim-unidades" id="unidades"></ul>
+      </div>
+
+      <div class="sim-bloque">
+        <h3>Modo manual <small>(con el ciclo detenido)</small></h3>
+        <div class="sim-manual" id="manual"></div>
+      </div>
+
+      <div class="sim-bloque">
+        <h3>Registro</h3>
+        <ol class="sim-registro" id="registro"></ol>
+      </div>
+    </aside>
+  </main>
+
+  <script type="module" src="web/simulador/simulador.js"></script>
+</body>
+</html>

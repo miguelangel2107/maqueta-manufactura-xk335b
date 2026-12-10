@@ -29,17 +29,20 @@ En este semestre se sumó un brazo de 4 grados de libertad como sexta estación.
 
 | Carpeta               | Contenido |
 |-----------------------|-----------|
+| `presentaciones/`     | Diapositivas de las defensas de laboratorio de la primera y la segunda fase. |
 | `guias/`              | Guías de laboratorio 1 a 8. |
 | `ingenieria-inversa/` | Informe del laboratorio 1. |
 | `informes/`           | Informes de los laboratorios 2 y 3. |
 | `diagnostico-kaizen/` | Fotos de las fallas encontradas en la planta. |
 | `diagramas-bloques/`  | Diagramas de bloques de cada unidad. |
-| `planos/`             | P&ID, planos eléctricos y mockups de las pantallas del HMI y del ERP. |
+| `planos/`             | P&ID, planos eléctricos de AutoCAD Electrical y mockups de las pantallas del HMI y del ERP. |
+| `circuito-encoder/`   | Esquemático, PCB y fotos de la placa que lee el encoder del servo de transporte. |
 | `mapeo-hardware/`     | Entradas y salidas de cada PLC. |
-| `programas-plc/`      | Programas de las seis estaciones en AWL y como proyectos Micro/WIN. |
+| `programas-plc/`      | Proyectos Micro/WIN de las cinco unidades. |
+| `hmi-centro-control/` | Pantallas y proyectos del HMI MCGS y el Centro de Control. |
 | `scada-web/`          | SCADA de la celda en el navegador, conectado al PLC de Transporte por Modbus RTU. |
 | `configuracion/`      | Configuración del variador PI9100, protocolo PPI, mapa de memoria y funcionamiento de la celda. |
-| `transferencia/`      | Ensayo de escalón de la cinta de selección. |
+| `transferencia/`      | Identificación y función de transferencia de la unidad de transporte, con MATLAB y Simulink. |
 | `redes-petri/`        | Redes de Petri de la secuencia de cada unidad. |
 | `base-de-datos/`      | Esquema y scripts de la base de datos. |
 | `redes-industriales/` | Comunicación entre los PLC, el variador y el SCADA. |

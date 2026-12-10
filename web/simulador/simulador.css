@@ -1,0 +1,67 @@
+/* Simulador 3D de la planta XK-335B */
+.sim-body footer { display: none; }
+.sim {
+  display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: minmax(0, 1fr); gap: 1rem;
+  max-width: 1600px; margin: 0 auto; padding: 1rem 1.25rem 1.5rem;
+  height: calc(100vh - 66px); box-sizing: border-box; flex: none;
+}
+.sim-escena { display: flex; flex-direction: column; gap: 0.6rem; min-height: 0; }
+.sim-lienzo {
+  position: relative; flex: 1; min-height: 360px; border-radius: var(--r-lg); overflow: hidden;
+  border: 1px solid var(--border); background: var(--soft);
+}
+.sim-lienzo canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.sim-estado {
+  position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-weight: 600;
+}
+.sim-paso {
+  position: absolute; left: 0.8rem; bottom: 0.8rem; max-width: calc(100% - 1.6rem);
+  padding: 0.45rem 0.8rem; border-radius: 10px; font-weight: 600; font-size: 0.92rem;
+  background: color-mix(in srgb, var(--surface) 88%, transparent); border: 1px solid var(--border);
+  color: var(--text); backdrop-filter: blur(6px);
+}
+.sim-paso:empty { display: none; }
+.sim-vistas { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+.sim-panel { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 0.75rem; padding-right: 0.2rem; }
+.sim-bloque {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: 0.9rem 1rem;
+}
+.sim-bloque h2 { margin: 0 0 0.35rem; font-size: 1.1rem; }
+.sim-bloque h3 { margin: 0 0 0.6rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.sim-bloque h3 small { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.sim-nota { margin: 0; color: var(--text-sub); font-size: 0.88rem; line-height: 1.45; }
+.sim-campo { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.86rem; font-weight: 600; color: var(--text-sub); margin-bottom: 0.7rem; }
+.sim-campo .select { width: 100%; }
+.sim-campo input[type=range] { width: 100%; accent-color: #2563eb; }
+.sim-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; }
+.sim-botones .btn { justify-content: center; }
+.sim-botones .btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+
+.sim-contadores { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; text-align: center; }
+.sim-contadores div { background: var(--soft); border: 1px solid var(--border); border-radius: 10px; padding: 0.45rem 0.2rem; }
+.sim-contadores b { display: block; font-size: 1.25rem; }
+.sim-contadores span { font-size: 0.7rem; color: var(--muted); }
+
+.sim-unidades { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+.sim-unidades li { display: flex; align-items: center; gap: 0.55rem; font-size: 0.88rem; }
+.sim-unidades .led { width: 10px; height: 10px; border-radius: 50%; background: var(--border-strong); flex: none; }
+.sim-unidades li.activa .led { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+.sim-unidades li.activa { font-weight: 700; }
+.sim-unidades small { margin-left: auto; color: var(--muted); font-family: var(--mono); font-size: 0.75rem; }
+
+.sim-manual { display: flex; flex-direction: column; gap: 0.55rem; }
+.sim-manual .grupo { font-size: 0.75rem; font-weight: 700; color: var(--muted); margin-top: 0.2rem; }
+.sim-manual .fila { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.sim-manual .btn { font-size: 0.78rem; padding: 0.3rem 0.55rem; min-height: 0; height: auto; }
+.sim-manual .btn.on { background: #2563eb; border-color: #2563eb; color: #fff; }
+.sim-manual.bloqueado { opacity: 0.45; pointer-events: none; }
+
+.sim-registro { margin: 0; padding-left: 1.3rem; max-height: 220px; overflow-y: auto; font-size: 0.82rem; color: var(--text-sub); display: flex; flex-direction: column-reverse; gap: 0.2rem; }
+.sim-registro li::marker { color: var(--muted); font-family: var(--mono); font-size: 0.75rem; }
+
+@media (max-width: 980px) {
+  .sim { grid-template-columns: 1fr; height: auto; }
+  .sim-lienzo { min-height: 60vh; }
+  .sim-panel { overflow: visible; }
+}

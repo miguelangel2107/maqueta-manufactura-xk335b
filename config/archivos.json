@@ -211,14 +211,6 @@
     "descripcion": "Scripts de prueba. Se reemplazarán por los del grupo de ETN-1000.",
     "orden": 1000
   },
-  "semestres/2026_II/transferencia/ensayo_escalon_estacion5_vfd.csv": {
-    "titulo": "Ensayo de escalón - cinta de selección",
-    "descripcion": "Archivo provisional hasta tener el CSV original del variador."
-  },
-  "semestres/2026_II/programas-plc/awl/06_Brazo_4DOF.awl": {
-    "titulo": "06 Brazo 4DOF",
-    "descripcion": "Programa del PLC que comunica la planta con el brazo de 4 grados de libertad."
-  },
   "semestres/2026_II/scada-web/index.html": {
     "titulo": "SCADA web de la celda",
     "descripcion": "Se abre en el navegador. Sin el PLC conectado se puede probar con el botón Demo."
@@ -303,19 +295,744 @@
   "semestres/2026_II/planos/pid/1_Transporte/transporte_pid.dwg": {
     "titulo": "P&ID - Transporte"
   },
-  "semestres/2026_II/planos/pid/1_Transporte/transporte_pid.pdf": {
-    "titulo": "P&ID - Transporte"
-  },
-  "semestres/2026_II/planos/pid/2_Alimentacion/alimentacion_p&id-Modelo.pdf": {
-    "titulo": "P&ID - Alimentación"
-  },
   "semestres/2026_II/planos/pid/2_Alimentacion/alimentacion_p&id.dwg": {
     "titulo": "P&ID - Alimentación"
   },
-  "semestres/2026_II/planos/pid/4_Procesamiento/P&ID_Procesamiento-Modelo.pdf": {
-    "titulo": "P&ID - Procesamiento"
-  },
   "semestres/2026_II/planos/pid/4_Procesamiento/P&ID_Procesamiento.dwg": {
     "titulo": "P&ID - Procesamiento"
+  },
+  "semestres/2026_II/presentaciones/Fase1_Defensa_Laboratorio_Labs_1-3.pdf": {
+    "titulo": "Exposición fase 1 - Laboratorios 1 a 3",
+    "categoria": "presentacion",
+    "descripcion": "Defensa de la primera fase: diagramas de bloques, red PPI, auditoría Kaizen, planos IEC, HMI/ERP, Git y modelo relacional.",
+    "estaciones": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "orden": 1
+  },
+  "semestres/2026_II/presentaciones/Fase2_Defensa_Laboratorio_Labs_4-5.pdf": {
+    "titulo": "Exposición fase 2 - Laboratorios 4 y 5",
+    "categoria": "presentacion",
+    "descripcion": "Defensa de la segunda fase: circuito lector del encoder, identificación de la unidad de transporte, espacio de estados, gemelo en Simulink y base de datos.",
+    "estaciones": [
+      1
+    ],
+    "orden": 2
+  },
+  "semestres/2026_II/diagramas-bloques/TRANSPORTE_diagrama_bloques_completo.jpg": {
+    "titulo": "Diagrama de bloques completo - Unidad de transporte",
+    "descripcion": "PLC (PTO) → driver MINAS A4 → servomotor → correa y carro, con la realimentación del encoder.",
+    "estaciones": [
+      1
+    ],
+    "orden": 0
+  },
+  "semestres/2026_II/diagramas-bloques/TRANSPORTE_siete_ecuaciones_diagrama.jpg": {
+    "titulo": "Transporte - las siete ecuaciones en un diagrama",
+    "descripcion": "Lazo de posición y de velocidad del driver, motor, correa y carro.",
+    "estaciones": [
+      1
+    ],
+    "orden": 1
+  },
+  "semestres/2026_II/circuito-encoder/": {
+    "estaciones": [
+      1
+    ]
+  },
+  "semestres/2026_II/circuito-encoder/01_esquematico_lector_encoder.png": {
+    "titulo": "Esquemático del lector del encoder",
+    "orden": 1
+  },
+  "semestres/2026_II/circuito-encoder/02_placa_serigrafia.jpg": {
+    "titulo": "Placa - serigrafía",
+    "orden": 2
+  },
+  "semestres/2026_II/circuito-encoder/03_placa_cara_cobre.jpg": {
+    "titulo": "Placa - cara de cobre",
+    "orden": 3
+  },
+  "semestres/2026_II/circuito-encoder/04_placa_armada.jpg": {
+    "titulo": "Placa armada",
+    "orden": 4
+  },
+  "semestres/2026_II/circuito-encoder/05_prototipo_terminado.jpg": {
+    "titulo": "Prototipo terminado",
+    "orden": 5
+  },
+  "semestres/2026_II/circuito-encoder/PCB_cara_cobre_pulsos.pdf": {
+    "titulo": "PCB - cara de cobre (Proteus)",
+    "orden": 6,
+    "categoria": "electrico"
+  },
+  "semestres/2026_II/circuito-encoder/PCB_serigrafia_pulsos.pdf": {
+    "titulo": "PCB - serigrafía (Proteus)",
+    "orden": 7,
+    "categoria": "electrico"
+  },
+  "semestres/2026_II/circuito-encoder/proteus/RS422.pdsprj": {
+    "titulo": "Proyecto de Proteus del lector del encoder",
+    "orden": 8,
+    "categoria": "electrico"
+  },
+  "semestres/2026_II/transferencia/": {
+    "estaciones": [
+      1
+    ]
+  },
+  "semestres/2026_II/transferencia/Modelo_fisico_carro.pdf": {
+    "titulo": "Modelo físico del carro de transporte",
+    "descripcion": "Ecuaciones del driver, del motor y del carro; de siete ecuaciones a dos.",
+    "orden": 0
+  },
+  "semestres/2026_II/transferencia/diapositivas/01_entrada_velocidad_salida_posicion.jpg": {
+    "titulo": "Entrada velocidad, salida posición (integrador)",
+    "orden": 1
+  },
+  "semestres/2026_II/transferencia/diapositivas/02_modelos_obtenidos.jpg": {
+    "titulo": "Modelos obtenidos: ident, P1DI y P1DI1",
+    "orden": 2
+  },
+  "semestres/2026_II/transferencia/diapositivas/03_metodos_smith_sundaresan_ajuste.jpg": {
+    "titulo": "Métodos: Smith, Sundaresan y ajuste directo",
+    "orden": 3
+  },
+  "semestres/2026_II/transferencia/diapositivas/04_validacion_cruzada.jpg": {
+    "titulo": "Validación cruzada: K = 1 frente a K = 0,978",
+    "orden": 4
+  },
+  "semestres/2026_II/transferencia/diapositivas/05_gemelo_simulink.jpg": {
+    "titulo": "Gemelo digital en Simulink",
+    "orden": 5
+  },
+  "semestres/2026_II/transferencia/diapositivas/06_comparacion_modelos_simulink.jpg": {
+    "titulo": "Comparación de modelos en Simulink",
+    "orden": 6
+  },
+  "semestres/2026_II/transferencia/diapositivas/07_espacio_estados_simulink.jpg": {
+    "titulo": "Espacio de estados en Simulink",
+    "orden": 7
+  },
+  "semestres/2026_II/transferencia/diapositivas/08_controlabilidad_observabilidad.jpg": {
+    "titulo": "Controlabilidad y observabilidad",
+    "orden": 8
+  },
+  "semestres/2026_II/transferencia/capturas-matlab/ss_modelo_simulink.png": {
+    "titulo": "Modelo en espacio de estados (Simulink)",
+    "orden": 10
+  },
+  "semestres/2026_II/transferencia/capturas-matlab/ss_comparacion.png": {
+    "titulo": "Espacio de estados frente a la medición",
+    "orden": 11
+  },
+  "semestres/2026_II/transferencia/capturas-matlab/ss_comparacion_E3.png": {
+    "titulo": "Espacio de estados frente a E3",
+    "orden": 12
+  },
+  "semestres/2026_II/transferencia/capturas-matlab/E5_simulink_maqueta.png": {
+    "titulo": "Simulink frente a la maqueta (E5)",
+    "orden": 13
+  },
+  "semestres/2026_II/transferencia/capturas-matlab/escalon_posicion.png": {
+    "titulo": "Escalón de posición",
+    "orden": 14
+  },
+  "semestres/2026_II/transferencia/capturas-matlab/escalon_largo_prediccion.png": {
+    "titulo": "Predicción de un escalón largo",
+    "orden": 15
+  },
+  "semestres/2026_II/transferencia/capturas-matlab/E4_escalon_largo.png": {
+    "titulo": "Ensayo E4 - escalón largo",
+    "orden": 16
+  },
+  "semestres/2026_II/transferencia/capturas-matlab/matlab_respuesta_escalon_E1.jpg": {
+    "titulo": "MATLAB - respuesta al escalón E1",
+    "orden": 17
+  },
+  "semestres/2026_II/transferencia/capturas-matlab/matlab_validacion_E2.jpg": {
+    "titulo": "MATLAB - validación con E2",
+    "orden": 18
+  },
+  "semestres/2026_II/transferencia/ensayos/E1.csv": {
+    "titulo": "Ensayo E1 - identificación"
+  },
+  "semestres/2026_II/transferencia/ensayos/E2.csv": {
+    "titulo": "Ensayo E2 - validación cruzada"
+  },
+  "semestres/2026_II/transferencia/ensayos/E3.csv": {
+    "titulo": "Ensayo E3"
+  },
+  "semestres/2026_II/transferencia/ensayos/E4.csv": {
+    "titulo": "Ensayo E4 - escalón largo"
+  },
+  "semestres/2026_II/transferencia/ensayos/E5.csv": {
+    "titulo": "Ensayo E5 - Simulink frente a la maqueta"
+  },
+  "semestres/2026_II/programas-plc/microwin/01_Unidad_Transporte.mwp": {
+    "titulo": "Micro/WIN - PLC 1 Transporte (maestro)",
+    "estaciones": [
+      1
+    ],
+    "orden": 1
+  },
+  "semestres/2026_II/programas-plc/microwin/02_Unidad_Alimentacion.mwp": {
+    "titulo": "Micro/WIN - PLC 2 Alimentación",
+    "estaciones": [
+      2
+    ],
+    "orden": 2
+  },
+  "semestres/2026_II/programas-plc/microwin/03_Unidad_Ensamblaje.mwp": {
+    "titulo": "Micro/WIN - PLC 3 Ensamblaje",
+    "estaciones": [
+      3
+    ],
+    "orden": 3
+  },
+  "semestres/2026_II/programas-plc/microwin/04_Unidad_Procesamiento.mwp": {
+    "titulo": "Micro/WIN - PLC 4 Procesamiento",
+    "estaciones": [
+      4
+    ],
+    "orden": 4
+  },
+  "semestres/2026_II/programas-plc/microwin/05_Unidad_Seleccion.mwp": {
+    "titulo": "Micro/WIN - PLC 5 Selección",
+    "estaciones": [
+      5
+    ],
+    "orden": 5
+  },
+  "semestres/2026_II/hmi-centro-control/": {
+    "estaciones": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "semestres/2026_II/hmi-centro-control/01_centro_de_control.jpg": {
+    "titulo": "Centro de Control XK-335B",
+    "descripcion": "Estado de la celda, Micro/WIN y HMI por el WiFi.",
+    "orden": 1
+  },
+  "semestres/2026_II/hmi-centro-control/02_hmi_pantalla_transporte_editor.png": {
+    "titulo": "HMI - pantalla de transporte en el editor MCGSE",
+    "orden": 2
+  },
+  "semestres/2026_II/hmi-centro-control/03_gemelo_tablero_alimentacion.png": {
+    "titulo": "Gemelo - tablero de Alimentación",
+    "orden": 3
+  },
+  "semestres/2026_II/hmi-centro-control/Guia_Editor_MCGSE_HMI.pdf": {
+    "titulo": "Guía del editor MCGSE del HMI",
+    "categoria": "guia",
+    "orden": 4
+  },
+  "semestres/2026_II/hmi-centro-control/proyectos-mcgs/HMI_Planta_serie.MCE": {
+    "titulo": "HMI de la planta (puerto serie)"
+  },
+  "semestres/2026_II/hmi-centro-control/proyectos-mcgs/HMI_Planta_xkhub.MCE": {
+    "titulo": "HMI de la planta (concentrador xk-hub)"
+  },
+  "semestres/2026_II/hmi-centro-control/proyectos-mcgs/HMI_Planta_simulacion_PC.MCE": {
+    "titulo": "HMI de la planta (simulación en la PC)"
+  },
+  "semestres/2026_II/hmi-centro-control/proyectos-mcgs/HMI_PPI_PLC1.MCE": {
+    "titulo": "HMI - prueba PPI con el PLC 1"
+  },
+  "semestres/2026_II/planos/autocad-electrical/0_General/GEN_01_Portada.pdf": {
+    "titulo": "General 01 - Portada",
+    "estaciones": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "categoria": "electrico",
+    "orden": 11
+  },
+  "semestres/2026_II/planos/autocad-electrical/0_General/GEN_02_Indice.pdf": {
+    "titulo": "General 02 - Indice",
+    "estaciones": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "categoria": "electrico",
+    "orden": 12
+  },
+  "semestres/2026_II/planos/autocad-electrical/0_General/GEN_03_Unifilar_220VAC.pdf": {
+    "titulo": "General 03 - Unifilar 220VAC",
+    "estaciones": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "categoria": "electrico",
+    "orden": 13
+  },
+  "semestres/2026_II/planos/autocad-electrical/0_General/GEN_04_Tablero_general.pdf": {
+    "titulo": "General 04 - Tablero general",
+    "estaciones": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "categoria": "electrico",
+    "orden": 14
+  },
+  "semestres/2026_II/planos/autocad-electrical/0_General/GEN_05_Red_PPI.pdf": {
+    "titulo": "General 05 - Red PPI",
+    "estaciones": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "categoria": "electrico",
+    "orden": 15
+  },
+  "semestres/2026_II/planos/autocad-electrical/0_General/GEN_06_Aire_comprimido.pdf": {
+    "titulo": "General 06 - Aire comprimido",
+    "estaciones": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "categoria": "electrico",
+    "orden": 16
+  },
+  "semestres/2026_II/planos/autocad-electrical/1_Transporte/TRA_01_Fuente_y_CPU.pdf": {
+    "titulo": "Transporte 01 - Fuente y CPU",
+    "estaciones": [
+      1
+    ],
+    "categoria": "electrico",
+    "orden": 31
+  },
+  "semestres/2026_II/planos/autocad-electrical/1_Transporte/TRA_02_Entradas_I0.pdf": {
+    "titulo": "Transporte 02 - Entradas I0",
+    "estaciones": [
+      1
+    ],
+    "categoria": "electrico",
+    "orden": 32
+  },
+  "semestres/2026_II/planos/autocad-electrical/1_Transporte/TRA_03_Entradas_I1.pdf": {
+    "titulo": "Transporte 03 - Entradas I1",
+    "estaciones": [
+      1
+    ],
+    "categoria": "electrico",
+    "orden": 33
+  },
+  "semestres/2026_II/planos/autocad-electrical/1_Transporte/TRA_04_Entradas_I2.pdf": {
+    "titulo": "Transporte 04 - Entradas I2",
+    "estaciones": [
+      1
+    ],
+    "categoria": "electrico",
+    "orden": 34
+  },
+  "semestres/2026_II/planos/autocad-electrical/1_Transporte/TRA_05_Salidas_Q0.pdf": {
+    "titulo": "Transporte 05 - Salidas Q0",
+    "estaciones": [
+      1
+    ],
+    "categoria": "electrico",
+    "orden": 35
+  },
+  "semestres/2026_II/planos/autocad-electrical/1_Transporte/TRA_06_Salidas_Q1.pdf": {
+    "titulo": "Transporte 06 - Salidas Q1",
+    "estaciones": [
+      1
+    ],
+    "categoria": "electrico",
+    "orden": 36
+  },
+  "semestres/2026_II/planos/autocad-electrical/1_Transporte/TRA_07_Servo_potencia.pdf": {
+    "titulo": "Transporte 07 - Servo potencia",
+    "estaciones": [
+      1
+    ],
+    "categoria": "electrico",
+    "orden": 37
+  },
+  "semestres/2026_II/planos/autocad-electrical/1_Transporte/TRA_08_Servo_mando.pdf": {
+    "titulo": "Transporte 08 - Servo mando",
+    "estaciones": [
+      1
+    ],
+    "categoria": "electrico",
+    "orden": 38
+  },
+  "semestres/2026_II/planos/autocad-electrical/1_Transporte/TRA_09_Neumatica.pdf": {
+    "titulo": "Transporte 09 - Neumatica",
+    "estaciones": [
+      1
+    ],
+    "categoria": "electrico",
+    "orden": 39
+  },
+  "semestres/2026_II/planos/autocad-electrical/1_Transporte/TRA_10_GRAFCET.pdf": {
+    "titulo": "Transporte 10 - GRAFCET",
+    "estaciones": [
+      1
+    ],
+    "categoria": "electrico",
+    "orden": 40
+  },
+  "semestres/2026_II/planos/autocad-electrical/1_Transporte/TRA_11_Disposicion.pdf": {
+    "titulo": "Transporte 11 - Disposicion",
+    "estaciones": [
+      1
+    ],
+    "categoria": "electrico",
+    "orden": 41
+  },
+  "semestres/2026_II/planos/autocad-electrical/1_Transporte/TRA_12_Borneras.pdf": {
+    "titulo": "Transporte 12 - Borneras",
+    "estaciones": [
+      1
+    ],
+    "categoria": "electrico",
+    "orden": 42
+  },
+  "semestres/2026_II/planos/autocad-electrical/2_Alimentacion/ALI_01_Fuente_y_CPU.pdf": {
+    "titulo": "Alimentación 01 - Fuente y CPU",
+    "estaciones": [
+      2
+    ],
+    "categoria": "electrico",
+    "orden": 51
+  },
+  "semestres/2026_II/planos/autocad-electrical/2_Alimentacion/ALI_02_Entradas_I0.pdf": {
+    "titulo": "Alimentación 02 - Entradas I0",
+    "estaciones": [
+      2
+    ],
+    "categoria": "electrico",
+    "orden": 52
+  },
+  "semestres/2026_II/planos/autocad-electrical/2_Alimentacion/ALI_03_Entradas_I1.pdf": {
+    "titulo": "Alimentación 03 - Entradas I1",
+    "estaciones": [
+      2
+    ],
+    "categoria": "electrico",
+    "orden": 53
+  },
+  "semestres/2026_II/planos/autocad-electrical/2_Alimentacion/ALI_04_Salidas.pdf": {
+    "titulo": "Alimentación 04 - Salidas",
+    "estaciones": [
+      2
+    ],
+    "categoria": "electrico",
+    "orden": 54
+  },
+  "semestres/2026_II/planos/autocad-electrical/2_Alimentacion/ALI_05_Neumatica.pdf": {
+    "titulo": "Alimentación 05 - Neumatica",
+    "estaciones": [
+      2
+    ],
+    "categoria": "electrico",
+    "orden": 55
+  },
+  "semestres/2026_II/planos/autocad-electrical/2_Alimentacion/ALI_06_GRAFCET.pdf": {
+    "titulo": "Alimentación 06 - GRAFCET",
+    "estaciones": [
+      2
+    ],
+    "categoria": "electrico",
+    "orden": 56
+  },
+  "semestres/2026_II/planos/autocad-electrical/2_Alimentacion/ALI_07_Disposicion.pdf": {
+    "titulo": "Alimentación 07 - Disposicion",
+    "estaciones": [
+      2
+    ],
+    "categoria": "electrico",
+    "orden": 57
+  },
+  "semestres/2026_II/planos/autocad-electrical/2_Alimentacion/ALI_08_Borneras.pdf": {
+    "titulo": "Alimentación 08 - Borneras",
+    "estaciones": [
+      2
+    ],
+    "categoria": "electrico",
+    "orden": 58
+  },
+  "semestres/2026_II/planos/autocad-electrical/3_Ensamblaje/ENS_01_Fuente_y_CPU.pdf": {
+    "titulo": "Ensamblaje 01 - Fuente y CPU",
+    "estaciones": [
+      3
+    ],
+    "categoria": "electrico",
+    "orden": 71
+  },
+  "semestres/2026_II/planos/autocad-electrical/3_Ensamblaje/ENS_02_Entradas_I0.pdf": {
+    "titulo": "Ensamblaje 02 - Entradas I0",
+    "estaciones": [
+      3
+    ],
+    "categoria": "electrico",
+    "orden": 72
+  },
+  "semestres/2026_II/planos/autocad-electrical/3_Ensamblaje/ENS_03_Entradas_I1.pdf": {
+    "titulo": "Ensamblaje 03 - Entradas I1",
+    "estaciones": [
+      3
+    ],
+    "categoria": "electrico",
+    "orden": 73
+  },
+  "semestres/2026_II/planos/autocad-electrical/3_Ensamblaje/ENS_04_Entradas_I2.pdf": {
+    "titulo": "Ensamblaje 04 - Entradas I2",
+    "estaciones": [
+      3
+    ],
+    "categoria": "electrico",
+    "orden": 74
+  },
+  "semestres/2026_II/planos/autocad-electrical/3_Ensamblaje/ENS_05_Salidas_Q0.pdf": {
+    "titulo": "Ensamblaje 05 - Salidas Q0",
+    "estaciones": [
+      3
+    ],
+    "categoria": "electrico",
+    "orden": 75
+  },
+  "semestres/2026_II/planos/autocad-electrical/3_Ensamblaje/ENS_06_Salidas_Q1.pdf": {
+    "titulo": "Ensamblaje 06 - Salidas Q1",
+    "estaciones": [
+      3
+    ],
+    "categoria": "electrico",
+    "orden": 76
+  },
+  "semestres/2026_II/planos/autocad-electrical/3_Ensamblaje/ENS_07_Neumatica.pdf": {
+    "titulo": "Ensamblaje 07 - Neumatica",
+    "estaciones": [
+      3
+    ],
+    "categoria": "electrico",
+    "orden": 77
+  },
+  "semestres/2026_II/planos/autocad-electrical/3_Ensamblaje/ENS_08_GRAFCET.pdf": {
+    "titulo": "Ensamblaje 08 - GRAFCET",
+    "estaciones": [
+      3
+    ],
+    "categoria": "electrico",
+    "orden": 78
+  },
+  "semestres/2026_II/planos/autocad-electrical/3_Ensamblaje/ENS_09_Disposicion.pdf": {
+    "titulo": "Ensamblaje 09 - Disposicion",
+    "estaciones": [
+      3
+    ],
+    "categoria": "electrico",
+    "orden": 79
+  },
+  "semestres/2026_II/planos/autocad-electrical/3_Ensamblaje/ENS_10_Borneras.pdf": {
+    "titulo": "Ensamblaje 10 - Borneras",
+    "estaciones": [
+      3
+    ],
+    "categoria": "electrico",
+    "orden": 80
+  },
+  "semestres/2026_II/planos/autocad-electrical/4_Procesamiento/PRO_01_Fuente_y_CPU.pdf": {
+    "titulo": "Procesamiento 01 - Fuente y CPU",
+    "estaciones": [
+      4
+    ],
+    "categoria": "electrico",
+    "orden": 91
+  },
+  "semestres/2026_II/planos/autocad-electrical/4_Procesamiento/PRO_02_Entradas_I0.pdf": {
+    "titulo": "Procesamiento 02 - Entradas I0",
+    "estaciones": [
+      4
+    ],
+    "categoria": "electrico",
+    "orden": 92
+  },
+  "semestres/2026_II/planos/autocad-electrical/4_Procesamiento/PRO_03_Entradas_I1.pdf": {
+    "titulo": "Procesamiento 03 - Entradas I1",
+    "estaciones": [
+      4
+    ],
+    "categoria": "electrico",
+    "orden": 93
+  },
+  "semestres/2026_II/planos/autocad-electrical/4_Procesamiento/PRO_04_Salidas.pdf": {
+    "titulo": "Procesamiento 04 - Salidas",
+    "estaciones": [
+      4
+    ],
+    "categoria": "electrico",
+    "orden": 94
+  },
+  "semestres/2026_II/planos/autocad-electrical/4_Procesamiento/PRO_05_Neumatica.pdf": {
+    "titulo": "Procesamiento 05 - Neumatica",
+    "estaciones": [
+      4
+    ],
+    "categoria": "electrico",
+    "orden": 95
+  },
+  "semestres/2026_II/planos/autocad-electrical/4_Procesamiento/PRO_06_GRAFCET.pdf": {
+    "titulo": "Procesamiento 06 - GRAFCET",
+    "estaciones": [
+      4
+    ],
+    "categoria": "electrico",
+    "orden": 96
+  },
+  "semestres/2026_II/planos/autocad-electrical/4_Procesamiento/PRO_07_Disposicion.pdf": {
+    "titulo": "Procesamiento 07 - Disposicion",
+    "estaciones": [
+      4
+    ],
+    "categoria": "electrico",
+    "orden": 97
+  },
+  "semestres/2026_II/planos/autocad-electrical/4_Procesamiento/PRO_08_Borneras.pdf": {
+    "titulo": "Procesamiento 08 - Borneras",
+    "estaciones": [
+      4
+    ],
+    "categoria": "electrico",
+    "orden": 98
+  },
+  "semestres/2026_II/planos/autocad-electrical/5_Seleccion/SEL_01_Fuente_y_CPU.pdf": {
+    "titulo": "Selección 01 - Fuente y CPU",
+    "estaciones": [
+      5
+    ],
+    "categoria": "electrico",
+    "orden": 111
+  },
+  "semestres/2026_II/planos/autocad-electrical/5_Seleccion/SEL_02_Entradas_I0_encoder.pdf": {
+    "titulo": "Selección 02 - Entradas I0 encoder",
+    "estaciones": [
+      5
+    ],
+    "categoria": "electrico",
+    "orden": 112
+  },
+  "semestres/2026_II/planos/autocad-electrical/5_Seleccion/SEL_03_Entradas_I1.pdf": {
+    "titulo": "Selección 03 - Entradas I1",
+    "estaciones": [
+      5
+    ],
+    "categoria": "electrico",
+    "orden": 113
+  },
+  "semestres/2026_II/planos/autocad-electrical/5_Seleccion/SEL_04_Salidas.pdf": {
+    "titulo": "Selección 04 - Salidas",
+    "estaciones": [
+      5
+    ],
+    "categoria": "electrico",
+    "orden": 114
+  },
+  "semestres/2026_II/planos/autocad-electrical/5_Seleccion/SEL_05_Variador_potencia.pdf": {
+    "titulo": "Selección 05 - Variador potencia",
+    "estaciones": [
+      5
+    ],
+    "categoria": "electrico",
+    "orden": 115
+  },
+  "semestres/2026_II/planos/autocad-electrical/5_Seleccion/SEL_06_Variador_mando.pdf": {
+    "titulo": "Selección 06 - Variador mando",
+    "estaciones": [
+      5
+    ],
+    "categoria": "electrico",
+    "orden": 116
+  },
+  "semestres/2026_II/planos/autocad-electrical/5_Seleccion/SEL_07_Neumatica.pdf": {
+    "titulo": "Selección 07 - Neumatica",
+    "estaciones": [
+      5
+    ],
+    "categoria": "electrico",
+    "orden": 117
+  },
+  "semestres/2026_II/planos/autocad-electrical/5_Seleccion/SEL_08_GRAFCET.pdf": {
+    "titulo": "Selección 08 - GRAFCET",
+    "estaciones": [
+      5
+    ],
+    "categoria": "electrico",
+    "orden": 118
+  },
+  "semestres/2026_II/planos/autocad-electrical/5_Seleccion/SEL_09_Disposicion.pdf": {
+    "titulo": "Selección 09 - Disposicion",
+    "estaciones": [
+      5
+    ],
+    "categoria": "electrico",
+    "orden": 119
+  },
+  "semestres/2026_II/planos/autocad-electrical/5_Seleccion/SEL_10_Borneras.pdf": {
+    "titulo": "Selección 10 - Borneras",
+    "estaciones": [
+      5
+    ],
+    "categoria": "electrico",
+    "orden": 120
+  },
+  "semestres/2026_II/planos/pid/1_Transporte/transporte_pid_01.pdf": {
+    "orden": 200
+  },
+  "semestres/2026_II/planos/pid/1_Transporte/transporte_pid_02.pdf": {
+    "orden": 200
+  },
+  "semestres/2026_II/planos/pid/2_Alimentacion/alimentacion_p&id-Modelo01.pdf": {
+    "orden": 200
+  },
+  "semestres/2026_II/planos/pid/2_Alimentacion/alimentacion_p&id-Modelo02.pdf": {
+    "orden": 200
+  },
+  "semestres/2026_II/planos/pid/3_Ensamblaje/ensamblaje_p&id-Modelo01.pdf": {
+    "orden": 200
+  },
+  "semestres/2026_II/planos/pid/3_Ensamblaje/ensamblaje_p&id-Modelo02.pdf": {
+    "orden": 200
+  },
+  "semestres/2026_II/planos/pid/4_Procesamiento/P&ID_Procesamiento-Modelo01.pdf": {
+    "orden": 200
+  },
+  "semestres/2026_II/planos/pid/4_Procesamiento/P&ID_Procesamiento-Modelo02.pdf": {
+    "orden": 200
+  },
+  "semestres/2026_II/planos/pid/5_Seleccion/seleccion_pid_01.pdf": {
+    "orden": 200
+  },
+  "semestres/2026_II/planos/pid/5_Seleccion/seleccion_pid_02.pdf": {
+    "orden": 200
+  },
+  "semestres/2026_II/planos/mockups/": {
+    "seccion": "mockups"
   }
 }

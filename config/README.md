@@ -8,6 +8,7 @@ Desde GitHub: entrar a la carpeta, **Add file → Upload files**, arrastrar los 
 - Nombres sin tildes, sin `ñ` y sin espacios: `seleccion_pid.dwg`.
 - Si el nombre o la carpeta incluye `transporte`, `alimentacion`, `ensamblaje`, `procesamiento`, `seleccion` o `brazo`, la página asigna el archivo a esa unidad.
 - La página clasifica por el nombre y la carpeta: `pid` o `p&id` → P&ID, `electrico` → plano eléctrico, carpeta `mockups` → mockups, `bloques` → diagrama de bloques, `petri` → red de Petri, `mapeo` → mapeo de E/S.
+- Un PDF aparece también en la galería si tiene miniatura: una imagen `miniaturas/<nombre del PDF>.jpg` en su misma carpeta (por ejemplo `planos/miniaturas/plano_01.jpg` para `planos/plano_01.pdf`).
 - PDF, imágenes, Markdown, Word, draw.io, CSV y código se abren en la página. Lo demás (`.dwg`, `.mwp`, `.slx`, `.pptx`, SolidWorks…) se descarga.
 - GitHub no acepta archivos de más de 100 MB. Los de más de 25 MB se aceptan, pero la página los descarga desde GitHub porque Cloudflare Pages no publica archivos de ese tamaño.
 - GitHub no guarda carpetas vacías. Para crear una carpeta nueva, se sube con un `README.md` que explique su contenido.
@@ -52,7 +53,7 @@ Resumen de cada semestre y cuál es el actual (`"actual"`). Al empezar un semest
 
 ### `carpetas.json`
 
-Nombre con el que se muestra cada carpeta en la galería y en las secciones de la página, y el orden de las secciones.
+Nombre con el que se muestra cada carpeta en la galería y en las secciones de la página, y el orden de las secciones. En la galería cada sección muestra primero cinco elementos y el resto se despliega con un botón. Con `"seccion"` en `archivos.json` un archivo o carpeta va a otra sección de la galería.
 
 Si un JSON queda mal escrito (una coma de más o una comilla que falta), Cloudflare no publica el cambio y la página sigue con la versión anterior. El error aparece en el registro del despliegue en Cloudflare.
 

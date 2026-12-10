@@ -39,6 +39,10 @@ De izquierda a derecha las unidades están en el orden Alimentación, Procesamie
 | `semestres/2023_II`             | Modelos 3D en AutoCAD, caracterización de las unidades, diseño de controladores y mantenimiento. |
 | `semestres/2025_II`             | P&ID por unidad, función de transferencia de la cinta, programas Micro/WIN con comunicación y HMI. |
 | `semestres/2026_I`              | Laboratorios 1 a 8 y laboratorio final: diagramas, planos, redes de Petri, OpenPLC y SCADA. |
-| `semestres/2026_II`             | Ingeniería inversa, diagnóstico Kaizen, planos, mapeo de E/S, programas AWL y SCADA web. |
+| `semestres/2026_II`             | Ingeniería inversa, diagnóstico Kaizen, planos, lector del encoder, función de transferencia del transporte, programas Micro/WIN, HMI, Centro de Control y exposiciones. |
 
 Asignaturas: ETN-902 Sistemas de Control II, ETN-1034 Aplicación de Técnicas de Control y ETN-1000 Bases de Datos.
+
+## Simulador 3D
+
+La página tiene un simulador sencillo de la planta (`simulador.html`) con el modelo 3D del gemelo: muestra el recorrido de una pieza por las cinco unidades y permite mover cada cilindro a mano. Es una animación de la secuencia; no ejecuta los programas del PLC.

@@ -6,6 +6,7 @@
  * Cloudflare Pages lo ejecuta en cada push a main. No necesita dependencias.
  * Títulos, descripciones y estaciones se pueden corregir en config/archivos.json;
  * los videos de YouTube se agregan en config/videos.json.
+ * Un PDF con miniatura (miniaturas/<nombre>.jpg en su carpeta) también se muestra en la galería.
  */
 
 const fs = require('fs');
@@ -75,8 +76,21 @@ const LENGUAJES = {
 // fuentes de una app web, etc.). Se ven en el explorador pero no en las listas.
 const CARPETAS_RECURSO = new Set([
   'imagenes', 'images', 'img', 'static', 'templates', 'build', 'css', 'js',
-  'src', 'include', 'conf', 'devices', 'pous', 'strucpp_runtime', 'remote', 'programs'
+  'src', 'include', 'conf', 'devices', 'pous', 'strucpp_runtime', 'remote', 'programs', 'miniaturas'
 ]);
+
+// Miniatura de un archivo que no es imagen (PDF, por ejemplo): miniaturas/<nombre sin extensión>.jpg
+// junto al archivo. Con miniatura, el archivo también aparece en la galería.
+const EXT_MINIATURA = ['jpg', 'jpeg', 'png', 'webp'];
+function buscarMiniatura(rel) {
+  const dir = path.posix.dirname(rel);
+  const base = path.posix.basename(rel).replace(/\.[^.]+$/, '');
+  for (const e of EXT_MINIATURA) {
+    const m = `${dir}/miniaturas/${base}.${e}`;
+    if (fs.existsSync(path.join(ROOT, m))) return m;
+  }
+  return null;
+}
 
 const IGNORAR = new Set(['.git', 'node_modules', '.DS_Store', 'Thumbs.db', 'desktop.ini', '.gitignore', '.gitkeep']);
 
@@ -248,7 +262,12 @@ function construir() {
     };
     if (extra.descripcion) item.descripcion = extra.descripcion;
     if (extra.orden != null) item.orden = extra.orden;
+    if (extra.seccion) item.seccion = extra.seccion;
     if (recurso) item.recurso = true;
+    if (!recurso && categoria !== 'imagen') {
+      const mini = buscarMiniatura(rel);
+      if (mini) item.miniatura = mini;
+    }
     if (categoria === 'programa' || categoria === 'basedatos') item.lenguaje = LENGUAJES[ext] || ext.toUpperCase();
     if (externo) item.externo = externo;
     else if (ext === 'html') item.vista = 'web';

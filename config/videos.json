@@ -3,8 +3,20 @@
     "titulo": "Unidad de selección funcionando con el variador",
     "url": "https://www.youtube.com/watch?v=XXXXXXXXXXX",
     "semestre": "2026_II",
-    "estaciones": [5],
+    "estaciones": [
+      5
+    ],
     "descripcion": "Texto corto opcional."
   },
-  "videos": []
+  "videos": [
+    {
+      "titulo": "Funcionamiento de Ensamblaje y Procesamiento",
+      "url": "https://youtube.com/shorts/sLm4x-XBTvw",
+      "semestre": "2026_II",
+      "estaciones": [
+        3,
+        4
+      ]
+    }
+  ]
 }
