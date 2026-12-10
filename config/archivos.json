@@ -213,7 +213,8 @@
   },
   "semestres/2026_II/scada-web/index.html": {
     "titulo": "SCADA web de la celda",
-    "descripcion": "Se abre en el navegador. Sin el PLC conectado se puede probar con el botón Demo."
+    "descripcion": "Se abre en el navegador. Sin el PLC se prueba con el botón Demo.",
+    "oculto": false
   },
   "semestres/2026_II/diagnostico-kaizen/fotos/fig02_sensores_capacitivos_motor_trifasico.png": {
     "titulo": "Motor trifásico y sensor capacitivo",
@@ -1030,5 +1031,8 @@
   },
   "semestres/2026_II/planos/mockups/": {
     "seccion": "mockups"
+  },
+  "semestres/2026_II/scada-web/": {
+    "oculto": true
   }
 }

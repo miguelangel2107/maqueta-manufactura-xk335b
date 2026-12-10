@@ -1,11 +1,12 @@
 /* =============================================================================
-   SCADA XL-335B - Utilidades comunes (sin dependencias externas)
+   SCADA XK-335B - Utilidades comunes (sin dependencias externas)
    Scripts clasicos (no modulos) para que funcione abriendo index.html con doble clic.
    ============================================================================= */
 'use strict';
-window.XL = window.XL || {};
+window.XK = window.XK || {};
+window.XK.SOLO = window.XK_SOLO || '';      // una sola pagina sin menu (laboratorio.html)
 
-(function (XL) {
+(function (XK) {
   const SVGNS = 'http://www.w3.org/2000/svg';
 
   // Crea un elemento HTML: h('div', {class:'x', onclick:fn}, [hijos o texto])
@@ -93,12 +94,13 @@ window.XL = window.XL || {};
   const store = {
     get(key, def) {
       try {
-        const v = localStorage.getItem('xl335b.' + key);
+        let v = localStorage.getItem('xk335b.' + key);
+        if (v === null) v = localStorage.getItem('xl335b.' + key);   // ajustes guardados con el nombre anterior
         return v === null ? def : JSON.parse(v);
       } catch (e) { return def; }
     },
     set(key, value) {
-      try { localStorage.setItem('xl335b.' + key, JSON.stringify(value)); } catch (e) { /* sin almacenamiento */ }
+      try { localStorage.setItem('xk335b.' + key, JSON.stringify(value)); } catch (e) { /* sin almacenamiento */ }
     }
   };
 
@@ -176,7 +178,10 @@ window.XL = window.XL || {};
     trash: 'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14',
     demo: 'M4 4h16v12H4zM8 20h8M12 16v4M9 8l6 2-6 2z',
     link: 'M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1',
-    target: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01'
+    target: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01',
+    cube: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12v9M4 7.5l8 4.5 8-4.5',
+    expand: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
+    lab: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.5 15h9'
   };
   function icon(name, extra) {
     const svg = s('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', class: 'ico' + (extra ? ' ' + extra : '') });
@@ -184,5 +189,5 @@ window.XL = window.XL || {};
     return svg;
   }
 
-  Object.assign(XL, { h, s, cls, txt, attr, fmt, fmtTime, fmtDateTime, fmtDuration, bit, hex, bin, store, bus, toast, confirmDialog, icon, SVGNS });
-})(window.XL);
+  Object.assign(XK, { h, s, cls, txt, attr, fmt, fmtTime, fmtDateTime, fmtDuration, bit, hex, bin, store, bus, toast, confirmDialog, icon, SVGNS });
+})(window.XK);

@@ -1,0 +1,11 @@
+{
+  "name": "SCADA XK-335B",
+  "short_name": "XK-335B",
+  "description": "SCADA de la celda XK-335B: supervisión y mando, también por internet (MQTT)",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#1d1f22",
+  "theme_color": "#2f7d76",
+  "lang": "es",
+  "icons": [{ "src": "icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

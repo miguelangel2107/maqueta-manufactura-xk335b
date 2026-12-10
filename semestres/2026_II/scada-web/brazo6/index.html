@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brazo 6 GDL</title>
+<style>
+:root {
+  --bg: #f4f5f7; --panel: #ffffff; --line: #dfe2e7; --text: #1d2330; --muted: #677084;
+  --accent: #1f6feb; --accent-soft: #e5efff; --ok: #1a7f37; --ok-soft: #dcf5e3;
+  --warn: #9a6700; --warn-soft: #fff4d6; --bad: #c62828; --bad-soft: #fde4e4;
+  --off: #c9ced6; --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12151b; --panel: #1b2029; --line: #2c3340; --text: #e6e9ef; --muted: #98a1b3;
+    --accent: #4c8dff; --accent-soft: #1d2b45; --ok: #3fb950; --ok-soft: #17301f;
+    --warn: #d4a72c; --warn-soft: #33290f; --bad: #f05252; --bad-soft: #3a1a1a; --off: #3a4250;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 14px/1.4 "Segoe UI", system-ui, sans-serif; }
+header { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center;
+  padding: 12px 16px; background: var(--panel); border-bottom: 1px solid var(--line);
+  position: sticky; top: 0; z-index: 5; }
+header h1 { font-size: 17px; margin: 0 8px 0 0; font-weight: 600; }
+header .grupo { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+details.otras { position: relative; } details.otras > summary { cursor: pointer; padding: 4px 6px; }
+details.otras[open] > .grupo { position: absolute; top: 30px; left: 0; background: var(--panel);
+  border: 1px solid var(--line); padding: 8px; border-radius: 6px; z-index: 6; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px;
+  padding: 16px; max-width: 1400px; margin: 0 auto; }
+@media (max-width: 960px) { main { grid-template-columns: minmax(0, 1fr); } }
+.col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+section h2 { font-size: 14px; margin: 0 0 10px; font-weight: 600; display: flex;
+  justify-content: space-between; align-items: center; gap: 8px; }
+section h2 small { font-weight: 400; color: var(--muted); }
+button, select, input { font: inherit; color: var(--text); }
+button { background: var(--panel); border: 1px solid var(--line); border-radius: 7px;
+  padding: 6px 12px; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button.primario { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.peligro { background: var(--bad); border-color: var(--bad); color: #fff; font-weight: 600; }
+button.activo { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+select, input { background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 5px 8px; }
+input[type=number] { width: 100px; }
+.pill { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  background: var(--off); color: var(--text); white-space: nowrap; }
+.pill.ok { background: var(--ok-soft); color: var(--ok); }
+.pill.warn { background: var(--warn-soft); color: var(--warn); }
+.pill.bad { background: var(--bad-soft); color: var(--bad); }
+.pill.info { background: var(--accent-soft); color: var(--accent); }
+.muted { color: var(--muted); }
+.mono { font-family: var(--mono); }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 6px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { font-size: 12px; color: var(--muted); font-weight: 600; }
+td.num, th.num { text-align: right; font-family: var(--mono); }
+.jog td { padding: 5px 4px; }
+.jog button { width: 100%; padding: 9px 6px; user-select: none; touch-action: none; }
+.jog button.presionado { background: var(--accent); border-color: var(--accent); color: #fff; }
+.lamparas { display: flex; flex-wrap: wrap; gap: 6px; }
+.lampara { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 3px 8px;
+  border: 1px solid var(--line); border-radius: 6px; font-family: var(--mono); }
+.lampara i { width: 10px; height: 10px; border-radius: 50%; background: var(--off); display: inline-block; }
+.lampara.on i { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
+.lampara.rele.on i { background: var(--warn); box-shadow: 0 0 6px var(--warn); }
+.lampara.clic { cursor: pointer; }
+.fila { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.fila:last-child { margin-bottom: 0; }
+.datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.dato { background: var(--bg); border-radius: 8px; padding: 8px 10px; }
+.dato b { display: block; font-size: 18px; font-family: var(--mono); font-weight: 600; }
+.dato span { font-size: 12px; color: var(--muted); }
+.pasos-wrap { max-height: 420px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+.pasos-wrap table th { position: sticky; top: 0; background: var(--panel); }
+tr.actual td { background: var(--accent-soft); }
+tr.pausa td { color: var(--muted); }
+.pasos-wrap input { width: 90px; text-align: right; font-family: var(--mono); padding: 3px 6px; }
+.acciones button { padding: 3px 7px; font-size: 12px; }
+.rec { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--bad);
+  animation: parpadeo 1s infinite; margin-right: 4px; }
+@keyframes parpadeo { 50% { opacity: .2; } }
+#registro { font-family: var(--mono); font-size: 12px; max-height: 140px; overflow: auto;
+  background: var(--bg); border-radius: 8px; padding: 8px; white-space: pre-wrap; }
+.vacio { text-align: center; color: var(--muted); padding: 18px; }
+.lista-seq li { display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 6px 0; border-bottom: 1px solid var(--line); }
+.lista-seq { list-style: none; margin: 0; padding: 0; }
+.lista-seq li:last-child { border-bottom: 0; }
+.aviso { background: var(--warn-soft); color: var(--warn); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Brazo 6 GDL · Enseñar secuencias</h1>
+  <div class="grupo">
+    <button id="btnHub" class="primario" title="El brazo conectado a la CPU de la maqueta por el cable USB A-A">CPU de la maqueta</button>
+    <details class="otras">
+      <summary class="muted">Conexión directa</summary>
+      <div class="grupo">
+        <select id="baud" title="Velocidad">
+          <option value="9600" selected>9600</option><option value="19200">19200</option>
+        </select>
+        <label class="muted">Esclavo <input id="esclavo" type="number" min="1" max="247" value="1" style="width:60px"></label>
+        <button id="btnConectar">Puerto COM de este equipo</button>
+        <button id="btnSim" title="Probar el dashboard sin el brazo">Simulación</button>
+      </div>
+    </details>
+    <span id="estadoCom" class="pill">Desconectado</span>
+    <span id="estadoPic" class="pill" title="Versión del firmware del PIC (registro 40017)">PIC —</span>
+  </div>
+  <div class="grupo" style="margin-left:auto">
+    <button id="btnStop" class="peligro">STOP</button>
+  </div>
+</header>
+
+<main>
+<div class="col">
+  <section>
+    <h2>Mover ejes <small>mantén pulsado para mover</small></h2>
+    <table class="jog">
+      <thead><tr><th>Eje</th><th>Sentido A</th><th>Sentido B</th><th class="num">Pulsos</th></tr></thead>
+      <tbody id="tablaJog"></tbody>
+    </table>
+    <p class="muted" style="margin:8px 0 0">Los botones físicos del panel también se registran. El brazo debe estar en MAN.</p>
+  </section>
+
+  <section>
+    <h2>Mover una cantidad exacta</h2>
+    <div class="fila">
+      <select id="posEje"></select>
+      <select id="posDir"></select>
+      <input id="posPulsos" type="number" min="1" max="1000000" value="1000"> pulsos
+      <button id="btnPos">Mover</button>
+      <span id="posEstado" class="pill">—</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Estado del brazo <small id="txtVersion"></small></h2>
+    <div class="aviso" id="avisoFw"></div>
+    <div class="fila" id="chipsEstado"></div>
+    <div class="fila"><span class="muted" style="width:70px">Sensores</span><div class="lamparas" id="lampSens"></div></div>
+    <div class="fila"><span class="muted" style="width:70px">Relés</span><div class="lamparas" id="lampReles"></div></div>
+    <div class="datos">
+      <div class="dato"><b id="datoMov">—</b><span>Movimiento en curso</span></div>
+      <div class="dato"><b id="datoPulsos">0</b><span>Pulsos en curso</span></div>
+      <div class="dato"><b id="datoHz">—</b><span>Pulsos por segundo</span></div>
+      <div class="dato"><b id="datoTramas">0</b><span>Tramas Modbus</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Registro</h2>
+    <div id="registro"></div>
+  </section>
+</div>
+
+<div class="col">
+  <section>
+    <h2>Secuencia <small id="txtResumen">0 pasos</small></h2>
+    <div class="fila">
+      <button id="btnGrabar">● Grabar</button>
+      <label><input type="checkbox" id="chkUnir" checked> Restar si vuelvo atrás en el mismo eje</label>
+    </div>
+    <div class="fila">
+      <button id="btnDeshacer">Deshacer último</button>
+      <button id="btnPausa">Agregar pausa</button>
+      <button id="btnLimpiar">Borrar todo</button>
+    </div>
+    <div class="pasos-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Eje</th><th>Sentido</th><th class="num">Pulsos / ms</th><th class="num">Tiempo</th><th></th></tr></thead>
+        <tbody id="tablaPasos"></tbody>
+      </table>
+    </div>
+    <h2 style="margin-top:14px">Total por eje <small>A positivo, B negativo</small></h2>
+    <div class="lamparas" id="totales"></div>
+  </section>
+
+  <section>
+    <h2>Reproducir</h2>
+    <div class="fila">
+      <button id="btnPlay" class="primario">▶ Reproducir todo</button>
+      <button id="btnPaso">Paso siguiente</button>
+      <button id="btnReves" title="Recorre la secuencia al revés para volver a la posición inicial">◀ Volver al inicio</button>
+      <button id="btnDetener">■ Detener</button>
+      <span id="playEstado" class="pill">Listo</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Secuencias guardadas</h2>
+    <div class="fila">
+      <input id="nombreSeq" placeholder="Nombre, p. ej. recarga_silo" style="flex:1;min-width:160px">
+      <button id="btnGuardar" class="primario">Guardar</button>
+    </div>
+    <ul class="lista-seq" id="listaSeq"></ul>
+    <div class="fila" style="margin-top:10px">
+      <button id="btnExportar">Exportar archivo .json</button>
+      <button id="btnImportar">Importar .json</button>
+      <button id="btnExportarC">Exportar para el PIC (.h)</button>
+      <button id="btnPlc3" title="Escribe la secuencia en el PLC 3, que la usa para recargar el silo. Selector del PLC 1 en TERM">Enviar al PLC 3</button>
+      <span id="plc3Estado" class="pill">—</span>
+      <input type="file" id="archivo" accept=".json,application/json" hidden>
+    </div>
+  </section>
+</div>
+</main>
+
+<script>
+"use strict";
+/* ================== Configuración ================== */
+const EJES = [
+  { nombre: "J1 Base",    a: "Izquierda", b: "Derecha" },
+  { nombre: "J2 Hombro",  a: "Arriba",    b: "Abajo" },
+  { nombre: "J3 Codo",    a: "Arriba",    b: "Abajo" },
+  { nombre: "J4 Muñeca",  a: "Arriba",    b: "Abajo" },
+  { nombre: "J5",         a: "Sentido A", b: "Sentido B" },
+  { nombre: "Pinza",      a: "Agarrar",   b: "Soltar" },
+];
+const ESTADO_POS = ["libre", "moviendo", "terminado", "abortado"];
+const POLL_MS = 120;
+const $ = (id) => document.getElementById(id);
+
+/* ================== Registro en pantalla ================== */
+function log(msg) {
+  const el = $("registro");
+  const t = new Date().toLocaleTimeString();
+  el.textContent = `${t}  ${msg}\n` + el.textContent.slice(0, 6000);
+}
+
+/* ================== Modbus RTU ================== */
+function crc16(bytes) {
+  let crc = 0xFFFF;
+  for (const b of bytes) {
+    crc ^= b;
+    for (let i = 0; i < 8; i++) crc = (crc & 1) ? (crc >>> 1) ^ 0xA001 : crc >>> 1;
+  }
+  return crc;
+}
+const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
+
+class ModbusSerie {
+  constructor(port, id) { this.port = port; this.id = id; this.buf = []; this.cola = Promise.resolve(); this.vivo = true; }
+  async abrir(baud) {
+    await this.port.open({ baudRate: baud, dataBits: 8, stopBits: 1, parity: "none" });
+    this.writer = this.port.writable.getWriter();
+    this.reader = this.port.readable.getReader();
+    this.leer();
+  }
+  async leer() {
+    try {
+      while (this.vivo) {
+        const { value, done } = await this.reader.read();
+        if (done) break;
+        for (const b of value) this.buf.push(b);
+      }
+    } catch (e) { if (this.vivo) log("Error de lectura: " + e.message); }
+  }
+  async cerrar() {
+    this.vivo = false;
+    try { await this.reader.cancel(); } catch {}
+    try { this.reader.releaseLock(); this.writer.releaseLock(); } catch {}
+    try { await this.port.close(); } catch {}
+  }
+  transaccion(pdu, largoEsperado) {
+    const p = this.cola.then(() => this._tx(pdu, largoEsperado));
+    this.cola = p.catch(() => {});
+    return p;
+  }
+  async _tx(pdu, largo) {
+    const trama = [this.id, ...pdu];
+    const c = crc16(trama);
+    trama.push(c & 0xFF, c >> 8);
+    for (let intento = 0; intento < 2; intento++) {
+      this.buf = [];
+      await this.writer.write(new Uint8Array(trama));
+      const t0 = performance.now();
+      while (performance.now() - t0 < 400) {
+        const b = this.buf;
+        if (b.length >= 5 && (b[1] & 0x80)) break;
+        if (b.length >= largo) break;
+        await dormir(4);
+      }
+      const r = this.buf.slice();
+      await dormir(6);                       // silencio entre tramas
+      if (r.length >= 5 && (r[1] & 0x80) && crc16(r.slice(0, 5)) === 0) {
+        throw new Error(`excepción Modbus ${r[2]}`);
+      }
+      if (r.length >= largo) {
+        const ok = crc16(r.slice(0, largo)) === 0;
+        if (ok && r[0] === this.id) return r.slice(0, largo);
+      }
+    }
+    throw new Error("sin respuesta");
+  }
+  async leerRegs(ini, n) {
+    const r = await this.transaccion([3, ini >> 8, ini & 0xFF, 0, n], 5 + 2 * n);
+    const v = [];
+    for (let i = 0; i < n; i++) v.push((r[3 + 2 * i] << 8) | r[4 + 2 * i]);
+    return v;
+  }
+  async escribirReg(reg, val) {
+    await this.transaccion([6, reg >> 8, reg & 0xFF, (val >> 8) & 0xFF, val & 0xFF], 8);
+  }
+  async escribirRegs(ini, vals) {
+    const pdu = [16, ini >> 8, ini & 0xFF, 0, vals.length, vals.length * 2];
+    for (const v of vals) pdu.push((v >> 8) & 0xFF, v & 0xFF);
+    await this.transaccion(pdu, 8);
+  }
+}
+
+/* ================== Brazo simulado (mismo mapa que el PIC) ================== */
+const RELE_A = [0, 3, 4, 6, 8, 11], RELE_B = [1, 2, 5, 7, 9, 10];
+class BrazoSimulado {
+  constructor() {
+    this.r = new Array(39).fill(0);
+    this.cmd = [0, 0, 0, 0, 0, 0]; this.dirAnt = [0, 0, 0, 0, 0, 0]; this.pul = [0, 0, 0, 0, 0, 0];
+    this.sens = 0; this.logN = 0; this.logMov = [0, 0, 0, 0]; this.logPul = [0, 0, 0, 0];
+    this.pos = { eje: 0, dir: 1, pulsos: 0, estado: 0, arr: false };
+    this.t = performance.now(); this.tramas = 0;
+    this.timer = setInterval(() => this.paso(), 10);
+  }
+  paso() {
+    const ahora = performance.now(), dt = (ahora - this.t) / 1000; this.t = ahora;
+    const p = this.pos;
+    if (p.estado === 1 && p.arr && this.pul[p.eje] >= p.pulsos) p.estado = 2;
+    let reles = 0;
+    for (let e = 0; e < 6; e++) {
+      let d = (p.estado === 1 && p.eje === e) ? p.dir : this.cmd[e];
+      if (e === 5 && ((d === 1 && (this.sens & 32)) || (d === 2 && (this.sens & 64)))) d = 0;
+      if (p.estado === 1 && p.eje === e) { if (d) p.arr = true; else p.estado = 3; }
+      if (d) reles |= 1 << (d === 1 ? RELE_A[e] : RELE_B[e]);
+      if (d !== this.dirAnt[e]) {
+        if (this.dirAnt[e]) {
+          const k = this.logN % 4;
+          this.logMov[k] = ((e + 1) << 8) | this.dirAnt[e]; this.logPul[k] = Math.round(this.pul[e]);
+          this.logN = (this.logN + 1) & 0xFFFF;
+        }
+        this.pul[e] = 0; this.dirAnt[e] = d;
+      }
+      if (d) this.pul[e] += 2451 * dt;
+    }
+    this.reles = reles;
+  }
+  leer(i) {
+    if (i < 6) return this.cmd[i];
+    switch (i) {
+      case 8: return 0;
+      case 10: return 0x10;
+      case 11: return 1 << 12;
+      case 12: return this.sens;
+      case 13: return this.reles || 0;
+      case 15: return this.tramas & 0xFFFF;
+      case 16: return 0x0110;
+      case 17: return this.pos.eje; case 18: return this.pos.dir;
+      case 19: return this.pos.pulsos >>> 16; case 20: return this.pos.pulsos & 0xFFFF;
+      case 21: return this.pos.estado;
+      case 22: case 23: case 24:
+        for (let e = 0; e < 6; e++) if (this.dirAnt[e]) {
+          const p = Math.round(this.pul[e]);
+          return i === 22 ? ((e + 1) << 8) | this.dirAnt[e] : i === 23 ? p >>> 16 : p & 0xFFFF;
+        }
+        return 0;
+      case 25: return this.logN;
+      case 38: return 2451;
+    }
+    if (i >= 26 && i <= 37) {
+      const k = Math.floor((i - 26) / 3), c = (i - 26) % 3;
+      return c === 0 ? this.logMov[k] : c === 1 ? this.logPul[k] >>> 16 : this.logPul[k] & 0xFFFF;
+    }
+    return 0;
+  }
+  escribir(i, v) {
+    if (i < 6) { if (v > 2) throw new Error("excepción Modbus 3"); this.cmd[i] = v; return; }
+    const p = this.pos;
+    if (i === 6 && v === 3) { this.cmd.fill(0); if (p.estado === 1) p.estado = 3; return; }
+    if (i === 17) p.eje = v; else if (i === 18) p.dir = v;
+    else if (i === 19) p.pulsos = (p.pulsos & 0xFFFF) + v * 65536;
+    else if (i === 20) p.pulsos = Math.floor(p.pulsos / 65536) * 65536 + v;
+    else if (i === 21) {
+      if (v === 0) { if (p.estado === 1) p.estado = 3; return; }
+      if (this.dirAnt[p.eje]) throw new Error("excepción Modbus 6");
+      this.cmd[p.eje] = 0; p.arr = false; p.estado = p.pulsos ? 1 : 2;
+    }
+  }
+  async leerRegs(ini, n) { await dormir(15); this.tramas++; return Array.from({ length: n }, (_, k) => this.leer(ini + k)); }
+  async escribirReg(r, v) { await dormir(10); this.tramas++; this.escribir(r, v); }
+  async escribirRegs(ini, vals) { await dormir(15); this.tramas++; vals.forEach((v, k) => this.escribir(ini + k, v)); }
+  async cerrar() { clearInterval(this.timer); }
+}
+
+/* ================== Enlace por xk-hub (CPU de la maqueta) ================== */
+// xk-hub sondea el PIC por el cable USB A-A y guarda sus registros 0..38; aquí se leen de esa copia y las
+// escrituras van por /api/brazo6. En un equipo remoto, xk-hub las pasa a la planta por MQTT.
+class HubBrazo {
+  constructor() { this.cache = null; this.t = 0; this.tramas = 0; }
+  async estado() {
+    if (this.cache && performance.now() - this.t < 60) return this.cache;
+    const r = await fetch("/api/brazo6", { cache: "no-store" });
+    if (!r.ok) throw new Error("xk-hub contestó " + r.status);
+    this.cache = await r.json(); this.t = performance.now(); this.tramas++;
+    return this.cache;
+  }
+  async leerRegs(ini, n) {
+    const e = await this.estado();
+    if (!e.conectado) throw new Error(e.error || "el brazo no está conectado a la CPU de la maqueta");
+    return e.regs.slice(ini, ini + n);
+  }
+  async escribirRegs(ini, vals) {
+    const r = await fetch("/api/brazo6", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ini, valores: vals }) });
+    const d = await r.json().catch(() => ({ ok: false, error: "respuesta no válida" }));
+    if (!d.ok) throw new Error(d.error || "no se pudo escribir");
+    this.cache = null;
+  }
+  async escribirReg(reg, val) { return this.escribirRegs(reg, [val]); }
+  async cerrar() {}
+}
+const POR_HUB = location.protocol.startsWith("http");
+
+/* ================== Estado de la aplicación ================== */
+let enlace = null;          // HubBrazo, ModbusSerie o BrazoSimulado
+let simulado = false;
+let porHub = false;
+let ultimoLogN = null;
+let ultimo = {};            // últimos registros leídos
+let grabando = false;
+let pasos = [];             // {tipo:'mov', eje, dir, pulsos} | {tipo:'pausa', ms}
+let pwmHz = 2451;
+let reproduciendo = false, cancelarPlay = false, pasoActual = -1, cursorPaso = 0;
+
+/* ================== Conexión ================== */
+async function conectar() {
+  if (enlace) { const eraHub = porHub; await desconectar(); if (!eraHub) return; }
+  if (!("serial" in navigator)) {
+    alert("Este navegador no tiene Web Serial. Abre el dashboard en Google Chrome o Microsoft Edge (con iniciar_dashboard.bat).");
+    return;
+  }
+  try {
+    const port = await navigator.serial.requestPort();
+    const m = new ModbusSerie(port, +$("esclavo").value || 1);
+    await m.abrir(+$("baud").value);
+    enlace = m; simulado = false; ultimoLogN = null;
+    log(`Puerto abierto a ${$("baud").value} baudios, esclavo ${m.id}`);
+    actualizarBotonesCom();
+    ciclo();
+  } catch (e) {
+    if (e.name !== "NotFoundError") log("No se pudo abrir el puerto: " + e.message);
+  }
+}
+async function conectarHub() {
+  if (enlace) { const era = porHub; await desconectar(); if (era) return; }
+  enlace = new HubBrazo(); simulado = false; porHub = true; ultimoLogN = null;
+  log("Brazo por la CPU de la maqueta (xk-hub)");
+  actualizarBotonesCom();
+  pintarGuardadas();
+  ciclo();
+}
+async function iniciarSim() {
+  if (enlace) await desconectar();
+  enlace = new BrazoSimulado(); simulado = true; ultimoLogN = null;
+  log("Modo simulación: brazo virtual. En los sensores puedes hacer clic para activarlos.");
+  actualizarBotonesCom();
+  ciclo();
+}
+async function desconectar() {
+  const e = enlace; enlace = null; porHub = false;
+  if (e) { try { await e.cerrar(); } catch {} }
+  log("Desconectado");
+  actualizarBotonesCom();
+  ponerEstadoCom("Desconectado", "");
+}
+function actualizarBotonesCom() {
+  $("btnConectar").textContent = enlace && !simulado && !porHub ? "Desconectar" : "Puerto COM de este equipo";
+  $("btnSim").textContent = enlace && simulado ? "Salir de simulación" : "Simulación";
+  $("btnHub").textContent = enlace && porHub ? "Desconectar" : "CPU de la maqueta";
+}
+function ponerEstadoCom(txt, clase) { const p = $("estadoCom"); p.textContent = txt; p.className = "pill " + clase; }
+
+/* ================== Ciclo de lectura ================== */
+let fallos = 0;
+async function ciclo() {
+  const yo = enlace;
+  while (enlace === yo && yo) {
+    try {
+      const a = await yo.leerRegs(10, 7);    // 10..16
+      const b = await yo.leerRegs(21, 18);   // 21..38
+      const r = {};
+      a.forEach((v, k) => (r[10 + k] = v));
+      b.forEach((v, k) => (r[21 + k] = v));
+      ultimo = r; fallos = 0;
+      ponerEstadoCom(simulado ? "Simulación" : porHub ? "Conectado por la CPU" : "Conectado", simulado ? "info" : "ok");
+      const v = r[16] || 0, pv = $("estadoPic");
+      pv.textContent = v ? `PIC v${v >> 8}.${(v & 0xFF) >> 4}` : "PIC —";
+      pv.className = "pill " + (v === 0x0110 ? "ok" : v ? "warn" : "");
+      pv.title = v === 0x0110 ? "Firmware 1.1" : "Hace falta el firmware 1.1: grabar Brazo_XC8.hex";
+      procesarLog(r);
+      pintarEstado(r);
+    } catch (e) {
+      fallos++;
+      ponerEstadoCom("Sin respuesta", "bad");
+      if (fallos === 1 || fallos % 20 === 0) log("Lectura fallida: " + e.message);
+    }
+    await dormir(POLL_MS);
+  }
+}
+
+function procesarLog(r) {
+  const n = r[25];
+  if (ultimoLogN === null) { ultimoLogN = n; return; }
+  let pendientes = (n - ultimoLogN) & 0xFFFF;
+  if (pendientes > 4) { log(`¡Se perdieron ${pendientes - 4} movimientos! (más de 4 entre lecturas)`); ultimoLogN = (n - 4) & 0xFFFF; pendientes = 4; }
+  while (ultimoLogN !== n) {
+    const k = ultimoLogN % 4;
+    const mov = r[26 + 3 * k], pul = r[27 + 3 * k] * 65536 + r[28 + 3 * k];
+    const eje = (mov >> 8) - 1, dir = mov & 0xFF;
+    ultimoLogN = (ultimoLogN + 1) & 0xFFFF;
+    if (eje < 0 || eje > 5) continue;
+    log(`${EJES[eje].nombre} ${dir === 1 ? EJES[eje].a : EJES[eje].b}: ${pul} pulsos (${(pul / pwmHz).toFixed(2)} s)`);
+    if (grabando && !reproduciendo) agregarMovimiento(eje, dir, pul);
+  }
+}
+
+/* ================== Pintar estado ================== */
+function chip(txt, clase) { return `<span class="pill ${clase}">${txt}</span>`; }
+function pintarEstado(r) {
+  const est = r[10], bot = r[11];
+  pwmHz = r[38] || pwmHz;
+  const manual = (bot >> 12) & 1;
+  let h = chip(manual ? "Modo MAN" : "Modo AUT", manual ? "info" : "warn");
+  if (est & 2) h += chip("Rutina demo", "warn");
+  if (est & 4) h += chip("Homing", "warn");
+  if (est & 8) h += chip("En pausa", "warn");
+  h += chip(est & 16 ? "Homing hecho" : "Sin homing", est & 16 ? "ok" : "");
+  if (est & 32) h += chip("Error de sensor", "bad");
+  if (est & 64) h += chip("Timeout PLC", "bad");
+  if (bot & (1 << 15)) h += chip("STOP pulsado", "bad");
+  $("chipsEstado").innerHTML = h;
+
+  const sens = r[12];
+  $("lampSens").innerHTML = ["S1", "S2", "S3", "S4", "S5", "S6 agarre", "S7 soltar"].map((n, i) =>
+    `<span class="lampara ${simulado ? "clic" : ""} ${sens >> i & 1 ? "on" : ""}" data-s="${i}"><i></i>${n}</span>`).join("");
+  const reles = r[13];
+  $("lampReles").innerHTML = Array.from({ length: 12 }, (_, i) =>
+    `<span class="lampara rele ${reles >> i & 1 ? "on" : ""}"><i></i>KA${i + 1}</span>`).join("");
+
+  const mov = r[22], pul = r[23] * 65536 + r[24];
+  if (mov) {
+    const e = (mov >> 8) - 1, d = mov & 0xFF;
+    $("datoMov").textContent = `${EJES[e]?.nombre ?? "?"} ${d === 1 ? "A" : "B"}`;
+    $("datoPulsos").textContent = pul;
+  } else { $("datoMov").textContent = "—"; $("datoPulsos").textContent = "0"; }
+  document.querySelectorAll("[data-vivo]").forEach((td) => {
+    const e = +td.dataset.vivo;
+    td.textContent = mov && (mov >> 8) - 1 === e ? pul : "";
+  });
+  $("datoHz").textContent = r[38] || "—";
+  $("datoTramas").textContent = r[15];
+  const ver = r[16];
+  $("txtVersion").textContent = `firmware ${ver >> 8}.${(ver & 0xFF) >> 4}`;
+  const aviso = $("avisoFw");
+  if (ver < 0x0110) { aviso.style.display = "block"; aviso.textContent = "El PIC tiene un firmware sin medición de pulsos. Graba Brazo_XC8.hex v1.1."; }
+  else aviso.style.display = "none";
+  const pe = r[21];
+  const pp = $("posEstado");
+  pp.textContent = ESTADO_POS[pe] ?? "—";
+  pp.className = "pill " + (pe === 1 ? "info" : pe === 2 ? "ok" : pe === 3 ? "bad" : "");
+}
+
+/* ================== Mando manual ================== */
+function construirJog() {
+  $("tablaJog").innerHTML = EJES.map((e, i) => `<tr>
+      <td>${e.nombre}</td>
+      <td><button data-eje="${i}" data-dir="1">◀ ${e.a}</button></td>
+      <td><button data-eje="${i}" data-dir="2">${e.b} ▶</button></td>
+      <td class="num" data-vivo="${i}"></td></tr>`).join("");
+  let activo = null;
+  const soltar = async () => {
+    if (!activo) return;
+    const { btn, eje } = activo; activo = null;
+    btn.classList.remove("presionado");
+    try { await enlace?.escribirReg(eje, 0); } catch (e) { log("Error al parar: " + e.message); }
+  };
+  $("tablaJog").addEventListener("pointerdown", async (ev) => {
+    const btn = ev.target.closest("button[data-eje]");
+    if (!btn) return;
+    if (!enlace) { log("Primero conecta el puerto o usa el modo simulación."); return; }
+    if (reproduciendo) { log("Detén la reproducción antes de mover a mano."); return; }
+    btn.setPointerCapture(ev.pointerId);
+    await soltar();
+    activo = { btn, eje: +btn.dataset.eje };
+    btn.classList.add("presionado");
+    try { await enlace.escribirReg(+btn.dataset.eje, +btn.dataset.dir); }
+    catch (e) { log("No se pudo mover: " + e.message); }
+  });
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach((t) => $("tablaJog").addEventListener(t, soltar));
+  window.addEventListener("blur", soltar);
+}
+
+async function pararTodo() {
+  cancelarPlay = true;
+  if (!enlace) return;
+  try {
+    await enlace.escribirReg(6, 3);
+    await enlace.escribirRegs(0, [0, 0, 0, 0, 0, 0]);
+    await enlace.escribirReg(21, 0);
+    log("STOP enviado");
+  } catch (e) { log("Error en STOP: " + e.message); }
+}
+
+/* Mueve un eje N pulsos y espera a que termine. Devuelve el estado final. */
+async function moverPulsos(eje, dir, pulsos) {
+  await enlace.escribirRegs(17, [eje, dir, Math.floor(pulsos / 65536), pulsos % 65536]);
+  await enlace.escribirReg(21, 1);
+  const tLimite = performance.now() + 5000 + (pulsos / pwmHz) * 1500;
+  while (true) {
+    await dormir(60);
+    if (cancelarPlay) { await enlace.escribirReg(21, 0); return 3; }
+    const [st] = await enlace.leerRegs(21, 1);
+    if (st === 2 || st === 3 || st === 0) return st;
+    if (performance.now() > tLimite) { await enlace.escribirReg(21, 0); throw new Error("el movimiento tardó demasiado"); }
+  }
+}
+
+/* ================== Secuencia ================== */
+function agregarMovimiento(eje, dir, pulsos) {
+  if (pulsos <= 0) return;
+  const ultimoPaso = pasos[pasos.length - 1];
+  if ($("chkUnir").checked && ultimoPaso && ultimoPaso.tipo === "mov" && ultimoPaso.eje === eje) {
+    const s = (ultimoPaso.dir === 1 ? ultimoPaso.pulsos : -ultimoPaso.pulsos) + (dir === 1 ? pulsos : -pulsos);
+    if (s === 0) pasos.pop();
+    else { ultimoPaso.dir = s > 0 ? 1 : 2; ultimoPaso.pulsos = Math.abs(s); }
+  } else {
+    pasos.push({ tipo: "mov", eje, dir, pulsos });
+  }
+  guardarBorrador(); pintarPasos();
+}
+
+function pintarPasos() {
+  const tb = $("tablaPasos");
+  if (!pasos.length) {
+    tb.innerHTML = `<tr><td colspan="6" class="vacio">Sin pasos. Pulsa «Grabar» y mueve el brazo con los botones.</td></tr>`;
+  } else {
+    tb.innerHTML = pasos.map((p, i) => {
+      const cls = (i === pasoActual ? "actual " : "") + (p.tipo === "pausa" ? "pausa" : "");
+      const acc = `<td class="acciones">
+          <button data-acc="arriba" data-i="${i}" title="Subir">↑</button>
+          <button data-acc="abajo" data-i="${i}" title="Bajar">↓</button>
+          <button data-acc="borrar" data-i="${i}" title="Borrar">✕</button></td>`;
+      if (p.tipo === "pausa") {
+        return `<tr class="${cls}"><td>${i + 1}</td><td colspan="2">Pausa</td>
+          <td class="num"><input data-i="${i}" data-campo="ms" type="number" min="0" value="${p.ms}"></td>
+          <td class="num">${(p.ms / 1000).toFixed(2)} s</td>${acc}</tr>`;
+      }
+      const e = EJES[p.eje];
+      return `<tr class="${cls}"><td>${i + 1}</td><td>${e.nombre}</td>
+        <td><select data-i="${i}" data-campo="dir"><option value="1" ${p.dir === 1 ? "selected" : ""}>${e.a}</option>
+          <option value="2" ${p.dir === 2 ? "selected" : ""}>${e.b}</option></select></td>
+        <td class="num"><input data-i="${i}" data-campo="pulsos" type="number" min="1" value="${p.pulsos}"></td>
+        <td class="num">${(p.pulsos / pwmHz).toFixed(2)} s</td>${acc}</tr>`;
+    }).join("");
+  }
+  const movs = pasos.filter((p) => p.tipo === "mov");
+  const tiempo = pasos.reduce((s, p) => s + (p.tipo === "mov" ? p.pulsos / pwmHz : p.ms / 1000), 0);
+  $("txtResumen").textContent = `${pasos.length} pasos · ${movs.length} movimientos · ${tiempo.toFixed(1)} s`;
+  const tot = [0, 0, 0, 0, 0, 0];
+  movs.forEach((p) => (tot[p.eje] += p.dir === 1 ? p.pulsos : -p.pulsos));
+  $("totales").innerHTML = EJES.map((e, i) => `<span class="lampara">${e.nombre}: <b>${tot[i] > 0 ? "+" : ""}${tot[i]}</b></span>`).join("");
+}
+
+$("tablaPasos").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button[data-acc]");
+  if (!b || reproduciendo) return;
+  const i = +b.dataset.i;
+  if (b.dataset.acc === "borrar") pasos.splice(i, 1);
+  if (b.dataset.acc === "arriba" && i > 0) [pasos[i - 1], pasos[i]] = [pasos[i], pasos[i - 1]];
+  if (b.dataset.acc === "abajo" && i < pasos.length - 1) [pasos[i + 1], pasos[i]] = [pasos[i], pasos[i + 1]];
+  guardarBorrador(); pintarPasos();
+});
+$("tablaPasos").addEventListener("change", (ev) => {
+  const el = ev.target, i = +el.dataset.i, campo = el.dataset.campo;
+  if (!campo || !pasos[i]) return;
+  const v = Math.max(campo === "ms" ? 0 : 1, Math.round(+el.value) || 0);
+  pasos[i][campo] = campo === "dir" ? +el.value : v;
+  guardarBorrador(); pintarPasos();
+});
+
+/* ================== Reproducción ================== */
+function invertir(p) { return p.tipo === "mov" ? { ...p, dir: p.dir === 1 ? 2 : 1 } : p; }
+
+async function ejecutarPaso(p) {
+  if (p.tipo === "pausa") { const t0 = performance.now(); while (performance.now() - t0 < p.ms && !cancelarPlay) await dormir(20); return true; }
+  const st = await moverPulsos(p.eje, p.dir, p.pulsos);
+  if (st === 2) return true;
+  if (p.eje === 5) {                         // pinza: llegar al límite cuenta como terminado
+    const [sens] = await enlace.leerRegs(12, 1);
+    if ((p.dir === 1 && sens & 32) || (p.dir === 2 && sens & 64)) return true;
+  }
+  return false;
+}
+
+async function reproducir(lista, etiqueta) {
+  if (!enlace) { log("No hay conexión."); return; }
+  if (reproduciendo || !lista.length) return;
+  reproduciendo = true; cancelarPlay = false;
+  setPlay(etiqueta, "info");
+  try {
+    for (const { p, i } of lista) {
+      pasoActual = i; pintarPasos();
+      const ok = await ejecutarPaso(p);
+      if (cancelarPlay) { setPlay("Detenido", "warn"); log("Reproducción detenida"); return; }
+      if (!ok) { setPlay(`Paso ${i + 1} abortado`, "bad"); log(`Paso ${i + 1} abortado: límite, STOP, botón del panel o timeout`); return; }
+    }
+    setPlay("Terminado", "ok");
+  } catch (e) {
+    setPlay("Error", "bad"); log("Error al reproducir: " + e.message);
+  } finally {
+    reproduciendo = false; pasoActual = -1; pintarPasos();
+  }
+}
+function setPlay(t, c) { const p = $("playEstado"); p.textContent = t; p.className = "pill " + c; }
+
+$("btnPlay").onclick = () => { cursorPaso = 0; reproducir(pasos.map((p, i) => ({ p, i })), "Reproduciendo"); };
+$("btnReves").onclick = () => {
+  if (!confirm("Se recorrerá la secuencia al revés para volver a la posición inicial. ¿Continuar?")) return;
+  reproducir(pasos.map((p, i) => ({ p: invertir(p), i })).reverse(), "Volviendo al inicio");
+};
+$("btnPaso").onclick = async () => {
+  if (cursorPaso >= pasos.length) cursorPaso = 0;
+  const i = cursorPaso++;
+  await reproducir([{ p: pasos[i], i }], `Paso ${i + 1} de ${pasos.length}`);
+};
+$("btnDetener").onclick = async () => { cancelarPlay = true; try { await enlace?.escribirReg(21, 0); } catch {} };
+
+/* ================== Grabación y edición ================== */
+$("btnGrabar").onclick = () => {
+  grabando = !grabando;
+  $("btnGrabar").innerHTML = grabando ? '<span class="rec"></span>Grabando… (pulsa para pausar)' : "● Grabar";
+  $("btnGrabar").classList.toggle("activo", grabando);
+  log(grabando ? "Grabación iniciada" : "Grabación en pausa");
+};
+$("btnDeshacer").onclick = () => { pasos.pop(); guardarBorrador(); pintarPasos(); };
+$("btnPausa").onclick = () => { pasos.push({ tipo: "pausa", ms: 500 }); guardarBorrador(); pintarPasos(); };
+$("btnLimpiar").onclick = () => { if (pasos.length && confirm("¿Borrar todos los pasos?")) { pasos = []; guardarBorrador(); pintarPasos(); } };
+
+/* ================== Guardar / cargar ================== */
+const CLAVE = "brazo6gdl.secuencias", BORRADOR = "brazo6gdl.borrador";
+function leerGuardadas() { try { return JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch { return {}; } }
+function escribirGuardadas(o) { try { localStorage.setItem(CLAVE, JSON.stringify(o)); } catch (e) { log("No se pudo guardar: " + e.message); } }
+function guardarBorrador() { try { localStorage.setItem(BORRADOR, JSON.stringify(pasos)); } catch {} }
+
+// Formato de xk-hub: {pasos: [{eje, sentido, pulsos} | {pausa_ms}]}
+function aHub(lista) { return lista.map((p) => p.tipo === "pausa" ? { pausa_ms: Math.round(p.ms) } : { eje: p.eje, sentido: p.dir, pulsos: Math.round(p.pulsos) }); }
+function deHub(lista) { return lista.map((p) => "pausa_ms" in p ? { tipo: "pausa", ms: p.pausa_ms } : { tipo: "mov", eje: p.eje, dir: p.sentido, pulsos: p.pulsos }); }
+function nombreHub(n) { return n.replace(/[^A-Za-z0-9_-]+/g, "_").slice(0, 40); }
+async function api(url, opc) {
+  const r = await fetch(url, opc);
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || d.ok === false) throw new Error(d.error || ("xk-hub contestó " + r.status));
+  return d;
+}
+async function pintarGuardadasHub() {
+  try {
+    const { secuencias } = await api("/api/brazo6/secuencias", { cache: "no-store" });
+    $("listaSeq").innerHTML = secuencias.length ? secuencias.map((n) => `<li><span><b>${esc(n)}</b>
+        <span class="muted">· en la CPU de la maqueta</span></span>
+        <span><button data-cargar="${esc(n)}">Cargar</button> <button data-borrar="${esc(n)}">Borrar</button></span></li>`).join("")
+      : `<li class="muted">Todavía no hay secuencias guardadas en la CPU de la maqueta.</li>`;
+  } catch (e) { $("listaSeq").innerHTML = `<li class="muted">No se pudieron leer: ${esc(e.message)}</li>`; }
+}
+function pintarGuardadas() {
+  if (porHub) { pintarGuardadasHub(); return; }
+  const g = leerGuardadas(), nombres = Object.keys(g).sort();
+  $("listaSeq").innerHTML = nombres.length ? nombres.map((n) => `<li><span><b>${esc(n)}</b>
+      <span class="muted">· ${g[n].pasos.length} pasos · ${new Date(g[n].fecha).toLocaleString()}</span></span>
+      <span><button data-cargar="${esc(n)}">Cargar</button> <button data-borrar="${esc(n)}">Borrar</button></span></li>`).join("")
+    : `<li class="muted">Todavía no hay secuencias guardadas.</li>`;
+}
+function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+$("btnGuardar").onclick = async () => {
+  const n = $("nombreSeq").value.trim();
+  if (!n) { alert("Escribe un nombre para la secuencia."); return; }
+  if (porHub) {
+    const nh = nombreHub(n);
+    try {
+      await api("/api/brazo6/secuencias/" + nh, { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pasos: aHub(pasos) }) });
+      $("nombreSeq").value = nh; log(`Secuencia «${nh}» guardada en la CPU de la maqueta`); pintarGuardadas();
+    } catch (e) { alert("No se pudo guardar: " + e.message); }
+    return;
+  }
+  const g = leerGuardadas();
+  if (g[n] && !confirm(`Ya existe «${n}». ¿Reemplazarla?`)) return;
+  g[n] = { fecha: Date.now(), pwmHz, pasos: JSON.parse(JSON.stringify(pasos)) };
+  escribirGuardadas(g); pintarGuardadas(); log(`Secuencia «${n}» guardada`);
+};
+$("listaSeq").onclick = async (ev) => {
+  const b = ev.target.closest("button"); if (!b) return;
+  if (porHub) {
+    try {
+      if (b.dataset.cargar) {
+        if (pasos.length && !confirm("Se reemplazarán los pasos actuales. ¿Continuar?")) return;
+        const d = await api("/api/brazo6/secuencias/" + b.dataset.cargar, { cache: "no-store" });
+        pasos = deHub(d.pasos); $("nombreSeq").value = b.dataset.cargar;
+        guardarBorrador(); pintarPasos(); log(`Secuencia «${b.dataset.cargar}» cargada`);
+      }
+      if (b.dataset.borrar && confirm(`¿Borrar «${b.dataset.borrar}» de la CPU de la maqueta?`)) {
+        await api("/api/brazo6/secuencias/" + b.dataset.borrar, { method: "DELETE" }); pintarGuardadas();
+      }
+    } catch (e) { alert(e.message); }
+    return;
+  }
+  const g = leerGuardadas();
+  if (b.dataset.cargar) {
+    const n = b.dataset.cargar;
+    if (pasos.length && !confirm("Se reemplazarán los pasos actuales. ¿Continuar?")) return;
+    pasos = JSON.parse(JSON.stringify(g[n].pasos)); $("nombreSeq").value = n;
+    guardarBorrador(); pintarPasos(); log(`Secuencia «${n}» cargada`);
+  }
+  if (b.dataset.borrar && confirm(`¿Borrar «${b.dataset.borrar}»?`)) { delete g[b.dataset.borrar]; escribirGuardadas(g); pintarGuardadas(); }
+};
+
+function descargar(nombre, texto, tipo) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([texto], { type: tipo }));
+  a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function nombreArchivo() { return ($("nombreSeq").value.trim() || "secuencia").replace(/[^\w\-]+/g, "_"); }
+
+$("btnExportar").onclick = () => {
+  const datos = { formato: "brazo6gdl-secuencia", version: 1, nombre: $("nombreSeq").value.trim(), pwmHz, pasos };
+  descargar(nombreArchivo() + ".json", JSON.stringify(datos, null, 2), "application/json");
+};
+$("btnImportar").onclick = () => $("archivo").click();
+$("archivo").onchange = async (ev) => {
+  const f = ev.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!Array.isArray(d.pasos)) throw new Error("no tiene pasos");
+    pasos = d.pasos.filter((p) => (p.tipo === "mov" && p.eje >= 0 && p.eje < 6 && (p.dir === 1 || p.dir === 2) && p.pulsos > 0) || (p.tipo === "pausa" && p.ms >= 0));
+    if (d.nombre) $("nombreSeq").value = d.nombre;
+    guardarBorrador(); pintarPasos(); log(`Importado ${f.name}: ${pasos.length} pasos`);
+  } catch (e) { alert("Archivo no válido: " + e.message); }
+  ev.target.value = "";
+};
+$("btnExportarC").onclick = () => {
+  const n = nombreArchivo().toUpperCase();
+  const lin = pasos.map((p) => p.tipo === "pausa"
+    ? `    { PASO_PAUSA, 0, ${p.ms}UL },`.padEnd(40) + `/* pausa ${p.ms} ms */`
+    : `    { ${p.eje}, ${p.dir}, ${p.pulsos}UL },`.padEnd(40) + `/* ${EJES[p.eje].nombre} ${p.dir === 1 ? EJES[p.eje].a : EJES[p.eje].b} */`);
+  const txt = `/* Secuencia "${nombreArchivo()}" exportada desde el dashboard el ${new Date().toLocaleString()}
+ * eje: 0 = J1 ... 4 = J5, 5 = pinza | sentido: 1 = A, 2 = B | pulsos a ${pwmHz} Hz
+ * PASO_PAUSA: el tercer campo son milisegundos de espera. */
+#define PASO_PAUSA 0xFFu
+typedef struct { uint8_t eje; uint8_t dir; uint32_t valor; } paso_pulsos_t;
+
+static const paso_pulsos_t SEQ_${n}[] = {
+${lin.join("\n")}
+};
+#define N_SEQ_${n} (sizeof(SEQ_${n}) / sizeof(SEQ_${n}[0]))
+`;
+  descargar(nombreArchivo() + ".h", txt, "text/plain");
+};
+
+/* ================== Enviar al PLC 3 ================== */
+$("btnPlc3").onclick = async () => {
+  const p = $("plc3Estado");
+  if (!POR_HUB) { alert("Se envía desde el Centro de Control o el SCADA (página servida por xk-hub)."); return; }
+  if (!pasos.length) { alert("No hay pasos para enviar."); return; }
+  if (!confirm("Se escribe la secuencia en el PLC 3 por la red PPI. El selector del PLC 1 tiene que estar en TERM. ¿Enviar?")) return;
+  p.textContent = "Enviando…"; p.className = "pill info";
+  try {
+    await api("/api/brazo6/enviar_plc3", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pasos: aHub(pasos) }) });
+    p.textContent = "En el PLC 3"; p.className = "pill ok"; log(`Secuencia enviada al PLC 3 (${pasos.length} pasos)`);
+  } catch (e) { p.textContent = "No se envió"; p.className = "pill bad"; log("PLC 3: " + e.message); alert(e.message); }
+};
+
+/* ================== Mover por pulsos (panel) ================== */
+function llenarSelects() {
+  $("posEje").innerHTML = EJES.map((e, i) => `<option value="${i}">${e.nombre}</option>`).join("");
+  const dirs = () => { const e = EJES[+$("posEje").value]; $("posDir").innerHTML = `<option value="1">${e.a}</option><option value="2">${e.b}</option>`; };
+  $("posEje").onchange = dirs; dirs();
+}
+$("btnPos").onclick = async () => {
+  if (!enlace) { log("No hay conexión."); return; }
+  if (reproduciendo) return;
+  const eje = +$("posEje").value, dir = +$("posDir").value, n = Math.round(+$("posPulsos").value);
+  if (!(n > 0)) return;
+  reproduciendo = true; cancelarPlay = false;
+  try {
+    const st = await moverPulsos(eje, dir, n);
+    log(`Mover ${EJES[eje].nombre} ${n} pulsos: ${ESTADO_POS[st]}`);
+    if (grabando && st === 2) agregarMovimiento(eje, dir, n);
+  } catch (e) { log("Error: " + e.message); }
+  finally { reproduciendo = false; }
+};
+
+/* ================== Arranque ================== */
+$("btnConectar").onclick = () => (enlace && !simulado && !porHub ? desconectar() : conectar());
+$("btnHub").onclick = conectarHub;
+$("btnSim").onclick = () => (enlace && simulado ? desconectar() : iniciarSim());
+$("btnStop").onclick = pararTodo;
+$("lampSens").onclick = (ev) => {
+  const l = ev.target.closest("[data-s]");
+  if (l && simulado && enlace) enlace.sens ^= 1 << +l.dataset.s;
+};
+window.addEventListener("keydown", (ev) => { if (ev.key === "Escape") pararTodo(); });
+
+construirJog(); llenarSelects();
+try { pasos = JSON.parse(localStorage.getItem(BORRADOR)) || []; } catch { pasos = []; }
+pintarPasos();
+if (POR_HUB) { conectarHub(); log("Esc = STOP."); }
+else { $("btnHub").disabled = true; pintarGuardadas(); log("Listo. Conecta el puerto COM del brazo (9600 8N1) o prueba la simulación. Esc = STOP."); }
+</script>
+</body>
+</html>

@@ -1,12 +1,13 @@
 /* =============================================================================
-   SCADA XL-335B - Cliente Modbus RTU sobre Web Serial API
-   PLC 1 (Transporte) Puerto 0: esclavo Modbus, direccion 1, 19200 bps, 8-N-1.
+   SCADA XK-335B - Cliente Modbus RTU sobre Web Serial API
+   PLC 1 (Transporte) Puerto 0: esclavo Modbus, direccion 1, 115200 bps, 8-N-1
+   (19200 en los programas anteriores a la rev. 2026-10-27).
    Solo responde con el selector fisico del PLC 1 en RUN (en TERM el puerto es PPI).
    Las transacciones se encolan: una sola trama en el bus a la vez.
    ============================================================================= */
 'use strict';
 
-(function (XL) {
+(function (XK) {
   function crc16(bytes, len) {
     let crc = 0xFFFF;
     for (let i = 0; i < len; i++) {
@@ -32,7 +33,7 @@
       this.busy = false;
       this.current = null;        // transaccion en curso
       this.frameLog = [];         // ultimas tramas (para la ventana Comunicacion)
-      this.stats = { tx: 0, rx: 0, crc: 0, timeouts: 0, exceptions: 0, latency: 0, lastOk: 0, consecutiveFail: 0 };
+      this.stats = { tx: 0, rx: 0, crc: 0, timeouts: 0, exceptions: 0, latency: 0, lastOk: 0, consecutiveFail: 0, bytesRx: 0, eco: 0 };
       this.onDisconnect = null;
     }
 
@@ -43,13 +44,48 @@
       this.slave = opts.slave || 1;
       this.timeoutMs = opts.timeoutMs || 450;
       const port = opts.port || await navigator.serial.requestPort();
-      await port.open({ baudRate: opts.baud || 19200, dataBits: 8, stopBits: opts.stopBits || 1, parity: opts.parity || 'none', bufferSize: 4096 });
+      this.baud = opts.baud || 115200;
+      this.parity = opts.parity || 'none';
+      await port.open({ baudRate: this.baud, dataBits: 8, stopBits: opts.stopBits || 1, parity: this.parity, bufferSize: 4096 });
       this.port = port;
       this.connected = true;
       this.rx = [];
       this.stats.consecutiveFail = 0;
-      this._readLoop();
+      this._loop = this._readLoop();
       return port;
+    }
+
+    // Otra velocidad o paridad en el mismo puerto (Web Serial pide cerrarlo y volver a abrirlo)
+    async reopen(baud, parity) {
+      const port = this.port;
+      if (!port) throw new Error('Sin conexión serie');
+      this.connected = false;
+      this._failAll(new Error('Cambiando la velocidad'));
+      try { if (this.reader) await this.reader.cancel(); } catch (e) { /* nada */ }
+      try { await this._loop; } catch (e) { /* nada */ }
+      await port.close();
+      this.baud = baud;
+      this.parity = parity || this.parity || 'none';
+      await port.open({ baudRate: baud, dataBits: 8, stopBits: 1, parity: this.parity, bufferSize: 4096 });
+      this.connected = true;
+      this.rx = [];
+      this._loop = this._readLoop();
+    }
+
+    // La prueba de la conexión usa el mismo puerto: se suelta y se retoma
+    async cerrarParaPrueba() {
+      this.connected = false;
+      this._failAll(new Error('Probando la conexión'));
+      try { if (this.reader) await this.reader.cancel(); } catch (e) { /* nada */ }
+      try { await this._loop; } catch (e) { /* nada */ }
+      await this.port.close();
+    }
+    async reabrirTrasPrueba(port) {
+      await port.open({ baudRate: this.baud, dataBits: 8, stopBits: 1, parity: this.parity, bufferSize: 4096 });
+      this.port = port;
+      this.connected = true;
+      this.rx = [];
+      this._loop = this._readLoop();
     }
 
     async disconnect() {
@@ -70,6 +106,9 @@
             if (done) break;
             if (value && value.length) {
               for (let i = 0; i < value.length; i++) this.rx.push(value[i]);
+              this.stats.bytesRx += value.length;
+              if (this.current) this.current.crudo += value.length;
+              if (this.onRaw) this.onRaw(value);
               this._parse();
             }
           }
@@ -96,6 +135,23 @@
     _parse() {
       const tr = this.current;
       if (!tr) { this.rx = []; return; }
+      // Algunos conversores devuelven lo que transmiten: se quita antes de leer la respuesta
+      if (!tr.ecoListo) {
+        const f = tr.frame, n = Math.min(this.rx.length, f.length);
+        let igual = true;
+        for (let i = 0; i < n; i++) if (this.rx[i] !== f[i]) { igual = false; break; }
+        if (igual && this.rx.length >= f.length) {
+          this.rx.splice(0, f.length);
+          this.stats.eco++;
+          tr.eco = true;
+          tr.ecoListo = true;
+        } else if (igual) {
+          // eco a medias, o la respuesta a la funcion 16, que empieza igual que el pedido
+          const es16 = tr.fc === 0x10 && this.rx.length === 8 && (this.rx[6] | (this.rx[7] << 8)) === crc16(this.rx, 6);
+          if (!es16) return;
+          tr.ecoListo = true;
+        } else tr.ecoListo = true;
+      }
       // Descarta basura hasta encontrar la direccion del esclavo
       while (this.rx.length && this.rx[0] !== this.slave) this.rx.shift();
       if (this.rx.length < 5) return;
@@ -169,11 +225,15 @@
       this.current = tr;
       this.rx = [];
       tr.t0 = performance.now();
+      tr.crudo = 0;
       tr.timer = setTimeout(() => {
         if (this.current === tr) {
           this.stats.timeouts++;
           this._log('--', new Uint8Array(0), 'sin respuesta');
-          this._finish(new Error('El PLC no respondió (¿selector del PLC 1 en RUN? ¿cable A/B?)'));
+          const sobra = tr.crudo - (tr.eco ? tr.frame.length : 0);
+          if (sobra > 0 && !(!tr.ecoListo && sobra <= tr.frame.length)) this._finish(new Error('Llegan bytes que no forman una respuesta Modbus (¿velocidad, paridad o A/B?)'));
+          else if (tr.eco || tr.crudo) this._finish(new Error('El conversor transmite, pero el PLC no contesta'));
+          else this._finish(new Error('El PLC no respondió (¿selector del PLC 1 en RUN? ¿cable A/B?)'));
         }
       }, this.timeoutMs);
       try {
@@ -210,6 +270,6 @@
     }
   }
 
-  XL.ModbusClient = ModbusClient;
-  XL.crc16 = crc16;
-})(window.XL);
+  XK.ModbusClient = ModbusClient;
+  XK.crc16 = crc16;
+})(window.XK);

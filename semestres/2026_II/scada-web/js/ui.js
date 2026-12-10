@@ -1,11 +1,11 @@
 /* =============================================================================
-   SCADA XL-335B - Componentes de interfaz reutilizables
+   SCADA XK-335B - Componentes de interfaz reutilizables
    Cada componente devuelve { el, update(...) } y solo toca el DOM si algo cambia.
    ============================================================================= */
 'use strict';
 
-(function (XL) {
-  const { h, cls, txt, attr, bit, icon, fmt } = XL;
+(function (XK) {
+  const { h, cls, txt, attr, bit, icon, fmt } = XK;
 
   function card(title, sub, body, right) {
     return h('section', { class: 'card' }, [
@@ -36,12 +36,17 @@
 
   // Tabla de entradas / salidas de una estacion
   function ioPanel(stationId) {
-    const def = XL.model.IO[stationId];
+    const def = XK.model.IO[stationId];
     const rows = [];
+    // En modo Demo, un clic en la fila fuerza el bit: normal -> 1 -> 0 -> normal
+    const sim = () => XK.app && XK.app.mode === 'demo' ? XK.app.sim : null;
     const col = (title, list) => h('div', { class: 'io-list' }, [h('h4', { text: title })].concat(list.map(([addr, name, key, b, kind]) => {
       const l = ledEl(kind || 'ok');
-      rows.push({ l, key, b, kind });
-      return h('div', { class: 'io-row' }, [l, h('span', { class: 'io-addr', text: addr }), h('span', { class: 'io-name', text: name })]);
+      const tag = h('span', { class: 'io-force hidden', text: '' });
+      const row = h('div', { class: 'io-row', onclick: () => { const s = sim(); if (s) { s.cycleForce(stationId, key, b); if (XK.app.refreshNow) XK.app.refreshNow(); } } },
+        [l, h('span', { class: 'io-addr', text: addr }), h('span', { class: 'io-name', text: name }), tag]);
+      rows.push({ l, key, b, kind, row, tag });
+      return row;
     })));
     const el = h('div', { class: 'io-cols' }, [col('Entradas', def.in), def.out.length ? col('Salidas', def.out) : h('div', { class: 'io-list' }, [h('h4', { text: 'Salidas' }), h('p', { class: 'muted', text: 'El Brazo no publica sus salidas en la red.' })])]);
     return {
@@ -49,6 +54,14 @@
       update(m) {
         const st = m[stationId];
         rows.forEach(r => setLed(r.l, st && st.online !== false && bit(st[r.key] || 0, r.b), r.kind || 'ok'));
+        const s = sim();
+        rows.forEach(r => {
+          const f = s ? s.forceState(stationId, r.key, r.b) : null;
+          cls(r.row, 'forcible', !!s);
+          attr(r.row, 'title', s ? 'Clic para forzar (Demo): normal → 1 → 0 → normal' : '');
+          cls(r.tag, 'hidden', f === null);
+          txt(r.tag, f === null ? '' : 'F' + f);
+        });
       }
     };
   }
@@ -208,5 +221,33 @@
     };
   }
 
-  XL.ui = { card, chip, ledEl, setLed, ioPanel, stepsPanel, nowBox, reasons, kv, dtPanel, bitsView, stationCard, segmented, stationExtra };
-})(window.XL);
+  // Prueba de la conexión: pinta los pasos según llegan y la conclusión. Devuelve el resultado.
+  async function correrPrueba(box, app, puerto, alUsar) {
+    box.textContent = '';
+    const lista = h('ul', { class: 'prueba-pasos' });
+    const final = h('div');
+    box.append(lista, final);
+    const clase = { ok: 'ok', mal: 'bad', aviso: 'warn' };
+    const fila = d => h('li', { class: clase[d.estado] || '' }, [h('i'), h('b', { text: d.titulo }), d.detalle ? h('span', { class: 'mono', text: d.detalle }) : null]);
+    let r;
+    try {
+      r = await app.probarConexion(puerto, d => lista.appendChild(fila(d)));
+    } catch (e) {
+      if (e && e.name === 'NotFoundError') return null;       // cerró el selector de puertos
+      final.appendChild(h('div', { class: 'callout bad' }, [icon('warn', 'co-icon'), h('div', {}, [h('b', { text: 'No se pudo hacer la prueba' }), h('span', { text: e.message })])]));
+      return null;
+    }
+    lista.textContent = '';
+    r.pasos.forEach(d => lista.appendChild(fila(d)));
+    const c = r.conclusion;
+    const usar = r.config && alUsar ? h('button', { class: 'btn sm primary', onclick: () => alUsar(r) }, [icon('plug'), 'Conectar así']) : null;
+    final.appendChild(h('div', { class: 'callout ' + (r.ok ? 'ok' : 'warn') }, [
+      icon(r.ok ? 'check' : 'warn', 'co-icon'),
+      h('div', { style: { flex: 1 } }, [h('b', { text: c.titulo }), h('span', { text: c.detalle })]),
+      usar
+    ]));
+    return r;
+  }
+
+  XK.ui = { card, chip, ledEl, setLed, ioPanel, stepsPanel, nowBox, reasons, kv, dtPanel, bitsView, stationCard, segmented, stationExtra, correrPrueba };
+})(window.XK);
