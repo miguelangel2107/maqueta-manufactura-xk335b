@@ -895,9 +895,12 @@
     $$('#nav a').forEach(a => a.classList.toggle('active', a.dataset.vista === nombre));
   }
 
+  let hashPrevio = null;
   function enrutar() {
     let h = location.hash.slice(1);
     try { h = decodeURIComponent(h); } catch (e) { /* hash sin codificar */ }
+    const desdeVisor = hashPrevio !== null && hashPrevio.startsWith('ver/');
+    hashPrevio = h;
 
     if (h.startsWith('ver/')) {
       const ruta = h.slice(4);
@@ -912,6 +915,8 @@
       document.body.style.overflow = '';
       cuerpo.innerHTML = '';
     }
+    // Al cerrar el visor se vuelve a la misma vista: sin repintar ni subir al inicio
+    if (desdeVisor && (h || 'inicio') === vistaBase && pintado[vistaBase.split('/')[0]]) return;
     irA(h || 'inicio');
   }
 
