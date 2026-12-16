@@ -1,0 +1,113 @@
+== 1. Versión del servidor ==
+                                                                 version                                                                  
+------------------------------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+(1 row)
+
+== 2. Tablas creadas y número de columnas ==
+        tabla         | columnas 
+----------------------+----------
+ accion_log           |        5
+ alarma_config        |        7
+ ensayo_escalon       |        8
+ estacion             |        5
+ historico_telemetria |        5
+ instrumento          |        7
+ modelo_identificado  |        7
+ muestra_ensayo       |        5
+ operador             |        6
+ planta               |        4
+ plc                  |        6
+ registro_alertas     |        6
+ rol                  |        3
+ sesion               |        6
+ tag_config           |       10
+ unidad               |        3
+ variable             |        7
+(17 rows)
+
+== 3. Llaves foráneas y sus reglas (deben ser RESTRICT / CASCADE) ==
+      tabla_hija      |   columna_fk    |  tabla_padre   | on_delete | on_update 
+----------------------+-----------------+----------------+-----------+-----------
+ accion_log           | id_sesion       | sesion         | RESTRICT  | CASCADE
+ alarma_config        | id_variable     | variable       | RESTRICT  | CASCADE
+ ensayo_escalon       | id_variable_mv  | variable       | RESTRICT  | CASCADE
+ ensayo_escalon       | id_variable_pv  | variable       | RESTRICT  | CASCADE
+ estacion             | id_planta       | planta         | RESTRICT  | CASCADE
+ historico_telemetria | id_variable     | variable       | RESTRICT  | CASCADE
+ instrumento          | id_estacion     | estacion       | RESTRICT  | CASCADE
+ modelo_identificado  | id_ensayo       | ensayo_escalon | RESTRICT  | CASCADE
+ muestra_ensayo       | id_ensayo       | ensayo_escalon | RESTRICT  | CASCADE
+ operador             | id_rol          | rol            | RESTRICT  | CASCADE
+ plc                  | id_estacion     | estacion       | RESTRICT  | CASCADE
+ registro_alertas     | id_alarma       | alarma_config  | RESTRICT  | CASCADE
+ registro_alertas     | id_operador_ack | operador       | RESTRICT  | CASCADE
+ sesion               | id_operador     | operador       | RESTRICT  | CASCADE
+ tag_config           | id_plc          | plc            | RESTRICT  | CASCADE
+ tag_config           | id_variable     | variable       | RESTRICT  | CASCADE
+ variable             | id_instrumento  | instrumento    | RESTRICT  | CASCADE
+ variable             | id_unidad       | unidad         | RESTRICT  | CASCADE
+(18 rows)
+
+== 4. Control: FK que NO cumplan la regla (debe devolver 0 filas) ==
+ constraint_name | delete_rule | update_rule 
+-----------------+-------------+-------------
+(0 rows)
+
+== 5. Restricciones por tipo ==
+ constraint_type | count 
+-----------------+-------
+ CHECK           |   113
+ FOREIGN KEY     |    18
+ PRIMARY KEY     |    17
+ UNIQUE          |    14
+(4 rows)
+
+== 6. Prueba de ON DELETE RESTRICT (debe fallar y revertirse) ==
+BEGIN
+SAVEPOINT
+psql:verificar_estructura.sql:46: ERROR:  update or delete on table "estacion" violates foreign key constraint "fk_plc_estacion" on table "plc"
+DETAIL:  Key (id_estacion)=(5) is still referenced from table "plc".
+ROLLBACK
+ROLLBACK
+== 7. Prueba de ON UPDATE CASCADE sobre llave natural (revertida) ==
+BEGIN
+UPDATE 1
+ tag_isa | id_unidad_en_variable 
+---------+-----------------------
+ ZS-502  |                    99
+(1 row)
+
+ROLLBACK
+== 8. Conteo de filas semilla ==
+       t       | count 
+---------------+-------
+ planta        |     1
+ estacion      |     6
+ plc           |     6
+ variable      |     5
+ tag_config    |     5
+ alarma_config |     4
+ rol           |     7
+(7 rows)
+
+== 9. Mapa Modbus resuelto (PLC 1, esclavo 1): registro 4xxxx y bit ==
+ tag_isa | tipo | unidad | registro | tipo_dato | bit_index | escala 
+---------+------+--------+----------+-----------+-----------+--------
+ SI-501  | MV   | Hz     |    40067 | INT16     |           |   0.01
+ ST-501  | PV   | rpm    |    40075 | INT16     |           |      1
+ SC-501  | MV   | V      |    40076 | INT16     |           |  0.002
+ SIC-501 | SP   | rpm    |    40077 | INT16     |           |      1
+ ZS-502  | DV   | bool   |    40120 | BIT       |        11 |      1
+(5 rows)
+
+== 10. Prueba de las restricciones nuevas de tag_config (deben fallar) ==
+BEGIN
+SAVEPOINT
+psql:verificar_estructura.sql:77: ERROR:  new row for relation "tag_config" violates check constraint "ck_tag_bit"
+DETAIL:  Failing row contains (6, 2, 1, 200, 3, BIT, null, 1, 0, 500).
+ROLLBACK
+psql:verificar_estructura.sql:80: ERROR:  new row for relation "tag_config" violates check constraint "ck_tag_bit"
+DETAIL:  Failing row contains (7, 2, 1, 200, 3, INT16, 3, 1, 0, 500).
+ROLLBACK
+ROLLBACK

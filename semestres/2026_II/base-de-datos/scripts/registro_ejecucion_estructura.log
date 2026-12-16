@@ -1,0 +1,84 @@
+### Registro de ejecución - estructura_telemetria.sql + datos_semilla.sql + carga del ensayo real
+### Fecha (UTC): 2026-12-08T01:19:40Z  |  Host: entorno de validación previa (NO es la PC industrial de la planta)
+### Comando: psql -U postgres -v ON_ERROR_STOP=1 -f estructura_telemetria.sql
+
+CREATE DATABASE
+You are now connected to database "xk335b_telemetria" as user "postgres".
+ALTER DATABASE
+SET
+BEGIN
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMIT
+### Código de salida: 0
+
+### Comando: psql -U postgres -d xk335b_telemetria -v ON_ERROR_STOP=1 -f datos_semilla.sql
+SET
+BEGIN
+INSERT 0 1
+INSERT 0 6
+INSERT 0 6
+INSERT 0 8
+INSERT 0 4
+INSERT 0 5
+INSERT 0 5
+INSERT 0 4
+INSERT 0 7
+COMMIT
+### Código de salida: 0
+
+### Comando: psql -U postgres -d xk335b_telemetria -v ON_ERROR_STOP=1 -f ensayo_escalon_estacion5_vfd_cargar.sql   (lab4/datos)
+BEGIN
+INSERT 0 2
+COMMIT
+### Código de salida: 0

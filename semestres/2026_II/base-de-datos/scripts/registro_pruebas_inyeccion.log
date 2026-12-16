@@ -1,0 +1,178 @@
+### Registro de pruebas de inyección (Lab 5, tarea 23) - base aislada xk335b_pruebas
+### Fecha (UTC): 2026-12-08T01:20:26Z | entorno de validación previa
+
+SET
+SET
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+INSERT 0 2
+INSERT 0 2
+CREATE FUNCTION
+CREATE FUNCTION
+INSERT 0 1
+ chk 
+-----
+ 
+(1 row)
+
+INSERT 0 0
+ chk 
+-----
+ 
+(1 row)
+
+ chk 
+-----
+ 
+(1 row)
+
+ p_resultado 
+-------------
+ REARMADA
+(1 row)
+
+ chk 
+-----
+ 
+(1 row)
+
+INSERT 0 0
+ chk 
+-----
+ 
+(1 row)
+
+ p_resultado 
+-------------
+ REARMADA
+(1 row)
+
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+ chk 
+-----
+ 
+(1 row)
+
+ p_resultado 
+-------------
+ REARMADA
+(1 row)
+
+INSERT 0 1
+ chk 
+-----
+ 
+(1 row)
+
+INSERT 0 1
+ chk 
+-----
+ 
+(1 row)
+
+INSERT 0 1
+ chk 
+-----
+ 
+(1 row)
+
+INSERT 0 1
+ chk 
+-----
+ 
+(1 row)
+
+INSERT 0 3
+ chk 
+-----
+ 
+(1 row)
+
+DO
+DO
+DO
+ p_resultado 
+-------------
+ REARMADA
+(1 row)
+
+INSERT 0 0
+ chk 
+-----
+ 
+(1 row)
+
+ p_resultado 
+-------------
+ REARMADA
+(1 row)
+
+INSERT 0 1
+ chk 
+-----
+ 
+(1 row)
+
+DO
+
+================ RESULTADOS DE LAS PRUEBAS DE INYECCIÓN ================
+    n    |                                prueba                                |          esperado           |          obtenido           | veredicto 
+---------+----------------------------------------------------------------------+-----------------------------+-----------------------------+-----------
+ T01     | Dato normal 1710 rpm se inserta                                      | 1/0/true                    | 1/0/true                    | PASS
+ T02     | Sobrevelocidad 2700 > HIHI 2600 rpm: bloqueo + alerta + paro         | 1/1/false                   | 1/1/false                   | PASS
+ T02b    | La alerta guarda valor y estampa del dato desviado                   | 2700/2026-11-02 14:00:01+00 | 2700/2026-11-02 14:00:01+00 | PASS
+ T03     | Supervisor rearma: planta true y alerta reconocida                   | true/0                      | true/0                      | PASS
+ T04     | -100 rpm fuera de rango [0, 3000]: bloqueo RANGO                     | 1/1/false                   | 1/1/false                   | PASS
+ T05-09  | NaN, Infinito, NULL, estampa futura, bool=0.5: 5 desvíos INVALIDO    | 1/0/5/false                 | 1/0/5/false                 | PASS
+ T10     | HI 2500 > 2450 rpm: se inserta, alerta no crítica, planta sigue      | 2/1/true                    | 2/1/true                    | PASS
+ T11     | HI repetido en el mismo episodio: sin alerta duplicada               | 3/1                         | 3/1                         | PASS
+ T12     | Vuelta a 2000 rpm: el episodio HI se normaliza                       | 4/0                         | 4/0                         | PASS
+ T13     | Salto imposible: se inserta como UNCERTAIN con alerta GRADIENTE      | UNCERTAIN/1/true            | UNCERTAIN/1/true            | PASS
+ T14     | Lote de 5 (2 malas): entran 3; HIHI 1->2, INVALIDO 5->6; paro        | 8/2/6/false                 | 8/2/6/false                 | PASS
+ T15     | UPDATE sobre el histórico debe fallar                                | ERROR                       | ERROR                       | PASS
+ T16     | Variable inexistente: FK debe rechazar                               | FK                          | FK                          | PASS
+ T17     | Operador intenta rearmar: DENEGADO, planta sigue false, queda en log | DENEGADO/false/1            | DENEGADO/false/1            | PASS
+ T18     | Consigna 9,4 V (47 Hz) al VFD: bloqueo HIHI de la MV                 | 0/false                     | 0/false                     | PASS
+ T19     | Dato válido de la MV normaliza su episodio HIHI                      | 0                           | 0                           | PASS
+ CARGA   | 10 000 filas, 100 excursiones: entran 9 900, 100 alertas HIHI        | 9900/100                    | 9900/100                    | PASS
+ CARGA-t | Duración de la carga: 00:00:00.61728 (62 µs/fila)                    | medido                      | medido                      | PASS
+(18 rows)
+
+ pass | fail 
+------+------
+   18 |    0
+(1 row)
+
+================ Alertas generadas (extracto) ================
+   tipo    | es_critica | eventos |            primera            |            ultima             
+-----------+------------+---------+-------------------------------+-------------------------------
+ HIHI      | t          |     103 | 2026-12-08 01:20:26.959669+00 | 2026-12-08 01:20:27.578759+00
+ INVALIDO  | t          |       6 | 2026-12-08 01:20:26.969634+00 | 2026-12-08 01:20:26.983799+00
+ RANGO     | t          |       1 | 2026-12-08 01:20:26.966782+00 | 2026-12-08 01:20:26.966782+00
+ GRADIENTE | f          |       1 | 2026-12-08 01:20:26.981103+00 | 2026-12-08 01:20:26.981103+00
+ HI        | f          |       1 | 2026-12-08 01:20:26.975396+00 | 2026-12-08 01:20:26.975396+00
+(5 rows)
+
+================ Costo del trigger en una inserción (revertida) ================
+BEGIN
+                                           QUERY PLAN                                           
+------------------------------------------------------------------------------------------------
+ Insert on historico_telemetria (actual time=0.320..0.321 rows=0 loops=1)
+   InitPlan 1 (returns $0)
+     ->  Index Scan using uq_variable_tag on variable (actual time=0.004..0.004 rows=1 loops=1)
+           Index Cond: ((tag_isa)::text = 'ST-501'::text)
+   ->  Result (actual time=0.013..0.013 rows=1 loops=1)
+ Trigger for constraint fk_historico_variable: time=0.016 calls=1
+ Trigger trg_verificar_limites: time=0.266 calls=1
+(7 rows)
+
+ROLLBACK
+### Código de salida: 0

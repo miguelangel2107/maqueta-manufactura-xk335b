@@ -1,0 +1,40 @@
+### Registro de ejecución - logica_servidor.sql
+### Fecha (UTC): 2026-12-08T01:20:26Z | entorno de validación previa (NO es la PC industrial)
+
+SET
+BEGIN
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+UPDATE 4
+ALTER TABLE
+CREATE INDEX
+CREATE FUNCTION
+CREATE FUNCTION
+psql:logica_servidor.sql:86: NOTICE:  trigger "trg_variable_alarmas_basicas" for relation "variable" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+ fn_id_alarma | fn_id_alarma 
+--------------+--------------
+            5 |            6
+            7 |            8
+            9 |           10
+           11 |           12
+           13 |           14
+(5 rows)
+
+CREATE FUNCTION
+psql:logica_servidor.sql:231: NOTICE:  trigger "trg_verificar_limites" for relation "historico_telemetria" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+psql:logica_servidor.sql:250: NOTICE:  trigger "trg_historico_inmutable" for relation "historico_telemetria" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+CREATE PROCEDURE
+CREATE VIEW
+INSERT 0 1
+COMMIT
+### Código de salida: 0
