@@ -1,0 +1,102 @@
+% =====================================================================
+%  ETN-902 — Laboratorio 3: estructura del repositorio y control de versiones documental
+% =====================================================================
+\section{Estructuración del repositorio de la planta}
+
+La documentación de la celda XK-335B (planos, programas, informes y
+datasheets de seis semestres) se reunió en un único repositorio Git publicado
+en GitHub:
+
+\begin{infobox}[title={Repositorio de la escuadra}]
+\centering\url{https://github.com/miguelangel2107/maqueta-manufactura-xk335b}
+\end{infobox}
+
+\subsection{Jerarquía de carpetas}
+
+El repositorio se creó el 28 de septiembre con la jerarquía pedida por la
+guía (\texttt{documentacion/planos\_isa/}, \texttt{documentacion/manuales\_inversa/},
+\texttt{database/}). Al subir los activos históricos de los semestres
+2022--2026 esa estructura quedó corta, así que el 14 de octubre se
+reorganizó por semestres, manteniendo las carpetas de la guía dentro de
+\texttt{semestres/2026\_II/}:
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.92\textwidth}
+\begin{lstlisting}[basicstyle=\ttfamily\small, frame=single, rulecolor=\color{gray!40}]
+maqueta-manufactura-xk335b/
+|-- index.html            pagina web del laboratorio
+|-- global/               datasheets, manuales, programas originales, 3D
+|-- semestres/
+|   |-- 2022_II/ ... 2026_I/   activos historicos
+|   `-- 2026_II/
+|       |-- planos/pid/        (= documentacion/planos_isa)
+|       |-- planos/electrico/
+|       |-- planos/mockups/
+|       |-- ingenieria-inversa/ (= documentacion/manuales_inversa)
+|       |-- mapeo-hardware/
+|       |-- programas-plc/awl/
+|       |-- base-de-datos/     (= database/scripts)
+|       `-- guias/, diagnostico-kaizen/, scada-web/, ...
+|-- web/                  estilos, scripts y catalogo de la pagina
+`-- scripts/build-catalog.js   genera el catalogo
+\end{lstlisting}
+\end{minipage}
+\caption{Estructura del repositorio y equivalencia con las carpetas pedidas por la guía.}
+\label{fig:arbol_repo}
+\end{figure}
+
+\subsection{Control de versiones de los planos}
+
+Cada corrección del P\&ID o del plano eléctrico se registra con un commit
+descriptivo. El ciclo básico usado en la consola es:
+
+\begin{lstlisting}[language=bash, basicstyle=\ttfamily\small, frame=single, rulecolor=\color{gray!40}, caption={Ciclo básico de versionado de un plano.}]
+git init                                   # una sola vez
+git add semestres/2026_II/planos/pid/2_Alimentacion/
+git commit -m "Actualizar P&ID de Alimentacion: lazos 2xx y lineas ISA 5.1"
+git push origin main
+\end{lstlisting}
+
+Los planos se versionan en dos formatos: el \texttt{.dwg} nativo (editable
+en AutoCAD Electrical) y el \texttt{.pdf} (revisión sin software CAD). Git
+guarda la historia completa de ambos, de modo que una lámina de un semestre
+anterior se recupera con \texttt{git log -{}- \textit{archivo}} y
+\texttt{git checkout \textit{commit} -{}- \textit{archivo}}.
+
+\section{Página web del laboratorio}
+
+Sobre el repositorio se construyó una página web estática
+(\texttt{index.html}) que lee un catálogo generado automáticamente
+(\texttt{scripts/build-catalog.js}) y permite buscar cualquier archivo por
+semestre, unidad y tipo. Es la cara visible del repositorio para el docente
+y para los semestres siguientes: no hace falta saber Git para encontrar un
+plano.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{img/web_inicio.png}
+  \caption{Página de inicio: resumen de la planta, contadores del catálogo y acceso por unidad.}
+  \label{fig:web_inicio}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{img/web_documentos.png}
+  \caption{Vista \emph{Documentos}: filtros por semestre, unidad y tipo (P\&ID, planos eléctricos, mockups, datasheets).}
+  \label{fig:web_docs}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.49\textwidth}
+    \includegraphics[width=\linewidth]{img/web_codigos.png}
+    \caption{Programas de PLC por estación.}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.49\textwidth}
+    \includegraphics[width=\linewidth]{img/web_galeria.png}
+    \caption{Galería de fotos y planos.}
+  \end{subfigure}
+  \caption{Vistas de programas y galería de la página del laboratorio.}
+  \label{fig:web_otras}
+\end{figure}

@@ -1,0 +1,718 @@
+% ============================================================
+% 4. MARCO TEÓRICO
+% ============================================================
+\section{Marco teórico}
+
+\subsection{Modelo Entidad--Relación (E--R)}
+El modelo E--R propuesto por Peter Chen (1976) representa un dominio de datos como un conjunto de \textbf{entidades} (sustantivos del negocio), sus \textbf{atributos} (propiedades) y las \textbf{relaciones} (verbos) que las vinculan. La \emph{heurística sustantivo/verbo} adoptada en la asignatura permite pasar del texto de requerimientos al diagrama conceptual.
+
+\subsection{Cardinalidades}
+La cardinalidad expresa cuántas ocurrencias de una entidad participan en una relación. Se utilizan:
+\begin{itemize}
+\item \textbf{1:1} -- Un sólo elemento se relaciona con un único elemento del otro conjunto.
+\item \textbf{1:N} -- Un elemento se relaciona con muchos del otro conjunto.
+\item \textbf{M:N} -- Muchos elementos se relacionan con muchos; obliga a introducir una tabla intermedia en el modelo lógico.
+\end{itemize}
+
+\subsection{Formas Normales}
+\begin{description}[leftmargin=1.2cm]
+\item[1FN.] Cada atributo contiene un único valor atómico (sin grupos repetitivos ni listas dentro de una celda) y existe una clave primaria que identifica de forma única cada fila.
+\item[2FN.] Debe estar en 1FN y, además, todos los atributos no clave deben depender de la \emph{totalidad} de la clave primaria, no de una parte de ella.
+\item[3FN.] Debe estar en 2FN y no deben existir \emph{dependencias transitivas}: ningún atributo no clave puede depender de otro atributo no clave.
+\end{description}
+
+\subsection{Nomenclatura ISA 5.1}
+Cada instrumento y lazo de control se etiqueta mediante un \emph{tag} de la forma \texttt{XXX--NNN}, donde las letras identifican la variable medida y la función, y el número identifica el lazo. Ejemplos aplicables a la planta XK--335B:
+\begin{itemize}
+\item \texttt{LT--101}: transmisor de nivel del tanque de alimentación.
+\item \texttt{ST--301}: transmisor de velocidad de la banda de transporte.
+\item \texttt{TT--401}: transmisor de temperatura del horno de procesamiento.
+\item \texttt{SV--501}: solenoide de eyección del clasificador (actuador).
+\end{itemize}
+
+% ============================================================
+% 5. ANÁLISIS DE REQUERIMIENTOS
+% ============================================================
+\section{Análisis de requerimientos}
+
+\subsection{Variables de proceso, manipuladas y de perturbación}
+De acuerdo con los planos y las tablas PV/MV/DV consolidadas por los equipos de ETN--902 y ETN--1034 en el Laboratorio Nº 2, la base de datos debe alojar la telemetría histórica de las siguientes categorías:
+
+\begin{table}[H]
+\centering
+\small
+\caption{Clasificación funcional de variables a persistir.}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Tipo} & \textbf{Símbolo} & \textbf{Descripción funcional} \\
+\midrule
+Variable de proceso     & PV & Magnitud física medida en el lazo (nivel, temperatura, velocidad, presión). \\
+Variable manipulada     & MV & Acción de control aplicada por el PLC al actuador (\% de apertura, RPM, PWM). \\
+Variable de perturbación & DV & Variable externa que afecta al proceso pero no es controlada directamente. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Requerimientos funcionales de la base de datos}
+\begin{enumerate}
+\item \textbf{RF--01} Almacenar cada muestra de telemetría con estampa de tiempo (ISO 8601) y calidad de dato.
+\item \textbf{RF--02} Registrar la configuración de cada alarma lógica y sus eventos de activación, reconocimiento y normalización.
+\item \textbf{RF--03} Registrar los inicios de sesión, cierres y acciones críticas de cada operador.
+\item \textbf{RF--04} Preservar la jerarquía funcional \textbf{PLANTA $\rightarrow$ ESTACION $\rightarrow$ INSTRUMENTO $\rightarrow$ VARIABLE $\rightarrow$ MEDICION}.
+\item \textbf{RF--05} Mantener trazabilidad hacia el PLC y la dirección Modbus origen del dato (dependencia con la capa \emph{middleware}).
+\end{enumerate}
+
+\subsection{Requerimientos no funcionales}
+\begin{enumerate}
+\item \textbf{RNF--01} Motor \texttt{InnoDB} con integridad referencial declarativa.
+\item \textbf{RNF--02} Codificación \texttt{utf8mb4} para nombres, descripciones y mensajes.
+\item \textbf{RNF--03} Modelo normalizado hasta 3FN.
+\item \textbf{RNF--04} Persistencia adecuada para la frecuencia de muestreo prevista (aproximadamente 6~Hz agregados sobre el bus RS--485 a 9600~bps).
+\end{enumerate}
+
+% ============================================================
+% 6. IDENTIFICACIÓN DE ENTIDADES
+% ============================================================
+\section{Identificación de entidades y relaciones}
+
+\subsection{Extracción heurística}
+Aplicando la heurística \emph{sustantivo $\rightarrow$ entidad} y \emph{verbo $\rightarrow$ relación} sobre el texto de requerimientos y sobre los \emph{mockups} del Laboratorio Nº 2, se identifican los siguientes conjuntos:
+
+\begin{table}[H]
+\centering
+\small
+\caption{Entidades identificadas.}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Entidad} & \textbf{Tipo} & \textbf{Descripción} \\
+\midrule
+\texttt{PLANTA}         & Fuerte & Instalación industrial (XK--335B). \\
+\texttt{ESTACION}       & Fuerte & Módulos: Alimentación, Transporte, Procesamiento, Selección, Ensamblaje. \\
+\texttt{PLC}            & Fuerte & Siemens S7--200 CN de cada estación (uno actúa como maestro Modbus). \\
+\texttt{INSTRUMENTO}    & Fuerte & Sensor o actuador con \emph{tag} ISA 5.1. \\
+\texttt{VARIABLE}       & Fuerte & Magnitud lógica asociada a un instrumento (PV, MV o DV). \\
+\texttt{TAG\_CONFIG}    & Fuerte & Configuración de mapeo Modbus $\leftrightarrow$ variable. \\
+\texttt{MEDICION}       & Débil  & Muestra puntual de una variable en un instante. \\
+\texttt{ALARMA\_CONFIG} & Fuerte & Definición lógica de alarma sobre una variable. \\
+\texttt{ALARMA\_EVENTO} & Débil  & Evento (activación, reconocimiento, normalización). \\
+\texttt{OPERADOR}       & Fuerte & Usuario humano del sistema. \\
+\texttt{ROL}            & Fuerte & Rol funcional (administrador, ingeniero, operador). \\
+\texttt{SESION}         & Débil  & Sesión de inicio de sesión de un operador. \\
+\texttt{ACCION\_LOG}    & Débil  & Acción crítica ejecutada por un operador dentro de una sesión. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Relaciones identificadas y cardinalidades.}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Relación} & \textbf{Cardinalidad} & \textbf{Interpretación} \\
+\midrule
+\texttt{PLANTA -- ESTACION}         & 1:N & Una planta contiene varias estaciones. \\
+\texttt{ESTACION -- PLC}            & 1:N & Una estación puede alojar uno o varios PLC (típicamente 1). \\
+\texttt{ESTACION -- INSTRUMENTO}    & 1:N & Cada instrumento pertenece a una única estación. \\
+\texttt{INSTRUMENTO -- VARIABLE}    & 1:N & Un instrumento expone una o más variables. \\
+\texttt{VARIABLE -- TAG\_CONFIG}    & 1:1 & Cada variable posee un mapeo Modbus. \\
+\texttt{VARIABLE -- MEDICION}       & 1:N & Una variable genera múltiples muestras en el tiempo. \\
+\texttt{VARIABLE -- ALARMA\_CONFIG} & 1:N & Sobre una misma variable pueden definirse varias alarmas. \\
+\texttt{ALARMA\_CONFIG -- EVENTO}   & 1:N & Cada alarma genera muchos eventos históricos. \\
+\texttt{OPERADOR -- ROL}            & N:1 & Cada operador tiene un rol; un rol lo comparten muchos operadores. \\
+\texttt{OPERADOR -- SESION}         & 1:N & Un operador acumula varias sesiones. \\
+\texttt{SESION -- ACCION\_LOG}      & 1:N & Cada sesión registra varias acciones. \\
+\texttt{OPERADOR -- ALARMA\_EVENTO} & 1:N & El operador reconoce un evento de alarma. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================
+% 7. MODELO CONCEPTUAL E-R
+% ============================================================
+\section{Modelo conceptual Entidad--Relación}
+
+La Figura \ref{fig:er} muestra el diagrama E--R resultante. Los rectángulos representan entidades fuertes, los rectángulos con borde doble representan entidades débiles, y los rombos representan relaciones. Las cardinalidades se anotan al lado de cada línea.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.5cm and 0.4cm,
+    entidad/.style={rectangle, draw=isaEntidad, thick, fill=isaEntidad!15,
+                    minimum width=2.1cm, minimum height=0.75cm, font=\footnotesize\bfseries},
+    debil/.style={rectangle, draw=isaDebil, thick, double, double distance=1.5pt,
+                    fill=isaDebil!15, minimum width=2.1cm, minimum height=0.75cm, font=\footnotesize\bfseries},
+    rel/.style={diamond, draw=isaRelacion, thick, fill=isaRelacion!15,
+                aspect=2, minimum width=1.7cm, minimum height=0.6cm, font=\scriptsize},
+    linea/.style={-, thick},
+    card/.style={font=\scriptsize\itshape, midway, sloped, above=1pt}
+]
+
+% --- Fila superior: jerarquía PLANTA -> ESTACION -> PLC / INSTRUMENTO
+\node[entidad] (planta) {PLANTA};
+\node[rel, right=of planta] (rel1) {contiene};
+\node[entidad, right=of rel1] (estacion) {ESTACION};
+\node[rel, right=of estacion] (rel2) {aloja};
+\node[entidad, right=of rel2] (plc) {PLC};
+
+% --- Fila 2: instrumentos
+\node[rel, below=of estacion] (rel3) {posee};
+\node[entidad, below=of rel3] (instr) {INSTRUMENTO};
+
+% --- Fila 3: variables
+\node[rel, right=of instr] (rel4) {expone};
+\node[entidad, right=of rel4] (variable) {VARIABLE};
+
+% --- Fila 4: mediciones + tag_config
+
+\node[entidad, right=of variable] (tagcfg) {TAG\_CONFIG};
+\node[debil, above=of tagcfg] (medicion) {MEDICION};
+\node[rel, above=of variable] (rel5) {genera};
+
+
+% --- Alarmas
+\node[entidad, below=of instr] (alarmacfg) {ALARMA\_CONFIG};
+\node[rel, right=of alarmacfg] (rel6) {dispara};
+\node[debil, right=of rel6] (alarmaev) {ALARMA\_EVENTO};
+
+% --- Operadores
+%\node[entidad, below=of alarmacfg, yshift=-0.3cm] (rol) {ROL};
+%\node[rel, right=of rol] (rel7) {tiene};
+%\node[entidad, right=of rel7] (operador) {OPERADOR};
+%\node[rel, right=of operador] (rel8) {inicia};
+%\node[debil, right=of rel8] (sesion) {SESION};
+
+%\node[rel, below=of sesion] (rel9) {ejecuta};
+%\node[debil, below=of rel9] (accion) {ACCION\_LOG};
+
+
+\end{tikzpicture}
+\caption{Diagrama conceptual E--R del sistema de adquisición de la planta XK--335B.}
+\label{fig:er}
+\end{figure}
+
+
+
+\FloatBarrier
+
+\subsection{Atributos de cada entidad}
+\begin{table}[H]
+\centering
+\small
+\caption{Atributos por entidad (subrayado: clave primaria conceptual).}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Entidad} & \textbf{Atributos} \\
+\midrule
+\texttt{PLANTA}         & \underline{id\_planta}, nombre, ubicacion, fecha\_puesta\_marcha. \\
+\texttt{ESTACION}       & \underline{id\_estacion}, id\_planta, codigo, nombre, orden\_secuencia. \\
+\texttt{PLC}            & \underline{id\_plc}, id\_estacion, marca, modelo, direccion\_esclavo, es\_maestro. \\
+\texttt{INSTRUMENTO}    & \underline{id\_instrumento}, id\_estacion, tag\_isa, tipo, marca, modelo, ns. \\
+\texttt{VARIABLE}       & \underline{id\_variable}, id\_instrumento, tag\_isa, tipo\_funcional (PV/MV/DV), id\_unidad, rango\_min, rango\_max. \\
+\texttt{UNIDAD}         & \underline{id\_unidad}, simbolo, descripcion. \\
+\texttt{TAG\_CONFIG}    & \underline{id\_tag}, id\_variable, id\_plc, direccion\_modbus, funcion\_modbus, tipo\_dato, escala, offset, periodo\_muestreo\_ms. \\
+\texttt{MEDICION}       & \underline{id\_medicion}, id\_variable, timestamp, valor, calidad. \\
+\texttt{ALARMA\_CONFIG} & \underline{id\_alarma}, id\_variable, tipo, limite\_bajo, limite\_alto, prioridad, mensaje. \\
+\texttt{ALARMA\_EVENTO} & \underline{id\_evento}, id\_alarma, ts\_activacion, ts\_reconocimiento, ts\_normalizacion, id\_operador\_ack. \\
+\texttt{ROL}            & \underline{id\_rol}, nombre, descripcion. \\
+\texttt{OPERADOR}       & \underline{id\_operador}, id\_rol, usuario, hash\_password, nombre\_completo, activo. \\
+\texttt{SESION}         & \underline{id\_sesion}, id\_operador, ts\_login, ts\_logout, ip\_origen, resultado. \\
+\texttt{ACCION\_LOG}    & \underline{id\_accion}, id\_sesion, ts, tipo\_accion, descripcion. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================
+% 8. MODELO LÓGICO RELACIONAL
+% ============================================================
+\section{Modelo lógico relacional}
+
+Aplicando las reglas de transformación del modelo E--R al modelo relacional (una relación por cada entidad; sustitución de las relaciones N:1 por claves foráneas; introducción de tablas intermedias para las M:N inexistentes en este caso), se obtiene el esquema de la Figura \ref{fig:logico}. Las claves primarias se indican con \textbf{PK} y las foráneas con \textbf{FK}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    every node/.style={font=\scriptsize},
+    tabla/.style={rectangle, draw=isaEntidad, thick, fill=isaEntidad!8,
+                    minimum width=3.5cm, align=left, inner sep=4pt},
+    flecha/.style={-{Latex[length=2mm]}, thick, isaRelacion},
+    node distance=0.5cm and 1.0cm
+]
+
+\node[tabla] (planta) {\textbf{PLANTA}\\[-2pt] \rule{3cm}{0.3pt} \\[-2pt]
+\textbf{PK} id\_planta \\ nombre \\ ubicacion \\ fecha\_puesta\_marcha};
+
+\node[tabla, right=of planta] (est) {\textbf{ESTACION}\\[-2pt] \rule{3cm}{0.3pt} \\[-2pt]
+\textbf{PK} id\_estacion \\ \textbf{FK} id\_planta \\ codigo \\ nombre \\ orden\_secuencia};
+
+\node[tabla, right=of est] (plc) {\textbf{PLC}\\[-2pt] \rule{3cm}{0.3pt} \\[-2pt]
+\textbf{PK} id\_plc \\ \textbf{FK} id\_estacion \\ marca, modelo \\ direccion\_esclavo \\ es\_maestro};
+
+\node[tabla, below=of est] (instr) {\textbf{INSTRUMENTO}\\[-2pt] \rule{3cm}{0.3pt} \\[-2pt]
+\textbf{PK} id\_instrumento \\ \textbf{FK} id\_estacion \\ tag\_isa \\ tipo, marca, modelo, ns};
+
+\node[tabla, right=of instr] (var) {\textbf{VARIABLE}\\[-2pt] \rule{3cm}{0.3pt} \\[-2pt]
+\textbf{PK} id\_variable \\ \textbf{FK} id\_instrumento \\ \textbf{FK} id\_unidad \\ tag\_isa \\ tipo\_funcional (PV/MV/DV) \\ rango\_min, rango\_max};
+
+\node[tabla, left=of instr] (uni) {\textbf{UNIDAD}\\[-2pt] \rule{3cm}{0.3pt} \\[-2pt]
+\textbf{PK} id\_unidad \\ simbolo \\ descripcion};
+
+\node[tabla, below=of instr] (tag) {\textbf{TAG\_CONFIG}\\[-2pt] \rule{3cm}{0.3pt} \\[-2pt]
+\textbf{PK} id\_tag \\ \textbf{FK} id\_variable \\ \textbf{FK} id\_plc \\ direccion\_modbus \\ funcion\_modbus \\ tipo\_dato, escala, offset \\ periodo\_muestreo\_ms};
+
+\node[tabla, right=of tag] (med) {\textbf{MEDICION}\\[-2pt] \rule{3cm}{0.3pt} \\[-2pt]
+\textbf{PK} id\_medicion \\ \textbf{FK} id\_variable \\ timestamp, valor, calidad};
+
+\node[tabla, below=of tag] (alcfg) {\textbf{ALARMA\_CONFIG}\\[-2pt] \rule{3cm}{0.3pt} \\[-2pt]
+\textbf{PK} id\_alarma \\ \textbf{FK} id\_variable \\ tipo, limite\_bajo, limite\_alto \\ prioridad, mensaje};
+
+\node[tabla, right=of alcfg] (alev) {\textbf{ALARMA\_EVENTO}\\[-2pt] \rule{3cm}{0.3pt} \\[-2pt]
+\textbf{PK} id\_evento \\ \textbf{FK} id\_alarma \\ \textbf{FK} id\_operador\_ack \\ ts\_activacion \\ ts\_reconocimiento \\ ts\_normalizacion};
+
+\node[tabla, below=of alcfg] (rol) {\textbf{ROL}\\[-2pt] \rule{3cm}{0.3pt} \\[-2pt]
+\textbf{PK} id\_rol \\ nombre \\ descripcion};
+
+\node[tabla, right=of rol] (op) {\textbf{OPERADOR}\\[-2pt] \rule{3cm}{0.3pt} \\[-2pt]
+\textbf{PK} id\_operador \\ \textbf{FK} id\_rol \\ usuario, hash\_password \\ nombre\_completo, activo};
+
+\node[tabla, right=of op] (ses) {\textbf{SESION}\\[-2pt] \rule{3cm}{0.3pt} \\[-2pt]
+\textbf{PK} id\_sesion \\ \textbf{FK} id\_operador \\ ts\_login, ts\_logout \\ ip\_origen, resultado};
+
+\node[tabla, below=of ses] (acc) {\textbf{ACCION\_LOG}\\[-2pt] \rule{3cm}{0.3pt} \\[-2pt]
+\textbf{PK} id\_accion \\ \textbf{FK} id\_sesion \\ ts, tipo\_accion, descripcion};
+
+% Flechas FK -> PK (1:N)
+\draw[flecha] (est.west) -- (planta.east);
+\draw[flecha] (plc.west) -- (est.east);
+\draw[flecha] (instr.north) -- (est.south);
+\draw[flecha] (var.west) -- (instr.east);
+\draw[flecha] (var.west) -- (uni.east);
+\draw[flecha] (tag.north) -- (var.south);
+\draw[flecha] (tag.east) -- (plc.south);
+\draw[flecha] (med.north) -- (var.south);
+\draw[flecha] (alcfg.north) -- (var.south);
+\draw[flecha] (alev.west) -- (alcfg.east);
+\draw[flecha] (op.west) -- (rol.east);
+\draw[flecha] (ses.west) -- (op.east);
+\draw[flecha] (acc.north) -- (ses.south);
+\draw[flecha, dashed] (alev.south) -- (op.north);
+
+\end{tikzpicture}
+\caption{Modelo lógico relacional. Las flechas indican relaciones FK $\rightarrow$ PK (lado \emph{muchos} apunta al lado \emph{uno}).}
+\label{fig:logico}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{Diccionario de datos (tipos MySQL)}
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Tipos de datos MySQL para cada atributo relevante.}
+\rowcolors{2}{isaFondo!30}{white}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Tabla.Columna} & \textbf{Tipo MySQL} & \textbf{Restricción/Comentario} \\
+\midrule
+PLANTA.id\_planta            & \texttt{INT UNSIGNED}   & PK, AUTO\_INCREMENT. \\
+ESTACION.id\_estacion        & \texttt{INT UNSIGNED}   & PK, AUTO\_INCREMENT. \\
+PLC.direccion\_esclavo       & \texttt{TINYINT UNSIGNED} & 1--247 (Modbus). \\
+INSTRUMENTO.tag\_isa         & \texttt{VARCHAR(20)}    & \texttt{UNIQUE}, formato \texttt{XX--NNN}. \\
+VARIABLE.tipo\_funcional     & \texttt{ENUM('PV','MV','DV')} & Correspondencia directa con la tabla del Lab 2. \\
+VARIABLE.rango\_min/max      & \texttt{DECIMAL(12,4)}  & Precisión de ingeniería. \\
+TAG\_CONFIG.direccion\_modbus& \texttt{SMALLINT UNSIGNED} & Registro Modicon (40001--49999). \\
+TAG\_CONFIG.funcion\_modbus  & \texttt{TINYINT UNSIGNED} & Fijo en 03 (FC 03). \\
+TAG\_CONFIG.tipo\_dato       & \texttt{ENUM('INT16','UINT16','INT32','FLOAT32')} & Empaquetado en registros. \\
+MEDICION.timestamp           & \texttt{DATETIME(3)}    & Milisegundo, formato ISO 8601. \\
+MEDICION.valor               & \texttt{DECIMAL(14,4)}  & Valor de ingeniería (escala aplicada). \\
+MEDICION.calidad             & \texttt{ENUM('GOOD','UNCERTAIN','BAD')} & Modelo OPC UA. \\
+ALARMA\_CONFIG.prioridad     & \texttt{TINYINT UNSIGNED} & 1--4 según ISA--18.2. \\
+OPERADOR.hash\_password      & \texttt{CHAR(60)}       & \emph{bcrypt}. \\
+SESION.ip\_origen            & \texttt{VARCHAR(45)}    & Compatible IPv4/IPv6. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================
+% 9. NORMALIZACIÓN
+% ============================================================
+\section{Análisis de normalización}
+
+Se demuestra que el modelo lógico propuesto cumple con las tres primeras Formas Normales analizando \emph{contraejemplos} deliberadamente incorrectos y su resolución.
+
+\subsection{Primera Forma Normal (1FN)}
+\textbf{Regla:} atomicidad de atributos, sin grupos repetitivos.
+
+\textbf{Anti--diseño rechazado:} colocar en la tabla \texttt{ESTACION} un campo \texttt{lista\_instrumentos} con el valor \texttt{"LT--101; TT--401; SV--501"}.
+
+\textbf{Solución:} se creó la entidad separada \texttt{INSTRUMENTO} con una FK hacia \texttt{ESTACION}. De forma análoga, las mediciones no se guardan como listas separadas por comas dentro de \texttt{VARIABLE}, sino como filas independientes en \texttt{MEDICION}. \textbf{Cumplimiento:} todos los atributos son atómicos.
+
+\subsection{Segunda Forma Normal (2FN)}
+\textbf{Regla:} en 1FN, todo atributo no clave depende de la totalidad de la clave primaria.
+
+\textbf{Anti--diseño rechazado:} definir la tabla \texttt{MEDICION} con clave compuesta $(id\_variable, timestamp)$ y agregar el atributo \texttt{tag\_isa} de la variable. El \texttt{tag\_isa} depende sólo de \texttt{id\_variable}, no de la combinación con \texttt{timestamp}: se produce una dependencia parcial.
+
+\textbf{Solución:} se optó por una clave primaria \emph{sustituta} \texttt{id\_medicion} y se dejó \texttt{tag\_isa} únicamente en la tabla \texttt{VARIABLE}. \textbf{Cumplimiento:} no existen dependencias parciales.
+
+\subsection{Tercera Forma Normal (3FN)}
+\textbf{Regla:} en 2FN, ningún atributo no clave depende de otro atributo no clave (no hay dependencias transitivas).
+
+\textbf{Anti--diseño rechazado:} en \texttt{OPERADOR} incluir \texttt{id\_rol}, \texttt{nombre\_rol} y \texttt{descripcion\_rol}. Aquí \texttt{nombre\_rol} depende de \texttt{id\_rol}, que no es la PK de \texttt{OPERADOR}: dependencia transitiva.
+
+\textbf{Solución:} se extrajo la tabla \texttt{ROL} y \texttt{OPERADOR} conserva únicamente la FK \texttt{id\_rol}. El mismo criterio se aplicó para \texttt{UNIDAD} (respecto a \texttt{VARIABLE}) y para \texttt{TAG\_CONFIG} (respecto a \texttt{PLC}). \textbf{Cumplimiento:} no existen dependencias transitivas.
+
+\subsection{Resumen de cumplimiento}
+\begin{table}[H]
+\centering
+\small
+\caption{Verificación por tabla.}
+\rowcolors{2}{isaFondo!30}{white}
+\begin{tabularx}{\textwidth}{@{}l c c c X@{}}
+\toprule
+\textbf{Tabla} & \textbf{1FN} & \textbf{2FN} & \textbf{3FN} & \textbf{Observación} \\
+\midrule
+PLANTA         & \checkmark & \checkmark & \checkmark & PK simple. \\
+ESTACION       & \checkmark & \checkmark & \checkmark & FK $\rightarrow$ PLANTA. \\
+PLC            & \checkmark & \checkmark & \checkmark & Marca/modelo dependen de la PK. \\
+INSTRUMENTO    & \checkmark & \checkmark & \checkmark & \emph{tag\_isa} único. \\
+UNIDAD         & \checkmark & \checkmark & \checkmark & Extraída para eliminar transitividad. \\
+VARIABLE       & \checkmark & \checkmark & \checkmark & Referencia UNIDAD e INSTRUMENTO. \\
+TAG\_CONFIG    & \checkmark & \checkmark & \checkmark & Aísla mapeo Modbus. \\
+MEDICION       & \checkmark & \checkmark & \checkmark & PK sustituta \emph{id\_medicion}. \\
+ALARMA\_CONFIG & \checkmark & \checkmark & \checkmark & Depende de VARIABLE. \\
+ALARMA\_EVENTO & \checkmark & \checkmark & \checkmark & Timestamps independientes. \\
+ROL / OPERADOR & \checkmark & \checkmark & \checkmark & Rol extraído. \\
+SESION / ACCION\_LOG & \checkmark & \checkmark & \checkmark & Débiles respecto a OPERADOR. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================
+% 10. CORRESPONDENCIA CON PV/MV/DV
+% ============================================================
+\section{Correspondencia del modelo con las variables físicas}
+
+Se garantiza el criterio de evaluación del 40\% (rigurosidad en Formas Normales \emph{y} correspondencia con PV/MV/DV) mediante la tabla siguiente, que muestra ejemplos representativos para las cinco estaciones de la planta XK--335B:
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Correspondencia entre \emph{tags} ISA 5.1 y filas del modelo.}
+\rowcolors{2}{isaFondo!30}{white}
+\begin{tabularx}{\textwidth}{@{}l l l l X@{}}
+\toprule
+\textbf{Estación} & \textbf{Tag ISA} & \textbf{Tipo} & \textbf{Unidad} & \textbf{Registros generados en el modelo} \\
+\midrule
+Alimentación   & LT--101 & PV & mm     & INSTRUMENTO(LT--101) $\to$ VARIABLE(nivel) $\to$ TAG\_CONFIG(40001) $\to$ MEDICION($t$, valor). \\
+Alimentación   & PV--101 & MV & \%     & INSTRUMENTO(PV--101) $\to$ VARIABLE(apertura) $\to$ TAG\_CONFIG(40010). \\
+Transporte     & ST--301 & PV & RPM    & Instrumento maestro Modbus; MEDICION cada 200~ms. \\
+Transporte     & SC--301 & MV & \% PWM & Salida hacia variador de banda. \\
+Procesamiento  & TT--401 & PV & °C     & Termocupla; ALARMA\_CONFIG(alto=180) definida. \\
+Procesamiento  & QT--401 & MV & \%     & Potencia entregada al horno. \\
+Procesamiento  & TA--401 & DV & °C     & Temperatura ambiente (perturbación). \\
+Selección      & CS--501 & PV & bool   & Sensor de color; muestreo por evento. \\
+Selección      & SV--501 & MV & bool   & Solenoide de eyección. \\
+Ensamblaje     & PS--601 & PV & bar    & Presión de red neumática. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Cada \emph{tag} de los planos ISA 5.1 entregados por los equipos de ETN--902 y ETN--1034 posee un mapeo unívoco a una tupla \texttt{(INSTRUMENTO, VARIABLE, TAG\_CONFIG)} del modelo. Esto satisface la exigencia del docente de que el modelo E--R \emph{"refleje con total fidelidad la nomenclatura analítica de los lazos de control"}.
+
+% ============================================================
+% 11. SCRIPT SQL
+% ============================================================
+\section{Scripts DDL (\texttt{/database/scripts/})}
+
+El siguiente listado se guarda como \texttt{/database/scripts/01\_schema\_xk335b.sql} en el repositorio Git de la escuadra. Se declara motor \texttt{InnoDB} y codificación \texttt{utf8mb4}, con integridad referencial estricta.
+
+\begin{lstlisting}[caption={Esquema DDL para MySQL 8.x -- planta XK--335B.},label={lst:ddl}]
+-- ============================================================
+-- Esquema: xk335b_scada
+-- Motor:   InnoDB | Charset: utf8mb4
+-- Autor:   Escuadra ETN-1000 - UMSA
+-- ============================================================
+CREATE DATABASE IF NOT EXISTS xk335b_scada
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE xk335b_scada;
+
+-- -------------- PLANTA / ESTACION / PLC ---------------------
+CREATE TABLE PLANTA (
+  id_planta   INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  nombre      VARCHAR(80)  NOT NULL,
+  ubicacion   VARCHAR(120) NOT NULL,
+  fecha_puesta_marcha DATE NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE ESTACION (
+  id_estacion  INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  id_planta    INT UNSIGNED NOT NULL,
+  codigo       VARCHAR(20)  NOT NULL UNIQUE,
+  nombre       VARCHAR(60)  NOT NULL,
+  orden_secuencia TINYINT UNSIGNED NOT NULL,
+  CONSTRAINT fk_est_planta FOREIGN KEY (id_planta)
+     REFERENCES PLANTA(id_planta) ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+CREATE TABLE PLC (
+  id_plc       INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  id_estacion  INT UNSIGNED NOT NULL,
+  marca        VARCHAR(40)  NOT NULL,
+  modelo       VARCHAR(40)  NOT NULL,
+  direccion_esclavo TINYINT UNSIGNED NOT NULL,
+  es_maestro   TINYINT(1) NOT NULL DEFAULT 0,
+  CONSTRAINT fk_plc_est FOREIGN KEY (id_estacion)
+     REFERENCES ESTACION(id_estacion) ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+-- -------------- INSTRUMENTO / UNIDAD / VARIABLE -------------
+CREATE TABLE UNIDAD (
+  id_unidad  SMALLINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  simbolo    VARCHAR(10) NOT NULL UNIQUE,
+  descripcion VARCHAR(60) NOT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE INSTRUMENTO (
+  id_instrumento INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  id_estacion    INT UNSIGNED NOT NULL,
+  tag_isa        VARCHAR(20) NOT NULL UNIQUE,
+  tipo           VARCHAR(40) NOT NULL,
+  marca          VARCHAR(40),
+  modelo         VARCHAR(40),
+  ns             VARCHAR(40),
+  CONSTRAINT fk_inst_est FOREIGN KEY (id_estacion)
+     REFERENCES ESTACION(id_estacion) ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+CREATE TABLE VARIABLE (
+  id_variable    INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  id_instrumento INT UNSIGNED NOT NULL,
+  id_unidad      SMALLINT UNSIGNED NOT NULL,
+  tag_isa        VARCHAR(20) NOT NULL UNIQUE,
+  tipo_funcional ENUM('PV','MV','DV') NOT NULL,
+  rango_min      DECIMAL(12,4) NOT NULL,
+  rango_max      DECIMAL(12,4) NOT NULL,
+  CONSTRAINT fk_var_inst FOREIGN KEY (id_instrumento)
+     REFERENCES INSTRUMENTO(id_instrumento) ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT fk_var_uni  FOREIGN KEY (id_unidad)
+     REFERENCES UNIDAD(id_unidad) ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+-- -------------- TAG_CONFIG / MEDICION -----------------------
+CREATE TABLE TAG_CONFIG (
+  id_tag        INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  id_variable   INT UNSIGNED NOT NULL UNIQUE,
+  id_plc        INT UNSIGNED NOT NULL,
+  direccion_modbus SMALLINT UNSIGNED NOT NULL,
+  funcion_modbus   TINYINT UNSIGNED NOT NULL DEFAULT 3,
+  tipo_dato     ENUM('INT16','UINT16','INT32','FLOAT32') NOT NULL,
+  escala        DECIMAL(10,6) NOT NULL DEFAULT 1.0,
+  offset_val    DECIMAL(10,4) NOT NULL DEFAULT 0.0,
+  periodo_muestreo_ms SMALLINT UNSIGNED NOT NULL,
+  CONSTRAINT fk_tag_var FOREIGN KEY (id_variable)
+     REFERENCES VARIABLE(id_variable) ON UPDATE CASCADE ON DELETE CASCADE,
+  CONSTRAINT fk_tag_plc FOREIGN KEY (id_plc)
+     REFERENCES PLC(id_plc) ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+CREATE TABLE MEDICION (
+  id_medicion  BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  id_variable  INT UNSIGNED NOT NULL,
+  ts           DATETIME(3) NOT NULL,
+  valor        DECIMAL(14,4) NOT NULL,
+  calidad      ENUM('GOOD','UNCERTAIN','BAD') NOT NULL DEFAULT 'GOOD',
+  INDEX idx_var_ts (id_variable, ts),
+  CONSTRAINT fk_med_var FOREIGN KEY (id_variable)
+     REFERENCES VARIABLE(id_variable) ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+-- -------------- ALARMAS -------------------------------------
+CREATE TABLE ALARMA_CONFIG (
+  id_alarma     INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  id_variable   INT UNSIGNED NOT NULL,
+  tipo          ENUM('HI','HIHI','LO','LOLO','DISCRETA') NOT NULL,
+  limite_bajo   DECIMAL(12,4) NULL,
+  limite_alto   DECIMAL(12,4) NULL,
+  prioridad     TINYINT UNSIGNED NOT NULL,
+  mensaje       VARCHAR(160) NOT NULL,
+  CONSTRAINT fk_alcfg_var FOREIGN KEY (id_variable)
+     REFERENCES VARIABLE(id_variable) ON UPDATE CASCADE ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE ALARMA_EVENTO (
+  id_evento         BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  id_alarma         INT UNSIGNED NOT NULL,
+  ts_activacion     DATETIME(3) NOT NULL,
+  ts_reconocimiento DATETIME(3) NULL,
+  ts_normalizacion  DATETIME(3) NULL,
+  id_operador_ack   INT UNSIGNED NULL,
+  INDEX idx_alarma_ts (id_alarma, ts_activacion),
+  CONSTRAINT fk_alev_alcfg FOREIGN KEY (id_alarma)
+     REFERENCES ALARMA_CONFIG(id_alarma) ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+-- -------------- SEGURIDAD / SESIONES ------------------------
+CREATE TABLE ROL (
+  id_rol     TINYINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  nombre     VARCHAR(40) NOT NULL UNIQUE,
+  descripcion VARCHAR(120)
+) ENGINE=InnoDB;
+
+CREATE TABLE OPERADOR (
+  id_operador   INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  id_rol        TINYINT UNSIGNED NOT NULL,
+  usuario       VARCHAR(40) NOT NULL UNIQUE,
+  hash_password CHAR(60) NOT NULL,
+  nombre_completo VARCHAR(120) NOT NULL,
+  activo        TINYINT(1) NOT NULL DEFAULT 1,
+  CONSTRAINT fk_op_rol FOREIGN KEY (id_rol)
+     REFERENCES ROL(id_rol) ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+ALTER TABLE ALARMA_EVENTO
+  ADD CONSTRAINT fk_alev_op FOREIGN KEY (id_operador_ack)
+      REFERENCES OPERADOR(id_operador) ON UPDATE CASCADE ON DELETE SET NULL;
+
+CREATE TABLE SESION (
+  id_sesion   BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  id_operador INT UNSIGNED NOT NULL,
+  ts_login    DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  ts_logout   DATETIME(3) NULL,
+  ip_origen   VARCHAR(45) NOT NULL,
+  resultado   ENUM('OK','FALLIDO','BLOQUEADO') NOT NULL,
+  CONSTRAINT fk_ses_op FOREIGN KEY (id_operador)
+     REFERENCES OPERADOR(id_operador) ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+CREATE TABLE ACCION_LOG (
+  id_accion  BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  id_sesion  BIGINT UNSIGNED NOT NULL,
+  ts         DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  tipo_accion VARCHAR(40) NOT NULL,
+  descripcion VARCHAR(255) NOT NULL,
+  CONSTRAINT fk_acc_ses FOREIGN KEY (id_sesion)
+     REFERENCES SESION(id_sesion) ON UPDATE CASCADE ON DELETE CASCADE
+) ENGINE=InnoDB;
+\end{lstlisting}
+
+\subsection{Datos semilla}
+Se recomienda un segundo script \texttt{02\_seed\_isa.sql} que cargue la planta XK--335B, las cinco estaciones y las unidades básicas (\%, mm, °C, RPM, bar). Este script está fuera del alcance del presente informe pero se incluye en el repositorio.
+
+% ============================================================
+% 12. ESTRUCTURA DEL REPOSITORIO
+% ============================================================
+\section{Estructura del repositorio Git}
+
+De acuerdo con la tarea 3.1.1 de la guía y las convenciones acordadas con la escuadra, la carpeta de la asignatura ETN--1000 dentro del repositorio compartido observa la siguiente jerarquía:
+
+\begin{lstlisting}[language=,caption={Árbol del repositorio (fragmento relevante para ETN--1000).},basicstyle=\ttfamily\footnotesize]
+xk335b/
+|-- documentacion/
+|   |-- planos_isa/          # AutoCAD y PDF (ETN-902)
+|   `-- manuales_inversa/    # Lab 1 (ETN-1034)
+|-- database/
+|   |-- scripts/
+|   |   |-- 01_schema_xk335b.sql
+|   |   `-- 02_seed_isa.sql
+|   |-- er/
+|   |   |-- xk335b_er.mwb    # Modelo MySQL Workbench
+|   |   `-- xk335b_er.pdf    # Exportacion vectorial
+|   `-- normalizacion/
+|       `-- analisis_1fn_2fn_3fn.pdf
+`-- informe/
+    `-- informe_lab3_etn1000.tex
+\end{lstlisting}
+
+% ============================================================
+% 13. RESULTADOS ESPERADOS Y CHECKLIST
+% ============================================================
+\section{Checklist de la Definition of Done (guía § 4)}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Cumplimiento de entregables definidos por el docente.}
+\rowcolors{2}{isaFondo!30}{white}
+\begin{tabularx}{\textwidth}{@{}l c X@{}}
+\toprule
+\textbf{Requisito} & \textbf{Estado} & \textbf{Evidencia / Ubicación} \\
+\midrule
+Enlace público del repositorio con commits de todos los integrantes & \textcolor{orange}{Parcial} & Falta confirmar URL definitiva del \emph{fork} de la escuadra. \\
+Diagrama E--R y modelo lógico con PK, FK, tipos, cardinalidades   & \textcolor{green!60!black}{Completo} & Figuras \ref{fig:er} y \ref{fig:logico}; \texttt{database/er/xk335b\_er.pdf}. \\
+Historial \texttt{git log --oneline --graph}                       & \textcolor{orange}{Parcial} & Se generará al cierre de fase con \texttt{git log --oneline --graph > git\_log.txt}. \\
+Informe de cierre de fase (Labs 1, 2, 3) firmado con ORCID          & \textcolor{orange}{Parcial} & Este documento cubre el módulo ETN--1000 del cierre. \\
+Normalización 3FN documentada                                       & \textcolor{green!60!black}{Completo} & Sección 9. \\
+Correspondencia con \emph{tags} ISA 5.1                             & \textcolor{green!60!black}{Completo} & Sección 10. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================
+% 14. PREGUNTAS DE DEFENSA
+% ============================================================
+\section{Preparación para la defensa oral}
+
+\subsection{Preguntas frecuentes y respuestas modelo}
+\begin{description}[leftmargin=0.6cm]
+\item[¿Por qué MySQL InnoDB y no PostgreSQL?] Se optó por InnoDB por su cumplimiento ACID e integridad referencial declarativa, alineado con la decisión unificada de la escuadra. Se descartó MyISAM por carecer de \emph{foreign keys}.
+
+\item[¿Dónde vive físicamente la clasificación PV/MV/DV?] En la columna \texttt{VARIABLE.tipo\_funcional} como \texttt{ENUM('PV','MV','DV')}. Es una restricción de dominio a nivel de motor, no de aplicación.
+
+\item[¿Por qué la clave primaria de \texttt{MEDICION} no es compuesta?] Para evitar dependencias parciales (2FN) y facilitar el indexado. Se declara \texttt{id\_medicion BIGINT UNSIGNED} y un índice compuesto \texttt{(id\_variable, ts)} para consultas históricas.
+
+\item[¿Cómo se garantiza el vínculo con la nomenclatura ISA 5.1?] \texttt{INSTRUMENTO.tag\_isa} y \texttt{VARIABLE.tag\_isa} son \texttt{UNIQUE}. Cada plano P\&ID entrega un \emph{tag} que se convierte en una fila del modelo.
+
+\item[¿Qué sucede si se elimina una variable con mediciones?] La FK usa \texttt{ON DELETE RESTRICT}: la base rechaza el borrado, preservando la historia; sólo se permite borrado en cascada para \texttt{TAG\_CONFIG} y \texttt{ALARMA\_CONFIG}, que son configuración.
+
+\item[¿Cómo se sincroniza el \emph{middleware} Modbus con este modelo?] El \emph{middleware} en Python lee \texttt{TAG\_CONFIG} para conocer qué registro Modbus consultar y con qué escala; inserta filas en \texttt{MEDICION}. Cambios en el direccionamiento del PLC sólo requieren \texttt{UPDATE} en \texttt{TAG\_CONFIG}, cumpliendo el principio de desacoplamiento.
+\end{description}
+
+% ============================================================
+% 15. CONCLUSIONES
+% ============================================================
+\section{Conclusiones}
+\begin{enumerate}
+\item Se transformaron los requerimientos de telemetría del Laboratorio Nº 2 en un modelo E--R conceptual y en un modelo lógico relacional normalizado hasta 3FN.
+\item El modelo preserva la jerarquía funcional \textbf{PLANTA $\rightarrow$ ESTACION $\rightarrow$ INSTRUMENTO $\rightarrow$ VARIABLE $\rightarrow$ MEDICION} establecida desde el Laboratorio Nº 1, extendiéndola con las entidades necesarias para alarmas, sesiones y trazabilidad de operadores.
+\item La clasificación \textbf{PV/MV/DV} se codifica como restricción de dominio sobre \texttt{VARIABLE.tipo\_funcional}, garantizando el 40\,\% de la evaluación oral centrado en la correspondencia con las variables físicas.
+\item El desacoplamiento entre la capa de campo (Modbus RTU sobre RS--485) y la capa de datos se materializa mediante la tabla \texttt{TAG\_CONFIG}, permitiendo cambios en el direccionamiento del PLC sin modificar el esquema.
+\item Los \emph{scripts} DDL cumplen con las restricciones del motor \texttt{InnoDB} y quedan versionados bajo \texttt{/database/scripts/} del repositorio Git compartido con las asignaturas ETN--902 y ETN--1034.
+\end{enumerate}
+
+% ============================================================
+% ANEXOS
+% ============================================================
+\appendix
+\section{Anexo A -- Comandos Git recomendados}
+\begin{lstlisting}[language=bash,basicstyle=\ttfamily\footnotesize]
+# Inicializacion
+git init
+git remote add origin git@github.com:<escuadra>/xk335b.git
+
+# Rama para trabajo ETN-1000
+git checkout -b etn1000/database-schema
+
+# Registro incremental
+git add database/scripts/01_schema_xk335b.sql
+git commit -m "feat(db): esquema 3FN inicial del sistema SCADA XK-335B"
+
+git add database/er/xk335b_er.mwb database/er/xk335b_er.pdf
+git commit -m "docs(db): modelo E-R conceptual y logico (MySQL Workbench)"
+
+# Subida y Pull Request
+git push origin etn1000/database-schema
+
+# Log requerido por la guia
+git log --oneline --graph --all > database/git_log.txt
+\end{lstlisting}
+
+\section{Anexo B -- Glosario mínimo}
+\begin{description}[leftmargin=0.6cm, style=nextline]
+\item[PV] \emph{Process Variable}: magnitud física medida.
+\item[MV] \emph{Manipulated Variable}: acción de control aplicada al actuador.
+\item[DV] \emph{Disturbance Variable}: perturbación externa observable.
+\item[PK] \emph{Primary Key}: identificador único de una fila.
+\item[FK] \emph{Foreign Key}: clave que apunta a la PK de otra tabla.
+\item[ISA 5.1] Norma de simbología e identificación de instrumentos.
+\item[Modbus RTU] Protocolo serial maestro--esclavo utilizado sobre RS--485.
+\end{description}

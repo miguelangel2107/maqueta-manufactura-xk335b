@@ -1,0 +1,94 @@
+* e841eee Revisar redaccion de mapeos, documentacion de configuracion y comentarios AWL
+*   f6ad23b Merge de origin/main: planos subidos por el grupo y datasheet Omron NA11
+|\  
+* | 2fe7bc8 Actualizar planos P&ID y eléctricos de II-2026, separados por unidad
+* | c1f78c4 README centrados en la planta, filtros detallados y galería por secciones
+* | 6b42d99 Reorganizar repositorio por semestres y rehacer la página
+| | *   5b288d9 Merge de origin/main: planos subidos por el grupo y datasheet Omron NA11
+| | |\  
+| | |/  
+| |/|   
+| * | 54ae506 Delete Documentacion/Planos/Diagrama_P&ID/2_Alimentacion/alimentacion_p&id.pdf
+| * | 51d26e8 Add files via upload
+| * | 6d5a8fa Add files via upload
+| * | f813ec1 Add files via upload
+| * | 404ff57 Add files via upload
+| * | 33e961a Add files via upload
+| * | 3d73f8a Delete Documentacion/Planos/Diagrama_Electrico/1_Transporte/Unidad_de_transporte.dwg
+| * | cf577b2 Delete Documentacion/Planos/Diagrama_Electrico/1_Transporte/Unidad_de_Transporte.pdf
+| * | 8adeef1 Add files via upload
+| * | 1882e28 Add files via upload
+| * | d17035c Add files via upload
+| * | a5245a5 Add files via upload
+| * | d409aad Add files via upload
+| * | 0096c79 Add files via upload
+|/ /  
+| * bd6ce9d Actualizar planos P&ID y eléctricos de II-2026, separados por unidad
+| * c8c0736 README centrados en la planta, filtros detallados y galería por secciones
+| * 9f4a481 Reorganizar repositorio por semestres y rehacer la página
+|/  
+* 43c488c feat(ui): corregir visor de imagenes, implementar analizador CSV, subpestanas en galeria y modulo de codigos/firmware
+* 382d209 Refactor code structure for improved readability and maintainability
+* bbfa399 Implement code changes to enhance functionality and improve performance
+* 0e0c02e feat(automation): automated catalog builder, dynamic datasheet config, DWG direct download and resilient gallery
+* 0517e45 Update Estación field in catalogo_documentos.json to reflect changes for Estación 3
+* 2e536dd Add new electrical CAD plan for Estación 3 and update orden_prioridad; remove obsolete Estación 4 entry in catalogo_documentos.json
+* 2e5de4a Update orden_prioridad for Plano Eléctrico CAD in catalogo_documentos.json
+*   9dda1f8 Merge branch 'main' of https://github.com/miguelangel2107/maqueta-manufactura-xk335b
+|\  
+| * e7798ed Add files via upload
+* | 1b03552 Update catalogo_documentos.json with new electrical CAD plans and modify existing file paths; remove obsolete image.
+|/  
+*   dfdedc3 Merge branch 'main' of https://github.com/miguelangel2107/maqueta-manufactura-xk335b
+|\  
+| * 75a5344 Add files via upload
+| * ce70c43 Add files via upload
+| * 486b944 Add files via upload
+* | dd4aa9e Merge branch 'main' of https://github.com/miguelangel2107/maqueta-manufactura-xk335b
+|\| 
+| * f550147 Add files via upload
+* | 5cb2326 Refactor code structure for improved readability and maintainability
+|/  
+* 47eb589 Implement responsive mobile navigation and enhance terminal UI layout
+* 41a1fdc Enhance terminal UI with tab navigation and responsive design
+* 13e64d4 actualizacion archivos
+* de2352a Remove title role from team members in footer
+* 329d5d6 actualizacion archivos y directorios
+*   aa1ff87 Merge branch 'main' of https://github.com/miguelangel2107/maqueta-manufactura-xk335b
+|\  
+| * 20441c6 Delete documentation/planos_isa/Nueva carpeta z directory
+* | 89d3ad4 Remove outdated documentation and add new files for Engineering Reverse Lab 1
+|/  
+*   460fce3 Merge branch 'main' of https://github.com/miguelangel2107/maqueta-manufactura-xk335b
+|\  
+| * c9c5c95 Add files via upload
+* | 56db61c Add technical documentation and datasheets for reverse engineering project
+|/  
+* 13173b9 fix(docs): correct spelling errors in flowchart labels in README
+* 13bceef refactor(docs): update mermaid diagram to flowchart format and enhance documentation structure
+* 9011091 refactor(docs): update flowchart and methodology sections in README
+* 0ce5f5a refactor(web): mover index.html y sidebar a la raiz para compatibilidad con vercel
+* 414511f docs: actualizar readme con diagrama mermaid y correccion de roles
+*   aa246f7 Merge branch 'main' of https://github.com/miguelangel2107/maqueta-manufactura-xk335b
+|\  
+| * 67340a4 Modify role of Univ. López Rodríguez Miguel Ángel
+* | 978013b refactor(web): arquitectura limpia con redireccion en raiz y acceso global a documentacion
+|/  
+* 10d91ee refactor(web): encapsular sitio web en carpeta docs/ y configurar sidebar
+* 75a2fef feat(web): configurar index.html con repositorio oficial y .nojekyll
+* eb4de80 Actualizacion de la carpeta Manuales_ingenieria_inversa
+* 0423f32 Add README with technical datasheets for components
+* e56af90 Revise README for Lab 1 documentation and inventory
+* 5624225 Create README.md
+* 2eb9033 Add files via upload
+* c877d50 Add README.md for mockups documentation
+* af5c53e Add initial README.md for database
+* 9ed1bef Add README.md for planos_isa documentation
+* 5e5283d Add README.md for manuales_inversa documentation
+* e8f36bc Update README with project details and team info
+* 8f60848 Initial commit
+* a0bd097 Agent host session fcc7a1cd-b3e8-497b-bcb0-6399e49a0380 - turn 2
+* bf06d75 Agent host session fcc7a1cd-b3e8-497b-bcb0-6399e49a0380 - turn 2 start
+* dbb0c46 Agent host session fcc7a1cd-b3e8-497b-bcb0-6399e49a0380 - turn 1
+* 52e6496 Agent host session fcc7a1cd-b3e8-497b-bcb0-6399e49a0380 - turn 1 start
+* 32bfe9f Agent host session fcc7a1cd-b3e8-497b-bcb0-6399e49a0380 - baseline checkpoint

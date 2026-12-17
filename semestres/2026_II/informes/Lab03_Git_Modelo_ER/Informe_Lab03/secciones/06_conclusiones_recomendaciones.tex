@@ -1,0 +1,30 @@
+\section{Conclusiones y Recomendaciones}
+
+\subsection{Conclusiones}
+\begin{enumerate}
+  \item La documentación de seis semestres (598 archivos catalogados) quedó
+        en un solo repositorio Git con historial completo: cualquier plano
+        anterior se puede recuperar y comparar con la versión actual.
+  \item La página web del laboratorio permite consultar planos, programas y
+        datasheets por semestre y unidad sin conocer Git, lo que facilita la
+        transferencia del trabajo a los semestres siguientes.
+  \item El historial registra 68 commits y 7 integraciones entre el 28 de
+        septiembre y el 14 de octubre de 2026.
+  \item Se definió el flujo de ramas y Pull Requests con criterios de
+        revisión ISA~5.1 / IEC, y el modelo E-R normalizado de la planta
+        (sección ETN-1000).
+\end{enumerate}
+
+\subsection{Recomendaciones}
+\begin{enumerate}
+  \item Pedir a los tres integrantes que aún no aparecen en el historial
+        que hagan al menos un commit propio (por ejemplo, la corrección de
+        su unidad en el P\&ID).
+  \item Trabajar los P\&ID de Ensamblaje y Selección en ramas
+        (\texttt{pid\_ensamblaje}, \texttt{pid\_seleccion}) y cerrarlos con
+        un Pull Request revisado, para cumplir el flujo pedido.
+  \item Agregar un archivo \texttt{.gitattributes} que marque
+        \texttt{*.dwg} como binario y evaluar Git LFS para los modelos 3D.
+\end{enumerate}
+
+\FloatBarrier
