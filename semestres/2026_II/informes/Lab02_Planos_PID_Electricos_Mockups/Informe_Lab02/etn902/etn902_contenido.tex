@@ -1,0 +1,243 @@
+% =====================================================================
+%  ETN-902  Sistemas de Control II  —  Laboratorio 2
+%  Levantamiento P&ID (ISA 5.1) e identificación de lazos
+% =====================================================================
+\section{Levantamiento P\&ID (Norma ANSI/ISA-5.1-2009)}
+
+El diagrama de tuberías e instrumentación (P\&ID) de cada unidad de la celda
+XK-335B se dibujó en AutoCAD Electrical partiendo del plano heredado que se
+auditó en el Laboratorio~1. El objetivo de esta versión (V2.0) es que cada
+instrumento de campo tenga una etiqueta única, que cada lazo esté numerado y
+que el plano refleje la máquina real, no la de semestres anteriores.
+
+\subsection{Criterios de dibujo adoptados}
+
+La norma ISA-5.1 define la identificación de instrumentos (letra de
+variable medida + letras de función + número de lazo), los símbolos de
+ubicación del instrumento y los tipos de línea de señal. Como la norma no
+detalla los componentes neumáticos (cilindros, distribuidores), el circuito
+de aire se complementó con la simbología de la ISO~1219-1.
+
+\begin{table}[H]
+  \centering\small
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.2cm} >{\centering\arraybackslash}p{2.4cm} Y}
+    \toprule
+    \textbf{Elemento} & \textbf{Grosor / trazo} & \textbf{Uso en la XK-335B} \\
+    \midrule
+    Línea de proceso (aire comprimido principal) & 1,0~mm continua & Compresor C1 → filtro FI1 → regulador REG1 → distribuidores. \\
+    Línea de señal neumática & 0,25~mm con trazos cruzados & Salidas de las electroválvulas hacia las cámaras de cada cilindro. \\
+    Línea de señal eléctrica & 0,25~mm discontinua & Entradas y salidas digitales entre el PLC y sensores/solenoides. \\
+    Enlace de software o datos & 0,25~mm con círculos & Red PPI entre PLC y Modbus RTU PLC~5 → variador. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Tipos de línea empleados en los P\&ID (ISA-5.1, tabla de líneas de señal).}
+  \label{tab:lineas_isa}
+\end{table}
+
+\begin{table}[H]
+  \centering\small
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\linewidth}{>{\centering\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}p{4.6cm} Y}
+    \toprule
+    \textbf{Código} & \textbf{Significado ISA-5.1} & \textbf{Instrumento de la planta} \\
+    \midrule
+    ZSH / ZSL & Interruptor de posición alto / bajo & Sensores magnéticos (reed) de cilindro extendido / retraído. \\
+    YS & Interruptor de evento (presencia) & Sensores ópticos y de fibra de presencia de pieza. \\
+    LSH / LSL & Interruptor de nivel alto / bajo & Sensores de nivel del silo de Alimentación y de Ensamblaje. \\
+    XY & Solenoide (relé / convertidor) & Bobina de la electroválvula 5/2 que gobierna cada cilindro. \\
+    XV & Válvula de función especial (on/off) & Cuerpo neumático de la electroválvula. \\
+    ST / SC & Transmisor / controlador de velocidad & Encoder de la cinta (HSC0) y variador Powtran PI9100A. \\
+    YIC & Controlador de evento indicador & Lógica secuencial de cada estación (función compartida del PLC). \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Letras de identificación usadas en los P\&ID V2.0.}
+  \label{tab:letras_isa}
+\end{table}
+
+Todos los controladores de la celda son \textbf{funciones lógicas compartidas
+del PLC} (cuadrado con rombo inscrito, ISA-5.1 tabla 6.3), ubicadas en el
+tablero principal de cada estación y accesibles al operador por los
+pulsadores SB1/SB2, el selector SA1 y las lámparas HL1--HL3.
+
+\subsection{Planos P\&ID versión 2.0}
+
+\begin{landscape}
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth,height=0.80\textheight,keepaspectratio]{IMG/pid/pid_alimentacion.pdf}
+  \caption{P\&ID de la unidad de Alimentación (V2.0). Lazo YIC-100: sujetador y empujador con sus finales de carrera, sensor inductivo de material y sensores de silo.}
+  \label{fig:pid_alim}
+\end{figure}
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth,height=0.80\textheight,keepaspectratio]{IMG/pid/pid_procesamiento.pdf}
+  \caption{P\&ID de la unidad de Procesamiento (V2.0). Tres electroválvulas SV1--SV3 (mordaza, carro, prensa) gobernadas por UC-100.}
+  \label{fig:pid_proc}
+\end{figure}
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth,height=0.80\textheight,keepaspectratio]{IMG/pid/pid_transporte.pdf}
+  \caption{P\&ID de la unidad de Transporte: carro con servomotor, cilindro vertical, giro, doble vástago y pinza.}
+  \label{fig:pid_trans}
+\end{figure}
+\IfFileExists{IMG/pid/pid_ensamblaje.pdf}{%
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth,height=0.80\textheight,keepaspectratio]{IMG/pid/pid_ensamblaje.pdf}
+  \caption{P\&ID de la unidad de Ensamblaje (V2.0).}
+  \label{fig:pid_ens}
+\end{figure}}{}
+\IfFileExists{IMG/pid/pid_seleccion.pdf}{%
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth,height=0.80\textheight,keepaspectratio]{IMG/pid/pid_seleccion.pdf}
+  \caption{P\&ID de la unidad de Selección (V2.0).}
+  \label{fig:pid_sel}
+\end{figure}}{}
+\end{landscape}
+
+\section{Identificación de lazos de control}
+
+Se agruparon los instrumentos en lazos numerados por unidad, con la centena
+igual al número del PLC (1~Transporte, 2~Alimentación, 3~Ensamblaje,
+4~Procesamiento, 5~Selección). Así el número del lazo dice de inmediato en
+qué tablero y en qué CPU vive la lógica. Casi todos los lazos de la celda son
+\textbf{discretos}: el PLC ordena un cilindro y confirma con su final de
+carrera; si la confirmación no llega dentro del tiempo vigilado, el lazo pasa
+a falla y enciende HL3. El único lazo continuo es el de velocidad de la cinta
+de Selección (SIC-501).
+
+\begin{longtable}{>{\centering\arraybackslash}p{1.3cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{3.2cm} >{\centering\arraybackslash}p{2.2cm}}
+  \toprule
+  \textbf{Lazo} & \textbf{Función} & \textbf{Elemento final (PLC)} & \textbf{Medición (PLC)} & \textbf{Tipo} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Lazo} & \textbf{Función} & \textbf{Elemento final (PLC)} & \textbf{Medición (PLC)} & \textbf{Tipo} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \caption{Lazos de control de la celda XK-335B (direcciones según el mapeo de hardware del Lab~1).}\label{tab:lazos}
+  \endlastfoot
+  \multicolumn{5}{l}{\textit{PLC 1 — Transporte (CPU 226CN)}} \\
+  ZIC-101 & Posición del carro (servo) & Q0.0 PTO, Q0.2 dir. & I0.0 home, I0.1/I0.2 FC & Posición, lazo en el servodriver \\
+  YIC-102 & Elevación de la pinza & XY-102 (Q0.3) & ZSL/ZSH-102 (I0.3/I0.4) & Discreto \\
+  YIC-103 & Giro de la pinza & XY-103A/B (Q0.4/Q0.5) & ZS-103A/B (I0.5/I0.6) & Discreto \\
+  YIC-104 & Brazo de doble vástago & XY-104 (Q0.6) & ZSH/ZSL-104 (I0.7/I1.0) & Discreto \\
+  YIC-105 & Pinza & XY-105A/B (Q0.7/Q1.0) & ZSH-105 (I1.1) & Discreto \\
+  \midrule
+  \multicolumn{5}{l}{\textit{PLC 2 — Alimentación (CPU 224CN)}} \\
+  YIC-201 & Sujetador de columna & XY-201 (Q0.0) & ZSH/ZSL-201 (I0.0/I0.1) & Discreto \\
+  YIC-202 & Empujador de pieza & XY-202 (Q0.1) & ZSH/ZSL-202 (I0.2/I0.3) & Discreto \\
+  LSL-203 & Nivel del silo & — (alarma HL2/HL3) & LSH/LSL-203 (I0.5/I0.6) & Supervisión \\
+  AS-204 & Material de la base & — (dato a Transporte) & YS-204 inductivo (I0.7) & Clasificación \\
+  \midrule
+  \multicolumn{5}{l}{\textit{PLC 3 — Ensamblaje (CPU 226CN)}} \\
+  YIC-301 & Retenedor superior del silo & XY-301 (Q0.1) & ZSH/ZSL-301 (I0.5/I0.6) & Discreto \\
+  YIC-302 & Liberador inferior & XY-302 (Q0.0) & ZSH/ZSL-302 (I0.7/I1.0) & Discreto \\
+  YIC-303 & Plato giratorio & XY-303 (Q0.2) & ZS-303A/B (I1.1/I1.2) & Discreto \\
+  YIC-304 & Pick \& Place vertical & XY-304 (Q0.4) & ZSL/ZSH-304 (I1.4/I1.5) & Discreto \\
+  YIC-305 & Pick \& Place horizontal & XY-305 (Q0.5) & ZSL/ZSH-305 (I1.6/I1.7) & Discreto \\
+  YIC-306 & Pinza del manipulador & XY-306 (Q0.3) & ZSH-306 (I1.3) & Discreto \\
+  YS-307 & Base en el nido (fibra E3X-NA11) & — & YS-307 (I0.4) & Supervisión \\
+  \midrule
+  \multicolumn{5}{l}{\textit{PLC 4 — Procesamiento (CPU 224CN)}} \\
+  YIC-401 & Mordaza & SV1 / XY-401 (Q0.0) & ZSH-401 (I0.1) & Discreto \\
+  YIC-402 & Carro a la prensa & SV2 / XY-402 (Q0.2) & ZS-402A/B (I0.2/I0.3) & Discreto \\
+  YIC-403 & Prensa & SV3 / XY-403 (Q0.3) & ZSH/ZSL-403 (I0.4/I0.5) & Discreto \\
+  \midrule
+  \multicolumn{5}{l}{\textit{PLC 5 — Selección (CPU 224XP CN)}} \\
+  SIC-501 & Velocidad de la cinta & SC-501 variador (AQW0, Modbus) & ST-501 encoder (HSC0, I0.0/I0.1) & \textbf{Continuo} \\
+  YIC-502/503/504 & Desviadores de carril 1--3 & XY-502..504 (Q0.4..Q0.6) & ZSH-502..504 (I0.7..I1.1) & Discreto \\
+  AS-505 & Inspección de material & — & YS inductivo y fibra (I0.5/I0.4) & Clasificación \\
+\end{longtable}
+
+\subsection{Diagrama del lazo continuo SIC-501}
+
+El lazo de velocidad de la cinta es el que se identifica y controla en los
+Laboratorios~4 a~6. La Figura~\ref{fig:ild_501} muestra su diagrama de lazo
+(ISA-5.4) con las tres zonas de la norma: campo, interconexión y panel.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  zona/.style={draw=secondary, dashed, rounded corners, inner sep=8pt},
+  bloque/.style={draw, thick, rounded corners=2pt, minimum width=2.6cm, minimum height=1cm, align=center, fill=lightbg},
+  inst/.style={draw, thick, circle, minimum size=1.25cm, align=center, font=\scriptsize\bfseries},
+  plc/.style={draw, thick, minimum width=1.5cm, minimum height=1.5cm, align=center, font=\scriptsize\bfseries},
+  sen/.style={-{Latex}, thick, dashed},
+  pot/.style={-{Latex}, very thick}
+]
+  \node[inst] (st) at (0,0) {ST\\501};
+  \node[bloque] (m) at (0,-2.4) {Motor 25 W\\+ reductor 10:1};
+  \node[bloque] (cinta) at (0,-4.4) {Banda\\transportadora};
+  \node[bloque] (vfd) at (5,-2.4) {Variador\\PI9100A\\SC-501};
+  \node[bloque] (bor) at (5,0) {Borneras\\X1 (24 VDC)};
+  \node[plc] (plc) at (10,-1.2) {SIC\\501\\PLC 5};
+  \node[bloque, minimum width=2cm] (pc) at (10,-4.2) {SCADA /\\PLC 1};
+
+  \draw[sen] (st) -- node[above, font=\scriptsize]{A/B/Z} (bor);
+  \draw[sen] (bor.east) -- ++(1.6,0) |- node[pos=0.25, right, font=\scriptsize]{I0.0/I0.1 HSC0} ([yshift=4mm]plc.west);
+  \draw[sen] ([yshift=-4mm]plc.west) -| node[pos=0.25, above, font=\scriptsize]{AQW0 0--10 V → AI1} (vfd.north);
+  \draw[sen, <->] (plc.south) -- node[right, font=\scriptsize]{Modbus RTU / PPI} (pc.north);
+  \draw[sen] ([yshift=-2mm]vfd.east) -- node[below, font=\scriptsize]{RS-485 Modbus} ++(2.0,0) |- ([yshift=-7mm]plc.west);
+  \draw[pot] (vfd) -- node[above, font=\scriptsize]{3~$\sim$ U V W} (m);
+  \draw[pot] (m) -- (cinta);
+  \draw[thick] (cinta.north west) ++(0.2,0) -- (st.south west);
+
+  \begin{scope}[on background layer]
+    \node[zona, fit=(st)(m)(cinta), label={[secondary]above:\textbf{Campo}}] {};
+    \node[zona, fit=(bor)(vfd), label={[secondary]above:\textbf{Interconexión}}] {};
+    \node[zona, fit=(plc)(pc), label={[secondary]above:\textbf{Panel / control}}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{Diagrama de lazo SIC-501: encoder (ST-501) → HSC0 del PLC~5 → consigna analógica al variador (SC-501) → motor → banda.}
+\label{fig:ild_501}
+\end{figure}
+
+\subsubsection{Lazo abierto y lazo cerrado en la celda}
+
+\begin{itemize}
+  \item \textbf{Lazo abierto (estado heredado de la cinta):} el PLC~5 escribe
+        una frecuencia fija en el variador y no corrige con el encoder. Si la
+        banda se frena por carga, la velocidad baja y nadie lo compensa. En el
+        Lab~4 se midió que un freno manual a 30~Hz bajó la velocidad de
+        122 a 44~mm/s sin ninguna corrección.
+  \item \textbf{Lazo cerrado (objetivo de la Fase 3):} el PLC~5 lee la
+        velocidad con el contador rápido HSC0, la compara con la consigna y
+        corrige la frecuencia con un PI discreto ejecutado en una interrupción
+        temporizada.
+  \item \textbf{Lazos discretos de los cilindros:} son cerrados en el sentido
+        lógico: el siguiente paso de la secuencia espera la confirmación del
+        final de carrera. Lo que no está cerrado es el \emph{tiempo}: el
+        estrangulador de aire fija la velocidad del vástago y el PLC solo la
+        vigila (mantenimiento predictivo en los Labs~6--8).
+\end{itemize}
+
+\section{Auditoría Kaizen de los P\&ID heredados}
+
+Siguiendo la regla de \emph{evaluación por defectos encontrados}, la
+Tabla~\ref{tab:kaizen_pid} recoge lo que se corrigió o queda por corregir
+entre el plano recibido y la versión~2.0.
+
+\begin{table}[H]
+  \centering\small
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\linewidth}{>{\centering\arraybackslash}p{0.6cm} >{\raggedright\arraybackslash}p{2.3cm} Y >{\raggedright\arraybackslash}p{4.2cm}}
+    \toprule
+    \textbf{N.\textdegree} & \textbf{Unidad} & \textbf{Defecto encontrado} & \textbf{Acción V2.0} \\
+    \midrule
+    1 & Transporte & Todas las líneas con el mismo grosor: no se distingue tubería de proceso de señal eléctrica. & Redibujar capas: 1,0~mm aire, 0,25~mm señal. \\
+    2 & Alimentación / Procesamiento & Ambos controladores numerados como lazo 100 (YIC-100 y UC-100). & Numeración por PLC: 2xx Alimentación, 4xx Procesamiento. \\
+    3 & Procesamiento & Controlador rotulado UC (multivariable) cuando su función es secuencial de eventos. & Cambiar a YIC-4xx. \\
+    4 & Todas & Burbujas de instrumento sin etiqueta legible a la escala de impresión. & Etiquetas ZSH/ZSL/YS con número de lazo. \\
+    5 & Ensamblaje, Selección & Sin P\&ID en el activo histórico. & Plano nuevo a partir del mapeo de hardware. \\
+    6 & Selección & El lazo de velocidad (encoder → PLC → variador) no aparecía en ningún plano. & Lazo SIC-501 (Fig.~\ref{fig:ild_501}). \\
+    7 & Selección / Transporte & Los 3 sensores capacitivos de carril están cableados al PLC~1 (I2.0--I2.2), no al PLC~5. & Indicar la señal hacia el PLC~1 en el P\&ID. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Discrepancias encontradas en los P\&ID heredados y su corrección.}
+  \label{tab:kaizen_pid}
+\end{table}

@@ -1,0 +1,1271 @@
+\section{Diseño de Mockups y Patrones UI}
+
+% =====================================================================
+\subsection{Marco teórico y referencias normativas}
+% =====================================================================
+
+\subsubsection{Norma ANSI/ISA-101 para interfaces HMI}
+
+La norma ANSI/ISA-101.01-2015 (\emph{Human Machine Interfaces for Process
+Automation Systems}) establece los principios de diseño para HMI industriales.
+De ella se rescatan tres reglas duras que gobiernan todo el diseño de este
+laboratorio:
+
+\begin{enumerate}
+  \item \textbf{El color codifica excepciones, no estados normales.} El
+        equipo en operación normal se representa en tonos grises neutros. El
+        color aparece únicamente cuando existe una desviación: rojo para
+        falla, amarillo para advertencia, azul para información.
+  \item \textbf{El fondo debe ser gris neutro medio}
+        (aproximadamente RGB $184, 186, 188$), nunca negro ni blanco puro. El
+        contraste entre fondo y equipos se minimiza deliberadamente para que
+        las excepciones destaquen.
+  \item \textbf{Jerarquía de pantallas de cuatro niveles:} Nivel~1 vista
+        general de planta, Nivel~2 vista por área, Nivel~3 vista de detalle y
+        Nivel~4 diagnóstico. Este trabajo cubre los Niveles~1 y~3.
+\end{enumerate}
+
+\subsection{Estándar ISA-95 para integración empresa-planta}
+
+El Dashboard web ERP se ubica en el Nivel~4 del modelo Purdue/ISA-95
+(\emph{Manufacturing Operations Management}), mientras que el HMI del
+PanelView se ubica en el Nivel~2 (\emph{Supervisory Control}). Ambos leen del
+mismo repositorio MySQL InnoDB pero con propósitos distintos: el HMI para
+operación en línea, el Dashboard para análisis retrospectivo y KPI.
+
+\subsection{Convenciones de tagging ISA-5.1}
+
+Toda referencia a instrumentación en las pantallas y en las tablas del esquema
+sigue la norma ANSI/ISA-S5.1-2009 para nomenclatura de tags. La composición es:
+
+\[
+  \underbrace{\texttt{XK335B}}_\text{\scriptsize Planta}
+  \,\text{--}\,
+  \underbrace{\texttt{E03}}_\text{\scriptsize Estación}
+  \,\text{--}\,
+  \underbrace{\texttt{ZS}}_\text{\scriptsize Función ISA}
+  \,\text{--}\,
+  \underbrace{\texttt{001}}_\text{\scriptsize Consecutivo}
+\]
+
+donde \texttt{E03} corresponde a la estación de Procesamiento y \texttt{ZS}
+denota \emph{Position Switch} (sensor de posición fin de carrera).
+
+\FloatBarrier
+
+% =====================================================================
+\subsection{Recap de la arquitectura de 3 capas (v2.0)}
+% =====================================================================
+
+Se reproduce a continuación la arquitectura ya validada en el Lab 1,
+actualizada con la decisión de unificar el motor relacional a MySQL InnoDB
+(véase Sección~\ref{sec:kaizen}).
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    node distance=0.9cm and 1.2cm,
+    layer/.style={
+      draw=isaStroke, thick, rounded corners=4pt,
+      fill=isaEquip, minimum width=11cm, minimum height=1.6cm,
+      align=center, font=\small
+    },
+    subnode/.style={
+      draw=isaStroke!70, thin, fill=white,
+      rounded corners=2pt, minimum width=3.2cm, minimum height=0.7cm,
+      align=center, font=\footnotesize
+    },
+    arrow/.style={-Latex, thick, isaStroke}
+  ]
+    % Capa de campo
+    \node[layer] (campo) at (0,0) {\textbf{Capa 1 --- Campo (RS-485)}\\5 PLC Siemens S7-200 CN --- Maestro: Transporte (CPU 226 CN)};
+
+    % Capa middleware
+    \node[layer, below=of campo] (mid) {\textbf{Capa 2 --- Middleware}\\Python + \texttt{pymodbus} $\rightarrow$ polling FC~03 al CPU 226};
+
+    % Capa persistencia
+    \node[layer, below=of mid] (db) {\textbf{Capa 3 --- Persistencia}\\MySQL InnoDB --- ACID, integridad referencial (unificado en v2.0)};
+
+    % Capa de presentación
+    \node[layer, below=of db, fill=isaInfo!25] (pres) {\textbf{Capa 4 --- Presentación (nueva en Lab 2)}\\HMI PanelView 5.7'' + Dashboard web ERP};
+
+    % Flechas
+    \draw[arrow] (campo) -- node[right,font=\scriptsize]{Modbus RTU $\uparrow$} (mid);
+    \draw[arrow] (mid) -- node[right,font=\scriptsize]{JDBC/SQL $\uparrow$} (db);
+    \draw[arrow] (db) -- node[right,font=\scriptsize]{Query/REST $\uparrow$} (pres);
+  \end{tikzpicture}
+  \caption{Arquitectura extendida a 4 capas para el Lab 2. La capa de
+    presentación es el nuevo alcance de este laboratorio.}
+  \label{fig:arq4capas}
+\end{figure}
+
+\FloatBarrier
+
+% =====================================================================
+\subsection{Deliverable 1 --- Mockup del HMI local (PanelView 5.7'')}
+\label{sec:hmi}
+% =====================================================================
+
+\subsection{Filosofía de diseño}
+
+Se adoptó un \emph{layout lineal} de izquierda a derecha para la pantalla
+principal, replicando el flujo temporal del proceso: la pieza nace en la
+estación de Alimentación (extremo izquierdo) y termina en la de Ensamblaje
+(extremo derecho). El operador reconstruye el estado global de la planta con
+una sola mirada, sin necesidad de leer las etiquetas.
+
+\subsection{Pantalla 0 --- Inicio de sesión}
+
+Ausente en el HMI legado, la pantalla de \emph{login} se incorpora en la v2.0
+como control de acceso obligatorio antes de cualquier operación sobre la
+planta. Habilita el registro de trazabilidad en la tabla \texttt{LOG\_ACCESO}
+y el control basado en roles (RBAC) documentado en la
+Sección~\ref{sec:nav}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{etn1000/IMG/Pantalla0_Login.pdf}
+  \caption{Pantalla 0 --- \emph{Login}. Autenticación por usuario y
+    contraseña; intentos fallidos registrados en la tabla
+    \texttt{LOG\_ACCESO} para auditoría.}
+  \label{fig:hmi-login}
+\end{figure}
+
+\subsection{Pantalla 1 --- Menú principal / Vista de planta}
+
+La Figura~\ref{fig:hmi-principal} muestra el mockup final de la pantalla
+principal, con las cinco estaciones en fila, la cinta transportadora rectilínea
+que las conecta y los widgets globales de estado (stack light, unidad
+neumática W50, panel de comunicación PLCs y KPIs).
+
+\begin{figure}[H]
+  \centering
+    \includegraphics[width=\textwidth]{etn1000/IMG/Pantalla1_Vista_de_planta.pdf}
+  \caption{Pantalla 1 --- Menú principal. Layout lineal
+    izquierda-a-derecha con las cinco estaciones, cinta transportadora
+    principal, stack light global y footer con KPIs. La barra inferior
+    conserva el patrón del HMI legado como acceso a las pantallas de detalle.}
+  \label{fig:hmi-principal}
+\end{figure}
+
+\subsection{Decisiones de diseño justificadas}
+
+\begin{enumerate}
+  \item \textbf{Fondo gris ISA (\#B8BABC).} Cumple ANSI/ISA-101; ningún
+        equipo en estado normal aparece coloreado.
+  \item \textbf{Contadores tipo ``0000'' en fuente monoespaciada.} Los cuatro
+        dígitos evitan el reordenamiento visual cuando el número crece.
+  \item \textbf{Displays flotantes sobre la cinta.} Cada uno muestra el
+        número de piezas en tránsito entre dos estaciones adyacentes,
+        información útil para detectar cuellos de botella localizados.
+  \item \textbf{Panel de comunicación PLCs con el CPU 226 destacado.} El
+        marco más grueso sobre \texttt{Transp.\ CPU 226} identifica
+        visualmente al maestro Modbus, coherente con la arquitectura
+        RS-485 monomaestro.
+  \item \textbf{Timestamp en formato ISO 8601.} Cumple con ISO 8601
+        (\texttt{YYYY-MM-DD HH:MM:SS}), en línea con el estándar utilizado en
+        los registros de la base de datos.
+\end{enumerate}
+
+\subsection{Pantallas de detalle por estación}
+
+Se elabora una pantalla de detalle por cada estación operativa
+(Alimentación, Procesamiento, Selección, Ensamblaje) y una pantalla
+adicional para la estación de Transporte, que por su rol de \emph{master}
+Modbus RTU se subdivide en dos vistas complementarias: un mapa de estado
+agregado de las cuatro esclavas (Transporte 1) y su propia vista operacional
+con los seis sensores discretos de posición (Transporte 2). Todas las
+pantallas comparten el mismo patrón visual: título y timestamp en el
+\emph{header}, esquema izquierdo con panel lateral de estado, y una franja
+inferior de panel de control con la nomenclatura IEC estándar
+(HL1--HL3, SB1--SB2, SA, QS, Volver).
+
+
+\subsubsection{Pantalla 2 --- Detalle Alimentación}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{etn1000/IMG/Pantalla2_Alimentación.pdf}
+  \caption{Pantalla 2 --- Unidad de Alimentación. Esquema del magazine
+    con cilindro empujador \texttt{1M1} y sensor de pieza \texttt{BE1};
+    panel lateral con contadores, progreso de ciclo, modo de operación y
+    estado del PLC S7-200 local.}
+  \label{fig:hmi-alimentacion}
+\end{figure}
+
+\subsubsection{Pantalla 3 --- Detalle Transporte 1 (mapa de estaciones)}
+
+Esta pantalla es propia del rol \emph{master} del CPU 226 CN: en lugar de
+mostrar la maquinaria propia de la estación de Transporte, expone el
+estado agregado de las cuatro estaciones esclavas cuyo estado se
+concentra en los registros Modbus RTU del maestro. Es una decisión de
+diseño que refleja la arquitectura de bus mono-maestro.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{etn1000/IMG/Pantalla3_Transporte 1.pdf}
+  \caption{Pantalla 3 --- Transporte 1. Cuatro tarjetas con estado, dirección
+    Modbus, contador principal, timestamp de última transacción y errores
+    CRC de cada estación esclava; \emph{footer} con métricas del bus
+    (baudios, ciclo, función, tramas OK/falladas).}
+  \label{fig:hmi-transporte1}
+\end{figure}
+
+\subsubsection{Pantalla 4 --- Detalle Transporte 2 (operación)}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{etn1000/IMG/Pantalla4_Transporte 2.pdf}
+  \caption{Pantalla 4 --- Transporte 2. Grid de seis sensores de posición
+    (\texttt{ZS-01} a \texttt{ZS-06}) con estado ON/OFF codificado por
+    color; panel lateral con estado del proceso, sentido de giro,
+    contador de piezas transferidas y rol Modbus.}
+  \label{fig:hmi-transporte2}
+\end{figure}
+
+\subsubsection{Pantalla 5 --- Detalle Procesamiento}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{etn1000/IMG/Pantalla5__Procesamiento.pdf}
+  \caption{Pantalla 5 --- Unidad de Procesamiento. Mesa giratoria de cuatro
+    posiciones con cilindro-taladro \texttt{3M1} y sensores de detección
+    y verificación de pieza; contadores con clasificación de calidad
+    (correctos/rechazados) para cómputo de OEE.}
+  \label{fig:hmi-procesamiento}
+\end{figure}
+
+\subsubsection{Pantalla 6 --- Detalle Ensamblaje}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{etn1000/IMG/Pantalla8_Ensamblaje.pdf}
+  \caption{Pantalla 6 — Unidad de Ensamblaje. Brazo articulado esquematizado con gripper
+y depósito de piezas de ensamble; panel lateral con posición actual (HOME, PICK, PLACE),
+estado del gripper y contadores de turno.}
+  \label{fig:hmi-alarmas}
+\end{figure}
+
+\subsubsection{Pantalla 7 --- Detalle Selección}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{etn1000/IMG/Pantalla_6_seleccion.png}
+  \caption{Pantalla 7 --- Unidad de Selección. Cinta corta con tres
+    sensores de clasificación (inductivo, capacitivo, óptico) y tres
+    rampas de salida con contadores independientes; panel lateral con
+    control local del motor de cinta (Parada/Marcha) heredado del legado.}
+  \label{fig:hmi-seleccion}
+\end{figure}
+
+\subsubsection{Pantalla 8 --- Detalle Seleccion 2 (Variador)}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{etn1000/IMG/Pantalla7_VariadoryMotor.pdf}
+  \caption{Pantalla 8 --- Variador que modifica cualidades del motor como: velocidad, sentido de giro, tiempo de arranque y tiempo de parada.}
+\end{figure}
+
+
+
+\subsubsection{Pantalla 9 --- Alarmas y eventos}
+
+Pantalla ausente en el HMI legado. Consolida las alarmas activas,
+reconocidas y el histórico, con severidad codificada por color según
+ANSI/ISA-101: rojo (\emph{Fault}) requiere acción inmediata, amarillo
+(\emph{Warning}) indica degradación esperada, azul (\emph{Info}) registra
+eventos de auditoría.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{etn1000/IMG/Pantalla9_Alarmasyeventos.pdf}
+  \caption{Pantalla 9 --- Alarmas y eventos. Tabla con filtros (Activas,
+    Reconocidas, Histórico), conteo agregado por severidad, acciones de
+    reconocimiento masivo y exportación a CSV para análisis Pareto.}
+  \label{fig:hmi-alarmas}
+\end{figure}
+
+\subsubsection{Pantalla 10 --- Configuración y usuarios}
+
+Pantalla accesible únicamente para el rol de Mantenimiento
+(véase Tabla~\ref{tab:rbac}). Combina la gestión de cuentas de usuario
+con la vista de solo-lectura de los parámetros del bus Modbus RS-485,
+que no se exponen para escritura porque su modificación en caliente
+compromete la comunicación.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{etn1000/IMG/Pantalla10_Configuraciónyusuarios.pdf}
+  \caption{Pantalla 10 --- Configuración. Tabla de usuarios con rol y
+    estado; panel de parámetros Modbus (baudios, paridad, timeout, ciclo,
+    dirección del maestro y esclavos, convención de direccionamiento).}
+  \label{fig:hmi-configuracion}
+\end{figure}
+
+\FloatBarrier
+
+% =====================================================================
+\subsection{Deliverable 2 --- Dashboard web ERP (Nivel 4 ISA-95)}
+\label{sec:erp}
+% =====================================================================
+
+\subsection{Alcance y ubicación en la pirámide industrial}
+
+El Dashboard web ERP se ubica en el Nivel~4 del modelo ISA-95
+(\emph{Business Planning \& Logistics}) y complementa al HMI local del
+Nivel~1--2. A diferencia del HMI --- que responde a la pregunta
+\emph{``¿qué está pasando en la planta ahora?''} y sirve al operador
+de piso --- el Dashboard ERP responde a \emph{``¿cómo está siendo el
+desempeño de la planta a lo largo del tiempo?''} y sirve a un conjunto
+más amplio de roles: ingeniero de producción, técnico de mantenimiento,
+personal de calidad y supervisor.
+
+Se diseñan diez pantallas agrupadas en dos familias según su intención
+de uso:
+
+\begin{enumerate}
+  \item \textbf{Vistas técnicas para el ingeniero de producción}
+    (pantallas ERP-00 a ERP-05): KPI cards, gráficos de tendencia,
+    análisis Pareto y trazabilidad de pieza. Presentan indicadores
+    agregados (OEE, MTBF, MTTR) con lenguaje técnico.
+  \item \textbf{Vistas accesibles multi-rol}
+    (pantallas ERP-06 a ERP-09): cola de piezas con problema, ficha de
+    detalle con acciones, tablero Kanban de mantenimiento y semáforo
+    del supervisor. Presentan la misma información con lenguaje natural,
+    iconografía grande y acciones prominentes.
+\end{enumerate}
+
+Ambas familias leen y escriben sobre las mismas tablas MySQL InnoDB
+descritas en la Sección~\ref{sec:esquema}; no hay duplicación de datos,
+solo proyecciones distintas para consumidores distintos. Esta estrategia
+se denomina \emph{diseño multi-persona} (\emph{role-based dashboards})
+y sigue los principios de Stephen Few\footnote{Few, S. (2013).
+\emph{Information Dashboard Design: Displaying Data for At-a-Glance
+Monitoring}, 2ª ed., Analytics Press.} para la separación de
+audiencias por tarea.
+
+\subsection{¿Por qué el ERP no sigue ISA-101?}
+
+La norma ANSI/ISA-101 fue escrita explícitamente para HMIs de proceso
+donde un operador toma decisiones de segundo a segundo sobre equipos
+físicos: por eso exige paleta gris, color reservado para excepciones,
+mimic esquemático y ausencia de decoraciones. Aplicar esa norma al ERP
+sería un error de categoría: el ingeniero, el técnico de mantenimiento
+y el supervisor no están monitoreando la planta en tiempo real, están
+analizando tendencias, comparando turnos y priorizando reparaciones.
+Necesitan gráficos ricos, colores para categorizar y tablas paginadas
+--- todo lo que ISA-101 prohíbe.
+
+En su lugar, las diez pantallas del ERP siguen buenas prácticas
+ampliamente aceptadas de \emph{dashboard analytics}: principios de
+Stephen Few para KPI cards y contenedores, diagramas de Pareto clásicos
+(regla 80/20) para análisis de calidad, y convenciones tipo Grafana
+para series temporales. La Tabla~\ref{tab:normas-isa} resume qué norma
+ISA aplica a qué componente del sistema.
+
+\begin{table}[H]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{@{}lXcc@{}}
+    \toprule
+    \rowcolor{tblHeader}
+    \textbf{Norma ISA} & \textbf{Alcance} & \textbf{HMI} & \textbf{ERP} \\
+    \midrule
+    ISA-5.1  & Simbología de instrumentación (tags) & \checkmark & \checkmark \\
+    ISA-95   & Integración planta -- gestión (niveles 0--4) & \checkmark & \checkmark \\
+    ISA-101  & Diseño visual de HMIs de proceso & \checkmark & --- \\
+    ISA-18.2 & Gestión de alarmas de proceso & \checkmark & parcial \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Aplicabilidad de las normas ISA a cada capa del sistema.
+    ISA-101 aplica al HMI pero no al ERP, por diferencia de tarea del
+    consumidor.}
+  \label{tab:normas-isa}
+\end{table}
+
+% ---------------------------------------------------------------------
+\subsection{Vistas técnicas para el ingeniero de producción}
+% ---------------------------------------------------------------------
+
+\subsubsection{ERP-00 --- Inicio de sesión}
+
+Acceso separado del HMI (con base de usuarios distinta: los operadores
+de piso no acceden al ERP). Registra todos los intentos en la tabla
+\texttt{LOG\_ACCESO\_ERP} con timestamp, IP de origen y agente de
+usuario, habilitando auditoría de acceso.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{etn1000/IMG/login-screen.pdf}
+  \caption{Pantalla ERP-00 --- \emph{Login}. Layout de columna
+    izquierda con \emph{branding} y columna derecha con formulario;
+    estilo corporativo distinto al HMI.}
+  \label{fig:erp-login}
+\end{figure}
+
+\subsubsection{ERP-01 --- Overview / Dashboard principal}
+
+Vista de aterrizaje que consolida los cuatro KPI principales del turno
+(OEE, throughput, tasa de rechazo, piezas totales), un gráfico de
+throughput por hora de las últimas 12 h, y un panel lateral con conteo
+de alarmas activas por severidad y estado de los PLCs.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{etn1000/IMG/overview-dashboard.pdf}
+  \caption{Pantalla ERP-01 --- Overview. \emph{Sidebar} de navegación
+    persistente, KPI cards en fila superior, gráfico de tendencia y
+    panel de alarmas.}
+  \label{fig:erp-overview}
+\end{figure}
+
+\subsubsection{ERP-02 --- KPIs del turno}
+
+Detalle por estación de los indicadores del turno actual, con barras
+horizontales de OEE que permiten comparación visual rápida. Incluye
+botón ``Cerrar turno'' que consolida los registros del turno activo
+en la tabla \texttt{TURNO}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{etn1000/IMG/erp-02-kpis-del-turno.pdf}
+  \caption{Pantalla ERP-02 --- KPIs del turno. Tabla comparativa por
+    estación con conteo, tasa de rechazo, OEE, tiempo de ciclo y
+    estado. Fila total al pie.}
+  \label{fig:erp-kpis}
+\end{figure}
+
+\subsubsection{ERP-03 --- Tendencias históricas}
+
+Análisis retrospectivo con selector de granularidad (día / semana /
+mes). Barras de throughput por día con línea de meta punteada. Panel
+lateral con resumen de la semana y comparación con la semana anterior
+(delta porcentual).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{etn1000/IMG/erp-03-tendencias-historicas.pdf}
+  \caption{Pantalla ERP-03 --- Tendencias históricas. Gráfico de
+    barras por día con meta superpuesta (línea roja punteada); panel
+    de resumen semanal con deltas contra periodo anterior.}
+  \label{fig:erp-tendencias}
+\end{figure}
+
+\subsubsection{ERP-04 --- Análisis Pareto de alarmas}
+
+Aplica la regla 80/20 al histórico de alarmas de los últimos 30 días:
+barras descendentes con curva acumulada superpuesta. Panel lateral con
+el top 5 y una recomendación textual que orienta la acción correctiva.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{etn1000/IMG/erp-04-alarmas-pareto.pdf}
+  \caption{Pantalla ERP-04 --- Análisis Pareto. Barras + curva
+    acumulada; el 80\% del volumen concentrado en los tres primeros
+    tipos indica dónde priorizar mantenimiento preventivo.}
+  \label{fig:erp-pareto}
+\end{figure}
+
+\subsubsection{ERP-05 --- Trazabilidad de pieza individual}
+
+Búsqueda por \texttt{ciclo\_id} que reconstruye toda la ruta de la
+pieza: qué estaciones tocó, con qué timestamps, cuál estuvo lenta.
+Esta pantalla es la que da valor operacional al esquema
+\texttt{CICLO\_PRODUCCION} unificado.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{etn1000/IMG/erp-05-trazabilidad.pdf}
+  \caption{Pantalla ERP-05 --- Trazabilidad. Header con datos
+    generales de la pieza y \emph{timeline} horizontal con los cinco
+    pasos por estación; cada nodo indica timestamp y tiempo de ciclo.}
+  \label{fig:erp-trazabilidad}
+\end{figure}
+
+% ---------------------------------------------------------------------
+\subsection{Vistas accesibles multi-rol}
+% ---------------------------------------------------------------------
+
+Estas cuatro pantallas presentan la misma información de la BD pero con
+lenguaje natural, iconografía grande y acciones prominentes. Cada una
+sirve a un rol específico y se accede desde el ítem correspondiente del
+\emph{sidebar} (o directamente vía enlace desde otra pantalla).
+
+\subsubsection{ERP-06 --- Cola de piezas con problema (rol Calidad)}
+
+En vez de obligar al usuario a interpretar un OEE del 68\% en
+Procesamiento, esta pantalla lista directamente las piezas que
+requieren una decisión, cada una como una tarjeta con icono, descripción
+en lenguaje natural y botones de acción claros (\emph{Reprocesar} /
+\emph{Descartar} / \emph{Crear orden de mantenimiento}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{etn1000/IMG/erp-06-piezas-con-problema.pdf}
+  \caption{Pantalla ERP-06 --- Cola de piezas con problema. Tres
+    tarjetas apiladas con severidad codificada por color de borde
+    izquierdo; acciones directas por tarjeta.}
+  \label{fig:erp-cola}
+\end{figure}
+
+\subsubsection{ERP-07 --- Ficha detallada de pieza rechazada}
+
+Al hacer clic en ``Ver detalle'' de una pieza en la ERP-06 se llega a
+esta ficha. Tiene tres bloques principales: \textbf{¿Qué pasó?} en
+lenguaje explicativo (sin jerga Modbus); \textbf{Recorrido} con
+\emph{timeline} vertical que indica dónde falló; \textbf{Acciones
+recomendadas} con tres cards y su botón correspondiente. Cada acción
+que el usuario ejecute queda registrada en la tabla nueva
+\texttt{DECISION\_PIEZA} (véase Sección~\ref{sec:esquema}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{etn1000/IMG/erp-07-detalle-pieza.pdf}
+  \caption{Pantalla ERP-07 --- Ficha detallada. Header con estado
+    grande, explicación textual + \emph{timeline} vertical de
+    diagnóstico, y bloque inferior con acciones recomendadas.}
+  \label{fig:erp-detalle}
+\end{figure}
+
+\subsubsection{ERP-08 --- Órdenes de trabajo Kanban (rol Mantenimiento)}
+
+Tablero estilo Trello con tres columnas: \emph{Por hacer},
+\emph{En progreso}, \emph{Hechas hoy}. Cada tarjeta muestra número de
+orden, equipo afectado, prioridad codificada por color y asignado.
+Es el flujo que un técnico de mantenimiento espera, no una tabla de
+MTBF que exige interpretación. Todos los datos vienen de la tabla nueva
+\texttt{ORDEN\_TRABAJO} (véase Sección~\ref{sec:esquema}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{etn1000/IMG/Pantalla3_Transporte 1.pdf}
+  \caption{Pantalla ERP-08 --- Kanban de mantenimiento. Columnas de
+    estado con conteo; tarjetas con prioridad por color, asignado y
+    tiempo desde la última actualización.}
+  \label{fig:erp-kanban}
+\end{figure}
+
+\subsubsection{ERP-09 --- Semáforo del supervisor}
+
+Vista sin \emph{sidebar}, sin jerga, apta para pantalla colgada del
+techo de la planta. Cinco tarjetas grandes (una por estación) con un
+círculo de color grande sin símbolo interior (verde / amarillo /
+rojo), rótulo textual en palabras (\emph{Todo OK},
+\emph{Necesita revisión}, \emph{Atención}) y un dato de contexto.
+Franja inferior con las cuatro métricas del turno en tipografía muy
+grande. El diseño responde al principio de Few: \emph{glanceability}
+--- información percibible en menos de un segundo.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{etn1000/IMG/erp-09_Semáforodelsupervisor.pdf}
+  \caption{Pantalla ERP-09 --- Semáforo del supervisor. Header con
+    estado general de la planta; cinco tarjetas de estación con
+    círculos de color grandes sin símbolo, respetando la codificación
+    semántica; franja inferior con métricas de turno.}
+  \label{fig:erp-semaforo}
+\end{figure}
+
+\subsection{Consumidores por pantalla del ERP}
+
+La matriz de la Tabla~\ref{tab:erp-roles} resume qué rol accede
+habitualmente a cada pantalla del ERP. El ingeniero de producción tiene
+acceso a todas; los otros roles a las pantallas que sirven a su tarea.
+
+\begin{table}[H]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.25}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \rowcolor{tblHeader}
+    \textbf{Pantalla} & \textbf{Ingeniero} & \textbf{Calidad}
+      & \textbf{Mantenim.} & \textbf{Superv.} \\
+    \midrule
+    ERP-00 Login                    & \checkmark & \checkmark & \checkmark & \checkmark \\
+    ERP-01 Overview                 & \checkmark & \checkmark & ---        & \checkmark \\
+    ERP-02 KPIs del turno           & \checkmark & ---        & ---        & \checkmark \\
+    ERP-03 Tendencias históricas    & \checkmark & ---        & ---        & ---        \\
+    ERP-04 Análisis Pareto          & \checkmark & ---        & \checkmark & ---        \\
+    ERP-05 Trazabilidad de pieza    & \checkmark & \checkmark & ---        & ---        \\
+    ERP-06 Cola de piezas problema  & \checkmark & \checkmark & ---        & \checkmark \\
+    ERP-07 Ficha detallada pieza    & \checkmark & \checkmark & \checkmark & ---        \\
+    ERP-08 Kanban mantenimiento     & \checkmark & ---        & \checkmark & \checkmark \\
+    ERP-09 Semáforo supervisor      & \checkmark & \checkmark & \checkmark & \checkmark \\
+    \bottomrule
+  \end{tabular}
+  \caption{Matriz de acceso rol--pantalla del ERP. Cada rol accede solo
+    a las pantallas que sirven a su tarea, aunque todas leen y escriben
+    sobre las mismas tablas MySQL.}
+  \label{tab:erp-roles}
+\end{table}
+
+\subsection{KPIs consumidos y sus fuentes}
+
+\begin{table}[H]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\textwidth}{@{}lXl@{}}
+    \toprule
+    \rowcolor{tblHeader}
+    \textbf{KPI} & \textbf{Definición} & \textbf{Fuente MySQL} \\
+    \midrule
+    OEE global & Overall Equipment Effectiveness &
+      \texttt{CICLO\_PRODUCCION}, \texttt{ALARMA} \\
+    Throughput (pcs/h) & Piezas ensambladas por hora, promedio del turno &
+      \texttt{CICLO\_PRODUCCION.tiempo\_fin} \\
+    Tasa de rechazo & Piezas rechazadas / piezas ingresadas &
+      \texttt{CICLO\_PRODUCCION.estado\_final} \\
+    Tiempo medio de ciclo & Promedio por estación, últimas 30 piezas &
+      \texttt{CICLO\_PRODUCCION.duracion\_ms} \\
+    MTBF & Mean Time Between Failures &
+      \texttt{ALARMA.timestamp\_inicio} \\
+    MTTR & Mean Time To Repair &
+      \texttt{ALARMA.timestamp\_fin} \\
+    OT abiertas & Órdenes de trabajo pendientes o en progreso &
+      \texttt{ORDEN\_TRABAJO.estado} \\
+    Decisiones/turno & Reprocesamientos y descartes por turno &
+      \texttt{DECISION\_PIEZA.accion} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{KPIs consumidos por las 10 pantallas del ERP y su origen en
+    el esquema MySQL InnoDB.}
+  \label{tab:kpis}
+\end{table}
+
+\FloatBarrier
+\section{Organigrama de Vistas y Cuadro de Datos}
+
+% =====================================================================
+\subsection{Deliverable 3 --- Organigrama de navegación}
+\label{sec:nav}
+% =====================================================================
+
+El organigrama define las transiciones permitidas entre pantallas del HMI y
+del Dashboard, así como las condiciones y roles necesarios para cada
+transición.
+
+La estructura de navegación se presenta en dos subárboles jerárquicos que
+comparten un mismo punto de entrada (Login $\rightarrow$ Menú principal): el
+subárbol del HMI local (Fig.~\ref{fig:organigrama-hmi}) y el subárbol del
+Dashboard web ERP (Fig.~\ref{fig:organigrama-erp}).
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    node distance=0.7cm and 0.5cm,
+    root/.style={
+      draw=isaStroke, very thick, rounded corners=3pt,
+      fill=isaInfo!25, minimum width=3cm, minimum height=0.8cm,
+      align=center, font=\footnotesize\bfseries
+    },
+    screen/.style={
+      draw=isaStroke, thick, rounded corners=3pt,
+      fill=isaEquip, minimum width=3cm, minimum height=0.8cm,
+      align=center, font=\footnotesize
+    },
+    lvl2/.style={
+      draw=isaStroke, thick, rounded corners=3pt,
+      fill=isaWarn!30, minimum width=2.2cm, minimum height=0.7cm,
+      align=center, font=\scriptsize
+    },
+    arrow/.style={-Latex, thick, isaStroke}
+  ]
+    \node[root] (login) at (0,0) {Login};
+    \node[root, right=0.8cm of login] (menu) {Menú principal};
+    \node[screen, below=0.8cm of menu] (mimic) {Mimic principal\\(Nivel~1 ISA-101)};
+    % Cinco nodos de detalle centrados bajo mimic
+    \node[lvl2, below=0.9cm of mimic, xshift=-5.2cm] (e1) {Detalle E1\\Alimentación};
+    \node[lvl2, right=0.2cm of e1] (e2) {Detalle E2\\Transporte};
+    \node[lvl2, right=0.2cm of e2] (e3) {Detalle E3\\Procesamiento};
+    \node[lvl2, right=0.2cm of e3] (e4) {Detalle E4\\Selección};
+    \node[lvl2, right=0.2cm of e4] (e5) {Detalle E5\\Ensamblaje};
+
+    \draw[arrow] (login) -- (menu);
+    \draw[arrow] (menu) -- (mimic);
+    \draw[arrow] (mimic.south) |- ($(e1.north)+(0,0.3)$) -- (e1.north);
+    \draw[arrow] (mimic.south) |- ($(e2.north)+(0,0.3)$) -- (e2.north);
+    \draw[arrow] (mimic.south) -- (e3.north);
+    \draw[arrow] (mimic.south) |- ($(e4.north)+(0,0.3)$) -- (e4.north);
+    \draw[arrow] (mimic.south) |- ($(e5.north)+(0,0.3)$) -- (e5.north);
+  \end{tikzpicture}
+  \caption{Organigrama de navegación --- rama del HMI local (PanelView 5.7'').
+    Cinco pantallas de detalle Nivel~3 accesibles desde la mimic principal.}
+  \label{fig:organigrama-hmi}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    node distance=0.7cm and 0.5cm,
+    root/.style={
+      draw=isaStroke, very thick, rounded corners=3pt,
+      fill=isaInfo!25, minimum width=3cm, minimum height=0.8cm,
+      align=center, font=\footnotesize\bfseries
+    },
+    screen/.style={
+      draw=isaStroke, thick, rounded corners=3pt,
+      fill=isaEquip, minimum width=3cm, minimum height=0.8cm,
+      align=center, font=\footnotesize
+    },
+    lvl2/.style={
+      draw=isaStroke, thick, rounded corners=3pt,
+      fill=isaWarn!30, minimum width=2.6cm, minimum height=0.7cm,
+      align=center, font=\scriptsize
+    },
+    arrow/.style={-Latex, thick, isaStroke}
+  ]
+    \node[root] (login) at (0,0) {Login ERP};
+    \node[screen, below=0.7cm of login] (over) {ERP-01 Overview};
+
+    \node[lvl2, below=0.7cm of over, xshift=-5.5cm] (kpi) {ERP-02\\KPIs turno};
+    \node[lvl2, right=0.15cm of kpi] (trend) {ERP-03\\Tendencias};
+    \node[lvl2, right=0.15cm of trend] (paret) {ERP-04\\Pareto};
+    \node[lvl2, right=0.15cm of paret] (traz) {ERP-05\\Trazabilidad};
+
+    \node[lvl2, below=0.9cm of kpi, xshift=1.5cm] (cola) {ERP-06\\Cola piezas};
+    \node[lvl2, right=0.15cm of cola] (det) {ERP-07\\Ficha pieza};
+    \node[lvl2, right=0.15cm of det] (kb) {ERP-08\\Kanban OT};
+    \node[lvl2, right=0.15cm of kb] (sem) {ERP-09\\Semáforo};
+
+    \draw[arrow] (login) -- (over);
+    \draw[arrow] (over.south) |- ($(kpi.north)+(0,0.3)$) -- (kpi.north);
+    \draw[arrow] (over.south) |- ($(trend.north)+(0,0.3)$) -- (trend.north);
+    \draw[arrow] (over.south) |- ($(paret.north)+(0,0.3)$) -- (paret.north);
+    \draw[arrow] (over.south) |- ($(traz.north)+(0,0.3)$) -- (traz.north);
+    \draw[arrow] (traz.south) |- ($(cola.north)+(0,0.3)$) -- (cola.north);
+    \draw[arrow] (cola) -- (det);
+    \draw[arrow] (paret.south) |- ($(kb.north)+(0,0.3)$) -- (kb.north);
+    \draw[arrow] (over.south) to[bend right=45] (sem.north);
+  \end{tikzpicture}
+  \caption{Organigrama de navegación --- rama del Dashboard web ERP.
+    Diez pantallas agrupadas en dos capas: fila superior con vistas
+    técnicas para ingeniero (ERP-02 a ERP-05); fila inferior con
+    vistas accesibles multi-rol (ERP-06 a ERP-09). ERP-07 accesible
+    solo desde ERP-06.}
+  \label{fig:organigrama-erp}
+\end{figure}
+
+Todas las transiciones requieren un usuario autenticado; la matriz de acceso
+por rol de la Tabla~\ref{tab:rbac} determina qué pantallas son visibles para
+cada rol. La matriz específica de acceso a las pantallas del ERP se
+detalla en la Tabla~\ref{tab:erp-roles} de la Sección~\ref{sec:erp}.
+
+\subsection{Matriz de acceso por rol}
+
+\begin{table}[H]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.25}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{@{}lXccccc@{}}
+    \toprule
+    \rowcolor{tblHeader}
+    \textbf{Pantalla} & \textbf{Descripción}
+      & \textbf{Op.} & \textbf{Sup.} & \textbf{Mant.}
+      & \textbf{Cal.} & \textbf{Ing.} \\
+    \midrule
+    \multicolumn{7}{@{}l}{\emph{HMI local (Nivel 1--2 ISA-95)}} \\
+    Mimic principal & Vista general planta & \checkmark & \checkmark & \checkmark & --- & --- \\
+    Detalle E1-E5 & Estado por estación & \checkmark & \checkmark & \checkmark & --- & --- \\
+    Forzado de salidas & Modo mantenimiento & --- & --- & \checkmark & --- & --- \\
+    Alarmas HMI & Reconocimiento local & \checkmark & \checkmark & \checkmark & --- & --- \\
+    Config.\ de tags & Alta/baja de variables & --- & --- & \checkmark & --- & --- \\
+    \midrule
+    \multicolumn{7}{@{}l}{\emph{Dashboard ERP (Nivel 4 ISA-95)}} \\
+    ERP-01 Overview        & KPIs de aterrizaje         & --- & \checkmark & --- & \checkmark & \checkmark \\
+    ERP-02 KPIs turno      & Métricas del turno         & --- & \checkmark & --- & --- & \checkmark \\
+    ERP-03 Tendencias      & Series históricas          & --- & --- & --- & --- & \checkmark \\
+    ERP-04 Pareto          & Análisis 80/20 alarmas     & --- & --- & \checkmark & --- & \checkmark \\
+    ERP-05 Trazabilidad    & Ruta de pieza individual   & --- & --- & --- & \checkmark & \checkmark \\
+    ERP-06 Cola piezas     & Decisiones pendientes      & --- & \checkmark & --- & \checkmark & \checkmark \\
+    ERP-07 Ficha pieza     & Detalle + acciones         & --- & --- & \checkmark & \checkmark & \checkmark \\
+    ERP-08 Kanban OT       & Órdenes de trabajo         & --- & \checkmark & \checkmark & --- & \checkmark \\
+    ERP-09 Semáforo        & Estado general planta      & --- & \checkmark & \checkmark & \checkmark & \checkmark \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Matriz de control de acceso basado en roles (RBAC) por
+    pantalla. Op.\ = Operador (piso), Sup.\ = Supervisor,
+    Mant.\ = Mantenimiento, Cal.\ = Calidad, Ing.\ = Ingeniero de
+    producción. Los operadores solo acceden al HMI local; los otros
+    roles solo al ERP.}
+  \label{tab:rbac}
+\end{table}
+
+\FloatBarrier
+
+% =====================================================================
+\subsection{Deliverable 4 --- Cuadro descriptivo de campos}
+\label{sec:cuadro}
+% =====================================================================
+
+Este es el entregable central del módulo. Documenta la correspondencia unívoca
+entre cada elemento gráfico visible en el HMI y el Dashboard, y su origen en
+la base de datos MySQL InnoDB y el tag Modbus del CPU 226 CN maestro.
+
+\subsection{Estructura de la tabla de mapeo}
+
+Cada fila del cuadro descriptivo tiene ocho columnas:
+
+\begin{enumerate}
+  \item \textbf{Pantalla:} Nombre de la pantalla donde aparece el widget.
+  \item \textbf{Widget ID:} Identificador único del elemento en el mockup.
+  \item \textbf{Tipo de widget:} Display numérico, gauge, LED, gráfico, etc.
+  \item \textbf{Variable física:} Nombre semántico de la variable.
+  \item \textbf{Tag ISA-5.1:} Nomenclatura estandarizada.
+  \item \textbf{Registro Modbus:} Dirección en el CPU 226 CN maestro.
+  \item \textbf{Tabla MySQL:} Tabla destino del esquema InnoDB.
+  \item \textbf{Columna MySQL:} Columna específica dentro de esa tabla.
+\end{enumerate}
+
+\subsection{Cuadro descriptivo completo (10 pantallas)}
+
+El cuadro se presenta con \texttt{longtable} para que se divida
+automáticamente entre páginas. Las direcciones Modbus utilizan la
+convención Modicon (registros de \emph{holding} a partir de 40001) que
+requiere sustraer 40001 para obtener el offset PDU real
+(por ejemplo, \texttt{40100} $\equiv$ registro PDU~99).
+
+\begin{landscape}
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash\hspace{0pt}}p{#1}}
+\begin{longtable}{@{}L{1.6cm}L{2.8cm}L{2.2cm}L{4cm}L{4cm}L{1.3cm}L{3.2cm}L{2.5cm}@{}}
+\toprule
+\rowcolor{tblHeader}
+\textbf{Pantalla} & \textbf{Widget ID} & \textbf{Tipo} & \textbf{Variable física} & \textbf{Tag ISA-5.1} & \textbf{Modbus} & \textbf{Tabla} & \textbf{Columna} \\
+\midrule
+\endfirsthead
+\multicolumn{8}{@{}l}{\footnotesize\emph{(continuación de la tabla anterior)}} \\
+\toprule
+\rowcolor{tblHeader}
+\textbf{Pantalla} & \textbf{Widget ID} & \textbf{Tipo} & \textbf{Variable física} & \textbf{Tag ISA-5.1} & \textbf{Modbus} & \textbf{Tabla} & \textbf{Columna} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+
+% ---- Pantalla 0: Login ----
+Login & \texttt{txt\_usuario} & Text input & Nombre de usuario & --- & --- & \texttt{USUARIO} & \texttt{username} \\
+Login & \texttt{txt\_password} & Password & Hash de contraseña & --- & --- & \texttt{USUARIO} & \texttt{password\_hash} \\
+Login & \texttt{btn\_ingresar} & Botón & Solicitud de sesión & --- & --- & \texttt{LOG\_ACCESO} & \texttt{ts\_intento} \\
+
+% ---- Pantalla 1: Menú principal ----
+Menú & \texttt{lbl\_usuario} & Etiqueta & Usuario autenticado & --- & --- & \texttt{SESION} & \texttt{usuario\_id} \\
+Menú & \texttt{disp\_alim} & Contador 4d & Piezas en magazine & \texttt{XK335B-E01-YQ-001} & \texttt{40100} & \texttt{MEDICION} & \texttt{valor} \\
+Menú & \texttt{ind\_transp\_role} & Etiqueta & Rol Modbus & \texttt{XK335B-E02-CPU-ROLE} & \texttt{40200} & \texttt{PLC\_ESTADO} & \texttt{rol} \\
+Menú & \texttt{disp\_proc} & Contador 4d & Ciclos completados & \texttt{XK335B-E03-YQ-001} & \texttt{40102} & \texttt{CICLO\_PRODUCCION} & \texttt{ciclo\_id} \\
+Menú & \texttt{sel\_ind} & LED rojo & Metal detectado & \texttt{XK335B-E04-BE-001} & \texttt{40103} & \texttt{MEDICION} & \texttt{valor} \\
+Menú & \texttt{sel\_cap} & LED amarillo & No metal detectado & \texttt{XK335B-E04-BE-002} & \texttt{40104} & \texttt{MEDICION} & \texttt{valor} \\
+Menú & \texttt{sel\_opt} & LED verde & Óptico detectado & \texttt{XK335B-E04-BE-003} & \texttt{40105} & \texttt{MEDICION} & \texttt{valor} \\
+Menú & \texttt{disp\_ens} & Contador 4d & Piezas ensambladas & \texttt{XK335B-E05-YQ-001} & \texttt{40106} & \texttt{CICLO\_PRODUCCION} & \texttt{estado\_final} \\
+Menú & \texttt{kpi\_throughput} & KPI card & Throughput (pcs/h) & --- & Computado & \texttt{CICLO\_PRODUCCION} & \texttt{tiempo\_fin} \\
+Menú & \texttt{kpi\_oee} & KPI card & OEE (\%) & --- & Computado & Vista mat. & \texttt{oee\_pct} \\
+Menú & \texttt{stack\_global} & Stack light & Estado agregado planta & --- & Computado & \texttt{ALARMA} & \texttt{severidad\_max} \\
+
+% ---- Pantalla 2: Alimentación ----
+Alim. & \texttt{disp\_mag} & Contador 4d & Piezas en magazine & \texttt{XK335B-E01-YQ-001} & \texttt{40100} & \texttt{MEDICION} & \texttt{valor} \\
+Alim. & \texttt{disp\_disp} & Contador 4d & Piezas dispensadas & \texttt{XK335B-E01-YQ-002} & \texttt{40108} & \texttt{CICLO\_PRODUCCION} & \texttt{count} \\
+Alim. & \texttt{bar\_ciclo} & Progress bar & Progreso ciclo actual & \texttt{XK335B-E01-YQ-003} & \texttt{40109} & \texttt{MEDICION} & \texttt{valor} \\
+Alim. & \texttt{ind\_1M1} & Chip estado & Posición cilindro 1M1 & \texttt{XK335B-E01-ZS-001} & \texttt{40110} & \texttt{MEDICION} & \texttt{valor} \\
+Alim. & \texttt{sens\_BE1} & LED verde & Pieza detectada & \texttt{XK335B-E01-BE-001} & \texttt{40111} & \texttt{MEDICION} & \texttt{valor} \\
+Alim. & \texttt{ind\_modo} & Etiqueta & Modo operación & \texttt{XK335B-E01-MODE} & \texttt{40112} & \texttt{ESTACION} & \texttt{modo} \\
+Alim. & \texttt{ts\_ult\_pieza} & Timestamp & Última pieza dispensada & --- & Computado & \texttt{CICLO\_PRODUCCION} & \texttt{tiempo\_fin} \\
+
+% ---- Pantalla 3: Transporte 1 (mapa) ----
+Transp.1 & \texttt{card\_alim\_stat} & LED estado & Estado esclavo 1 & \texttt{XK335B-E01-CPU-STAT} & \texttt{40120} & \texttt{PLC\_ESTADO} & \texttt{estado} \\
+Transp.1 & \texttt{card\_alim\_crc} & Contador & Errores CRC esclavo 1 & --- & Computado & \texttt{MODBUS\_METRIC} & \texttt{crc\_errors} \\
+Transp.1 & \texttt{card\_proc\_stat} & LED estado & Estado esclavo 3 & \texttt{XK335B-E03-CPU-STAT} & \texttt{40122} & \texttt{PLC\_ESTADO} & \texttt{estado} \\
+Transp.1 & \texttt{card\_sel\_stat} & LED estado & Estado esclavo 4 & \texttt{XK335B-E04-CPU-STAT} & \texttt{40123} & \texttt{PLC\_ESTADO} & \texttt{estado} \\
+Transp.1 & \texttt{card\_ens\_stat} & LED estado & Estado esclavo 5 & \texttt{XK335B-E05-CPU-STAT} & \texttt{40124} & \texttt{PLC\_ESTADO} & \texttt{estado} \\
+Transp.1 & \texttt{bus\_baudios} & Etiqueta & Baudios bus RS-485 & --- & Config. & \texttt{MODBUS\_CONFIG} & \texttt{baudios} \\
+Transp.1 & \texttt{bus\_ciclo} & Etiqueta & Ciclo polling actual & --- & Computado & \texttt{MODBUS\_METRIC} & \texttt{ciclo\_ms} \\
+Transp.1 & \texttt{bus\_tx\_ok} & Contador & Tramas Modbus OK & --- & Computado & \texttt{MODBUS\_METRIC} & \texttt{tx\_ok} \\
+Transp.1 & \texttt{bus\_tx\_fail} & Contador & Tramas Modbus fallidas & --- & Computado & \texttt{MODBUS\_METRIC} & \texttt{tx\_fail} \\
+
+% ---- Pantalla 4: Transporte 2 (operación) ----
+Transp.2 & \texttt{sens\_ZS01} & LED verde/gris & Arriba & \texttt{XK335B-E02-ZS-001} & \texttt{40130} & \texttt{MEDICION} & \texttt{valor} \\
+Transp.2 & \texttt{sens\_ZS02} & LED verde/gris & Abajo & \texttt{XK335B-E02-ZS-002} & \texttt{40131} & \texttt{MEDICION} & \texttt{valor} \\
+Transp.2 & \texttt{sens\_ZS03} & LED verde/gris & Izquierda & \texttt{XK335B-E02-ZS-003} & \texttt{40132} & \texttt{MEDICION} & \texttt{valor} \\
+Transp.2 & \texttt{sens\_ZS04} & LED verde/gris & Derecha & \texttt{XK335B-E02-ZS-004} & \texttt{40133} & \texttt{MEDICION} & \texttt{valor} \\
+Transp.2 & \texttt{sens\_ZS05} & LED verde/gris & Extendido & \texttt{XK335B-E02-ZS-005} & \texttt{40134} & \texttt{MEDICION} & \texttt{valor} \\
+Transp.2 & \texttt{sens\_ZS06} & LED verde/gris & Contraído & \texttt{XK335B-E02-ZS-006} & \texttt{40135} & \texttt{MEDICION} & \texttt{valor} \\
+Transp.2 & \texttt{chip\_proc} & Chip estado & Proceso activo & \texttt{XK335B-E02-PROC-STAT} & \texttt{40136} & \texttt{MEDICION} & \texttt{valor} \\
+Transp.2 & \texttt{chip\_sentido} & Chip estado & Sentido de giro & \texttt{XK335B-E02-DIR} & \texttt{40137} & \texttt{MEDICION} & \texttt{valor} \\
+Transp.2 & \texttt{disp\_transf} & Contador 4d & Piezas transferidas & \texttt{XK335B-E02-YQ-001} & \texttt{40138} & \texttt{CICLO\_PRODUCCION} & \texttt{count} \\
+Transp.2 & \texttt{disp\_ciclo} & Display seg. & Tiempo ciclo actual & --- & Computado & \texttt{CICLO\_PRODUCCION} & \texttt{duracion\_ms} \\
+
+% ---- Pantalla 5: Procesamiento ----
+Proces. & \texttt{mesa\_pos} & Chip posición & Posición mesa (1-4) & \texttt{XK335B-E03-ZP-001} & \texttt{40140} & \texttt{MEDICION} & \texttt{valor} \\
+Proces. & \texttt{ind\_3M1} & Chip estado & Cilindro-taladro 3M1 & \texttt{XK335B-E03-ZS-001} & \texttt{40141} & \texttt{MEDICION} & \texttt{valor} \\
+Proces. & \texttt{sens\_BE3} & LED verde & Pieza en pos.\ trabajo & \texttt{XK335B-E03-BE-001} & \texttt{40142} & \texttt{MEDICION} & \texttt{valor} \\
+Proces. & \texttt{sens\_BE4} & LED verde & Verificación de altura & \texttt{XK335B-E03-BE-002} & \texttt{40143} & \texttt{MEDICION} & \texttt{valor} \\
+Proces. & \texttt{disp\_ciclos} & Contador 4d & Ciclos completados & \texttt{XK335B-E03-YQ-001} & \texttt{40102} & \texttt{CICLO\_PRODUCCION} & \texttt{ciclo\_id} \\
+Proces. & \texttt{disp\_correct} & Contador 4d & Ciclos correctos & --- & Computado & \texttt{CICLO\_PRODUCCION} & \texttt{estado\_final} \\
+Proces. & \texttt{disp\_rechazo} & Contador 4d & Ciclos rechazados & --- & Computado & \texttt{CICLO\_PRODUCCION} & \texttt{estado\_final} \\
+
+% ---- Pantalla 6: Selección ----
+Selec. & \texttt{sens\_ind} & LED rojo & Sensor inductivo & \texttt{XK335B-E04-BE-001} & \texttt{40103} & \texttt{MEDICION} & \texttt{valor} \\
+Selec. & \texttt{sens\_cap} & LED amarillo & Sensor capacitivo & \texttt{XK335B-E04-BE-002} & \texttt{40104} & \texttt{MEDICION} & \texttt{valor} \\
+Selec. & \texttt{sens\_opt} & LED verde & Sensor óptico & \texttt{XK335B-E04-BE-003} & \texttt{40105} & \texttt{MEDICION} & \texttt{valor} \\
+Selec. & \texttt{bin\_metal} & Contador 3d & Bin metal & \texttt{XK335B-E04-YQ-001} & \texttt{40150} & \texttt{CICLO\_PRODUCCION} & \texttt{count} \\
+Selec. & \texttt{bin\_plast} & Contador 3d & Bin plástico & \texttt{XK335B-E04-YQ-002} & \texttt{40151} & \texttt{CICLO\_PRODUCCION} & \texttt{count} \\
+Selec. & \texttt{bin\_esp} & Contador 3d & Bin especial & \texttt{XK335B-E04-YQ-003} & \texttt{40152} & \texttt{CICLO\_PRODUCCION} & \texttt{count} \\
+Selec. & \texttt{motor\_cinta} & Chip estado & Motor cinta 4M1 & \texttt{XK335B-E04-MO-001} & \texttt{40153} & \texttt{MEDICION} & \texttt{valor} \\
+Selec. & \texttt{btn\_marcha} & Botón & Comando marcha motor & \texttt{XK335B-E04-CMD-RUN} & \texttt{40154} & \texttt{LOG\_ACCION} & \texttt{comando} \\
+Selec. & \texttt{btn\_parada} & Botón & Comando parada motor & \texttt{XK335B-E04-CMD-STOP} & \texttt{40155} & \texttt{LOG\_ACCION} & \texttt{comando} \\
+
+% ---- Pantalla 7: Ensamblaje ----
+Ensamb. & \texttt{chip\_pos\_brazo} & Chip estado & Posición brazo & \texttt{XK335B-E05-ZP-001} & \texttt{40160} & \texttt{MEDICION} & \texttt{valor} \\
+Ensamb. & \texttt{chip\_gripper} & Chip estado & Estado gripper & \texttt{XK335B-E05-ZS-001} & \texttt{40161} & \texttt{MEDICION} & \texttt{valor} \\
+Ensamb. & \texttt{disp\_deposito} & Contador 4d & Piezas en depósito & \texttt{XK335B-E05-YQ-001} & \texttt{40106} & \texttt{MEDICION} & \texttt{valor} \\
+Ensamb. & \texttt{disp\_ensamb} & Contador 4d & Ensambladas turno & --- & Computado & \texttt{CICLO\_PRODUCCION} & \texttt{estado\_final} \\
+Ensamb. & \texttt{disp\_ciclo\_ens} & Display seg. & Tiempo de ciclo & --- & Computado & \texttt{CICLO\_PRODUCCION} & \texttt{duracion\_ms} \\
+
+% ---- Pantalla 8: Alarmas ----
+Alarmas & \texttt{tabla\_alarmas} & Tabla & Registros de alarma & --- & --- & \texttt{ALARMA} & (todas) \\
+Alarmas & \texttt{count\_fault} & Contador & Alarmas Fault activas & --- & Computado & \texttt{ALARMA} & \texttt{severidad} \\
+Alarmas & \texttt{count\_warn} & Contador & Alarmas Warning activas & --- & Computado & \texttt{ALARMA} & \texttt{severidad} \\
+Alarmas & \texttt{count\_info} & Contador & Eventos Info activos & --- & Computado & \texttt{ALARMA} & \texttt{severidad} \\
+Alarmas & \texttt{btn\_ack\_all} & Botón & Reconocer todas activas & --- & --- & \texttt{ALARMA} & \texttt{ts\_reconocida} \\
+Alarmas & \texttt{btn\_export} & Botón & Exportar histórico CSV & --- & --- & \texttt{ALARMA} & (todas) \\
+
+% ---- Pantalla 9: Configuración ----
+Config. & \texttt{tabla\_usuarios} & Tabla & Cuentas de usuario & --- & --- & \texttt{USUARIO} & (todas) \\
+Config. & \texttt{lbl\_bus\_conf} & Etiquetas & Config.\ Modbus (lectura) & --- & Config. & \texttt{MODBUS\_CONFIG} & (todas) \\
+Config. & \texttt{btn\_nuevo\_user} & Botón & Alta de usuario & --- & --- & \texttt{USUARIO} & \texttt{username} \\
+Config. & \texttt{btn\_editar} & Botón & Edición de usuario & --- & --- & \texttt{USUARIO} & \texttt{rol} \\
+Config. & \texttt{btn\_desactivar} & Botón & Desactivación de usuario & --- & --- & \texttt{USUARIO} & \texttt{activo} \\
+
+% ==========================================================
+% PANTALLAS DEL DASHBOARD ERP (10 pantallas)
+% ==========================================================
+% ---- ERP-00: Login ----
+ERP-00 & \texttt{txt\_email\_erp} & Text input & Correo institucional & --- & --- & \texttt{USUARIO} & \texttt{email} \\
+ERP-00 & \texttt{txt\_pwd\_erp} & Password & Hash de contraseña & --- & --- & \texttt{USUARIO} & \texttt{password\_hash} \\
+ERP-00 & \texttt{btn\_login\_erp} & Botón & Solicitud de sesión ERP & --- & --- & \texttt{LOG\_ACCESO\_ERP} & \texttt{ts\_intento} \\
+
+% ---- ERP-01: Overview ----
+ERP-01 & \texttt{kpi\_oee\_glob} & KPI card & OEE global (\%) & --- & Computado & Vista mat. & \texttt{oee\_pct} \\
+ERP-01 & \texttt{kpi\_thput\_glob} & KPI card & Throughput (pcs/h) & --- & Computado & \texttt{CICLO\_PRODUCCION} & \texttt{tiempo\_fin} \\
+ERP-01 & \texttt{kpi\_rej\_glob} & KPI card & Tasa de rechazo (\%) & --- & Computado & \texttt{CICLO\_PRODUCCION} & \texttt{estado\_final} \\
+ERP-01 & \texttt{kpi\_pcs\_tot} & KPI card & Piezas totales turno & --- & Computado & \texttt{CICLO\_PRODUCCION} & \texttt{ciclo\_id} \\
+ERP-01 & \texttt{chart\_thput\_12h} & Área/línea & Throughput por hora, 12 h & --- & Computado & \texttt{CICLO\_PRODUCCION} & \texttt{tiempo\_fin} \\
+ERP-01 & \texttt{count\_alr\_fault} & Contador & Alarmas Fault activas & --- & Computado & \texttt{ALARMA} & \texttt{severidad} \\
+ERP-01 & \texttt{count\_alr\_warn} & Contador & Alarmas Warning activas & --- & Computado & \texttt{ALARMA} & \texttt{severidad} \\
+ERP-01 & \texttt{ind\_plcs\_run} & LED & PLCs en RUN & --- & Computado & \texttt{PLC\_ESTADO} & \texttt{estado} \\
+
+% ---- ERP-02: KPIs turno ----
+ERP-02 & \texttt{row\_estacion} & Fila de tabla & Métricas por estación & --- & Computado & \texttt{CICLO\_PRODUCCION} & \texttt{estacion\_id} \\
+ERP-02 & \texttt{bar\_oee\_est} & Barra horiz. & OEE por estación (\%) & --- & Computado & Vista mat. & \texttt{oee\_pct\_est} \\
+ERP-02 & \texttt{val\_tc\_est} & Numeric & Tiempo ciclo prom. estación & --- & Computado & \texttt{CICLO\_PRODUCCION} & \texttt{duracion\_ms} \\
+ERP-02 & \texttt{btn\_cerrar\_turno} & Botón & Cerrar turno activo & --- & --- & \texttt{TURNO} & \texttt{ts\_fin} \\
+ERP-02 & \texttt{btn\_exportar} & Botón & Exportar métricas CSV & --- & --- & \texttt{CICLO\_PRODUCCION} & (todas) \\
+
+% ---- ERP-03: Tendencias ----
+ERP-03 & \texttt{sel\_gran} & Selector & Granularidad día/sem/mes & --- & --- & --- & --- \\
+ERP-03 & \texttt{bar\_thput\_dia} & Barras & Throughput por día & --- & Computado & \texttt{CICLO\_PRODUCCION} & \texttt{tiempo\_fin} \\
+ERP-03 & \texttt{line\_meta} & Línea meta & Meta 40 pcs/h & --- & Config. & \texttt{META\_PRODUCCION} & \texttt{throughput\_meta} \\
+ERP-03 & \texttt{stat\_prod\_sem} & Big number & Piezas semana & --- & Computado & \texttt{CICLO\_PRODUCCION} & \texttt{ciclo\_id} \\
+ERP-03 & \texttt{stat\_oee\_sem} & Big number & OEE promedio semana & --- & Computado & Vista mat. & \texttt{oee\_pct\_sem} \\
+
+% ---- ERP-04: Pareto ----
+ERP-04 & \texttt{pareto\_bars} & Barras Pareto & Alarmas por tipo & --- & Computado & \texttt{ALARMA} & \texttt{tipo\_id} \\
+ERP-04 & \texttt{pareto\_cum} & Línea acum. & Curva acumulada \% & --- & Computado & \texttt{ALARMA} & \texttt{tipo\_id} \\
+ERP-04 & \texttt{list\_top5\_alr} & Lista & Top 5 tipos de alarma & --- & Computado & \texttt{TIPO\_ALARMA} & \texttt{descripcion} \\
+ERP-04 & \texttt{stat\_mtbf} & Big number & MTBF planta (h) & --- & Computado & \texttt{ALARMA} & \texttt{timestamp\_inicio} \\
+ERP-04 & \texttt{stat\_mttr} & Big number & MTTR promedio (min) & --- & Computado & \texttt{ALARMA} & \texttt{timestamp\_fin} \\
+ERP-04 & \texttt{btn\_gen\_pdf} & Botón & Generar informe PDF & --- & --- & --- & --- \\
+
+% ---- ERP-05: Trazabilidad ----
+ERP-05 & \texttt{search\_ciclo} & Buscador & Buscar por ciclo\_id & --- & --- & \texttt{CICLO\_PRODUCCION} & \texttt{ciclo\_id} \\
+ERP-05 & \texttt{card\_pieza\_hdr} & Card & Estado + timestamps pieza & --- & Computado & \texttt{CICLO\_PRODUCCION} & (varias) \\
+ERP-05 & \texttt{timeline\_5est} & Timeline & Recorrido por 5 estaciones & --- & Computado & \texttt{CICLO\_PRODUCCION} & \texttt{estacion\_id} \\
+ERP-05 & \texttt{node\_est\_tc} & Nodo timeline & Tiempo ciclo en estación & --- & Computado & \texttt{CICLO\_PRODUCCION} & \texttt{duracion\_ms} \\
+
+% ---- ERP-06: Cola piezas ----
+ERP-06 & \texttt{card\_pieza\_rej} & Card alerta & Pieza rechazada (rojo) & --- & Computado & \texttt{CICLO\_PRODUCCION} & \texttt{estado\_final} \\
+ERP-06 & \texttt{card\_pieza\_tol} & Card alerta & Fuera de tolerancia (ámbar) & --- & Computado & \texttt{CICLO\_PRODUCCION} & \texttt{duracion\_ms} \\
+ERP-06 & \texttt{card\_pieza\_obs} & Card info & Aceptada con observación & --- & Computado & \texttt{CICLO\_PRODUCCION} & (varias) \\
+ERP-06 & \texttt{btn\_reproc} & Botón acción & Reprocesar pieza & --- & --- & \texttt{DECISION\_PIEZA} & \texttt{accion} \\
+ERP-06 & \texttt{btn\_descartar} & Botón acción & Descartar pieza & --- & --- & \texttt{DECISION\_PIEZA} & \texttt{accion} \\
+ERP-06 & \texttt{btn\_crear\_ot} & Botón acción & Crear orden mantenimiento & --- & --- & \texttt{ORDEN\_TRABAJO} & \texttt{codigo} \\
+ERP-06 & \texttt{footer\_resumen} & Resumen & Totales del turno & --- & Computado & \texttt{CICLO\_PRODUCCION} & \texttt{estado\_final} \\
+
+% ---- ERP-07: Ficha detallada ----
+ERP-07 & \texttt{txt\_que\_paso} & Bloque texto & Explicación en lenguaje natural & --- & Computado & \texttt{CICLO\_PRODUCCION}, \texttt{ALARMA} & (varias) \\
+ERP-07 & \texttt{banner\_reincid} & Banner alerta & Reincidencia en estación & --- & Computado & \texttt{CICLO\_PRODUCCION} & \texttt{estacion\_id} \\
+ERP-07 & \texttt{timeline\_vert} & Timeline vert. & Recorrido con nodo de fallo & --- & Computado & \texttt{CICLO\_PRODUCCION} & \texttt{estacion\_id} \\
+ERP-07 & \texttt{card\_act\_reproc} & Card acción & Reprocesar la pieza & --- & --- & \texttt{DECISION\_PIEZA} & \texttt{accion} \\
+ERP-07 & \texttt{card\_act\_revisar} & Card acción & Revisar la estación & --- & --- & \texttt{ORDEN\_TRABAJO} & (varias) \\
+ERP-07 & \texttt{card\_act\_desc} & Card acción & Descartar la pieza & --- & --- & \texttt{DECISION\_PIEZA} & \texttt{accion} \\
+
+% ---- ERP-08: Kanban mantenimiento ----
+ERP-08 & \texttt{col\_por\_hacer} & Columna Kanban & Órdenes pendientes & --- & Computado & \texttt{ORDEN\_TRABAJO} & \texttt{estado} \\
+ERP-08 & \texttt{col\_en\_progreso} & Columna Kanban & Órdenes en progreso & --- & Computado & \texttt{ORDEN\_TRABAJO} & \texttt{estado} \\
+ERP-08 & \texttt{col\_hechas} & Columna Kanban & Órdenes completadas hoy & --- & Computado & \texttt{ORDEN\_TRABAJO} & \texttt{ts\_cierre} \\
+ERP-08 & \texttt{card\_ot} & Card orden & Datos de una OT & --- & Computado & \texttt{ORDEN\_TRABAJO} & (varias) \\
+ERP-08 & \texttt{tag\_prioridad} & Tag color & Prioridad de la OT & --- & Computado & \texttt{ORDEN\_TRABAJO} & \texttt{prioridad} \\
+ERP-08 & \texttt{avatar\_asig} & Avatar & Usuario asignado & --- & Computado & \texttt{USUARIO} & \texttt{username} \\
+ERP-08 & \texttt{lbl\_tiempo\_ot} & Etiqueta & Tiempo desde inicio OT & --- & Computado & \texttt{ORDEN\_TRABAJO} & \texttt{ts\_inicio} \\
+
+% ---- ERP-09: Semáforo supervisor ----
+ERP-09 & \texttt{header\_estado} & Header & Estado general planta & --- & Computado & \texttt{ESTACION}, \texttt{ALARMA} & (varias) \\
+ERP-09 & \texttt{circle\_est\_1} & Círculo color & Semáforo Alimentación & --- & Computado & \texttt{ESTACION} & \texttt{estado\_agregado} \\
+ERP-09 & \texttt{circle\_est\_2} & Círculo color & Semáforo Transporte & --- & Computado & \texttt{ESTACION} & \texttt{estado\_agregado} \\
+ERP-09 & \texttt{circle\_est\_3} & Círculo color & Semáforo Procesamiento & --- & Computado & \texttt{ESTACION} & \texttt{estado\_agregado} \\
+ERP-09 & \texttt{circle\_est\_4} & Círculo color & Semáforo Selección & --- & Computado & \texttt{ESTACION} & \texttt{estado\_agregado} \\
+ERP-09 & \texttt{circle\_est\_5} & Círculo color & Semáforo Ensamblaje & --- & Computado & \texttt{ESTACION} & \texttt{estado\_agregado} \\
+ERP-09 & \texttt{big\_prod} & Big number & Producidas hoy / meta & --- & Computado & \texttt{CICLO\_PRODUCCION} & \texttt{ciclo\_id} \\
+ERP-09 & \texttt{big\_rech} & Big number & Rechazadas hoy & --- & Computado & \texttt{CICLO\_PRODUCCION} & \texttt{estado\_final} \\
+ERP-09 & \texttt{big\_ritmo} & Big number & Ritmo pcs/hora & --- & Computado & \texttt{CICLO\_PRODUCCION} & \texttt{tiempo\_fin} \\
+ERP-09 & \texttt{big\_ot} & Big number & Órdenes abiertas & --- & Computado & \texttt{ORDEN\_TRABAJO} & \texttt{estado} \\
+
+\caption{Cuadro descriptivo de campos --- 20 pantallas del sistema
+  (10 HMI + 10 ERP) para la planta XK-335B v2.0.}
+\label{tab:cuadro-desc}
+\end{longtable}
+\end{center}
+\end{landscape}
+
+\subsection{Justificación de la decisión de tabla}
+
+Se optó por almacenar todas las lecturas instantáneas en una única tabla
+\texttt{MEDICION} de alto volumen (no una tabla por tipo de variable) por tres
+razones:
+
+\begin{enumerate}
+  \item \textbf{Cardinalidad variable:} agregar una nueva estación no requiere
+        \texttt{CREATE TABLE}, solo \texttt{INSERT} en \texttt{INSTRUMENTO}.
+  \item \textbf{Consultas homogéneas:} el patrón de acceso ``últimas $N$
+        lecturas de una variable'' se implementa con un índice compuesto sobre
+        \texttt{(variable\_id, timestamp)}.
+  \item \textbf{Facilita el desacoplo:} el middleware inserta genéricamente sin
+        conocer el tipo semántico.
+\end{enumerate}
+
+Los eventos discretos (\texttt{ALARMA}, \texttt{CICLO\_PRODUCCION}) sí tienen
+tablas dedicadas porque su patrón de consulta es distinto (agrupación por
+severidad, por ciclo completo, etc.).
+
+\FloatBarrier
+
+% =====================================================================
+\subsection{Esquema MySQL InnoDB (v2.0)}
+\label{sec:esquema}
+% =====================================================================
+
+Se incluye el DDL de las tablas críticas referenciadas en el cuadro
+descriptivo. La versión 2.0 incorpora dos tablas nuevas
+--- \texttt{ORDEN\_TRABAJO} y \texttt{DECISION\_PIEZA} --- para dar
+soporte a las pantallas ERP-06, ERP-07 y ERP-08, que registran las
+decisiones humanas tomadas sobre las piezas y las órdenes de trabajo
+generadas al mantenimiento. El script completo se anexa como
+\texttt{esquema\_v2.sql}.
+
+\begin{lstlisting}[style=sqlstyle, caption={Tabla MEDICION --- lecturas instantáneas de todas las variables.}, label={lst:medicion}]
+CREATE TABLE MEDICION (
+  medicion_id   BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  variable_id   INT UNSIGNED NOT NULL,
+  timestamp_utc DATETIME(3) NOT NULL COMMENT 'Resolución milisegundo, UTC',
+  valor         DOUBLE NOT NULL,
+  calidad       TINYINT UNSIGNED NOT NULL DEFAULT 192
+                COMMENT 'OPC UA quality byte',
+  PRIMARY KEY (medicion_id),
+  INDEX idx_var_ts (variable_id, timestamp_utc DESC),
+  CONSTRAINT fk_med_var
+    FOREIGN KEY (variable_id) REFERENCES VARIABLE(variable_id)
+    ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+\end{lstlisting}
+
+\begin{lstlisting}[style=sqlstyle, caption={Tabla CICLO\_PRODUCCION --- registro por pieza procesada.}]
+CREATE TABLE CICLO_PRODUCCION (
+  ciclo_id       BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  pieza_serial   VARCHAR(32) NOT NULL,
+  estacion_id    INT UNSIGNED NOT NULL,
+  tiempo_inicio  DATETIME(3) NOT NULL,
+  tiempo_fin     DATETIME(3) NULL,
+  duracion_ms    INT UNSIGNED GENERATED ALWAYS AS
+                 (TIMESTAMPDIFF(MICROSECOND, tiempo_inicio, tiempo_fin) DIV 1000)
+                 STORED,
+  estado_final   ENUM('OK','RECHAZO','ABORT') NOT NULL DEFAULT 'OK',
+  PRIMARY KEY (ciclo_id),
+  UNIQUE KEY uk_serial_estacion (pieza_serial, estacion_id),
+  CONSTRAINT fk_ciclo_est
+    FOREIGN KEY (estacion_id) REFERENCES ESTACION(estacion_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+\end{lstlisting}
+
+\subsection{Tablas nuevas de la versión 2.0}
+
+Las dos tablas siguientes son la base de datos de las cuatro pantallas
+accesibles multi-rol del ERP (ERP-06 a ERP-09).
+
+\begin{lstlisting}[style=sqlstyle, caption={Tabla ORDEN\_TRABAJO --- órdenes de mantenimiento (backend del Kanban ERP-08).}, label={lst:ot}]
+CREATE TABLE ORDEN_TRABAJO (
+  ot_id           BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  codigo          VARCHAR(16) NOT NULL COMMENT 'OT-0125, OT-0126...',
+  estacion_id     INT UNSIGNED NOT NULL,
+  equipo          VARCHAR(64) NOT NULL COMMENT 'Sensor BE4, Motor 4M1...',
+  descripcion     TEXT NOT NULL,
+  prioridad       ENUM('URGENTE','ALTA','MEDIA','BAJA') NOT NULL,
+  estado          ENUM('POR_HACER','EN_PROGRESO','HECHA','CANCELADA')
+                  NOT NULL DEFAULT 'POR_HACER',
+  origen          ENUM('MANUAL','AUTO_ALARMA','AUTO_DECISION_PIEZA')
+                  NOT NULL DEFAULT 'MANUAL'
+                  COMMENT 'Origen del disparo',
+  ciclo_origen    BIGINT UNSIGNED NULL
+                  COMMENT 'Ciclo que la disparó (si vino de una decisión)',
+  usuario_creador INT UNSIGNED NOT NULL,
+  usuario_asignado INT UNSIGNED NULL,
+  ts_creacion     DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  ts_inicio       DATETIME(3) NULL,
+  ts_cierre       DATETIME(3) NULL,
+  duracion_min    INT UNSIGNED GENERATED ALWAYS AS
+                  (TIMESTAMPDIFF(MINUTE, ts_inicio, ts_cierre)) STORED,
+  observaciones   TEXT NULL,
+  PRIMARY KEY (ot_id),
+  UNIQUE KEY uk_codigo (codigo),
+  INDEX idx_estado_prioridad (estado, prioridad),
+  INDEX idx_estacion (estacion_id, estado),
+  CONSTRAINT fk_ot_estacion
+    FOREIGN KEY (estacion_id) REFERENCES ESTACION(estacion_id),
+  CONSTRAINT fk_ot_ciclo
+    FOREIGN KEY (ciclo_origen) REFERENCES CICLO_PRODUCCION(ciclo_id)
+    ON DELETE SET NULL,
+  CONSTRAINT fk_ot_creador
+    FOREIGN KEY (usuario_creador) REFERENCES USUARIO(usuario_id),
+  CONSTRAINT fk_ot_asignado
+    FOREIGN KEY (usuario_asignado) REFERENCES USUARIO(usuario_id)
+    ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+\end{lstlisting}
+
+\begin{lstlisting}[style=sqlstyle, caption={Tabla DECISION\_PIEZA --- registro de acciones tomadas sobre piezas con problema (backend de ERP-06 y ERP-07).}, label={lst:dec}]
+CREATE TABLE DECISION_PIEZA (
+  decision_id     BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  ciclo_id        BIGINT UNSIGNED NOT NULL
+                  COMMENT 'Pieza afectada',
+  usuario_id      INT UNSIGNED NOT NULL
+                  COMMENT 'Quién tomó la decisión',
+  accion          ENUM('REPROCESAR','DESCARTAR','MARCAR_REVISADA',
+                       'CREAR_ORDEN_MANTENIMIENTO','IGNORAR')
+                  NOT NULL,
+  motivo          TEXT NULL
+                  COMMENT 'Justificación del usuario',
+  ot_generada     BIGINT UNSIGNED NULL
+                  COMMENT 'FK a ORDEN_TRABAJO si acción = CREAR_ORDEN',
+  timestamp_dec   DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  ip_origen       VARCHAR(45) NULL COMMENT 'IPv4 o IPv6 del cliente',
+  PRIMARY KEY (decision_id),
+  INDEX idx_ciclo (ciclo_id),
+  INDEX idx_usuario_ts (usuario_id, timestamp_dec DESC),
+  INDEX idx_accion (accion, timestamp_dec DESC),
+  CONSTRAINT fk_dec_ciclo
+    FOREIGN KEY (ciclo_id) REFERENCES CICLO_PRODUCCION(ciclo_id),
+  CONSTRAINT fk_dec_usuario
+    FOREIGN KEY (usuario_id) REFERENCES USUARIO(usuario_id),
+  CONSTRAINT fk_dec_ot
+    FOREIGN KEY (ot_generada) REFERENCES ORDEN_TRABAJO(ot_id)
+    ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+\end{lstlisting}
+
+\subsection{Trazabilidad entre pantallas y tablas nuevas}
+
+La Figura~\ref{fig:flujo-decision} resume el flujo de datos desde
+que una pieza es rechazada hasta que se cierra la orden de trabajo
+correspondiente:
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    node distance=0.35cm and 0.55cm,
+    tbl/.style={
+      draw=isaStroke, thick, rounded corners=3pt,
+      fill=isaEquip!40, minimum width=2.7cm, minimum height=0.8cm,
+      align=center, font=\scriptsize
+    },
+    scr/.style={
+      draw=isaStroke, thick, rounded corners=3pt,
+      fill=isaInfo!35, minimum width=2.5cm, minimum height=0.7cm,
+      align=center, font=\scriptsize
+    },
+    flow/.style={-Latex, thick, isaStroke}
+  ]
+    \node[tbl] (cp) {\texttt{CICLO\_PRODUCCION}\\\emph{estado=RECHAZO}};
+    \node[scr, right=of cp] (e6) {ERP-06\\Cola piezas};
+    \node[scr, right=of e6] (e7) {ERP-07\\Ficha pieza};
+    \node[tbl, below=of e7] (dp) {\texttt{DECISION\_PIEZA}\\\emph{accion=CREAR\_ORDEN}};
+    \node[tbl, left=of dp] (ot) {\texttt{ORDEN\_TRABAJO}\\\emph{estado=POR\_HACER}};
+    \node[scr, left=of ot] (e8) {ERP-08\\Kanban};
+
+    \draw[flow] (cp) -- (e6);
+    \draw[flow] (e6) -- (e7);
+    \draw[flow] (e7) -- (dp);
+    \draw[flow] (dp) -- (ot);
+    \draw[flow] (ot) -- (e8);
+  \end{tikzpicture}
+  \caption{Flujo de datos del proceso de decisión sobre pieza rechazada:
+    un evento en \texttt{CICLO\_PRODUCCION} aparece en ERP-06, el usuario
+    abre ERP-07 y toma acción, la acción queda registrada en
+    \texttt{DECISION\_PIEZA}, opcionalmente genera una fila en
+    \texttt{ORDEN\_TRABAJO} que se muestra en el Kanban ERP-08.}
+  \label{fig:flujo-decision}
+\end{figure}
+
+\FloatBarrier
+
+% =====================================================================
+\subsection{Kaizen v2.0 --- Mejoras respecto al Lab 1}
+\label{sec:kaizen}
+% =====================================================================
+
+Siguiendo la filosofía Kaizen del proyecto, se documentan las decisiones de
+mejora aplicadas al diseño heredado del Lab 1.
+
+\begin{table}[H]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabularx}{\textwidth}{@{}p{3cm}XXp{2.2cm}@{}}
+    \toprule
+    \rowcolor{tblHeader}
+    \textbf{Aspecto} & \textbf{Estado en Lab 1} & \textbf{Corrección en Lab 2} & \textbf{Impacto} \\
+    \midrule
+    Motor relacional & Coexistencia PostgreSQL y MySQL InnoDB en distintas secciones del informe &
+      Unificación a MySQL InnoDB por soporte de FK con ACID y compatibilidad con Workbench &
+      Coherencia documental \\
+    Formato de timestamp & Milisegundos implícitos &
+      \texttt{DATETIME(3)} explícito, UTC, ISO 8601 &
+      Trazabilidad forense \\
+    Modelado de instrumentos & Un solo tag por instrumento &
+      Se agrega \texttt{TAG\_CONFIG} para reconfigurar sin cambio de código en el datalogger &
+      Menor acoplamiento \\
+    Interfaz de usuario & No existía &
+      HMI Nivel~1/3 + Dashboard ERP Nivel~4 &
+      Cierre de la capa de presentación \\
+    Control de acceso & No estaba definido &
+      RBAC con 3 roles (Operador, Supervisor, Mantenimiento) &
+      Auditabilidad \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Cuadro Kaizen v2.0: mejoras aplicadas sobre los deliverables del Lab 1.}
+  \label{tab:kaizen}
+\end{table}
+
+\FloatBarrier
+
+
+
+
+
+
+
+

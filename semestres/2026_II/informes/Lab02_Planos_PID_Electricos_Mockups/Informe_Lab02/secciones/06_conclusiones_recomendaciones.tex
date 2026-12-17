@@ -1,0 +1,33 @@
+\section{Conclusiones y Recomendaciones}
+
+\subsection{Conclusiones}
+\begin{enumerate}
+  \item Se obtuvieron los P\&ID de Alimentación, Procesamiento y Transporte
+        con la simbología ISA-5.1 y la ISO~1219-1 para el circuito neumático,
+        diferenciando la línea de proceso (1,0~mm) de las señales (0,25~mm).
+  \item Se identificaron 24 lazos repartidos en las cinco unidades,
+        numerados por PLC. Todos son discretos (cilindro + final de carrera)
+        excepto el lazo de velocidad de la cinta SIC-501, que es el único
+        continuo y será la planta de estudio de los Labs~4--7.
+  \item La auditoría Kaizen encontró 7 defectos en los P\&ID heredados y 4
+        en los planos eléctricos, entre ellos la numeración repetida de
+        lazos, el lazo de velocidad ausente y los finales de carrera
+        intercambiados en Transporte.
+  \item Los planos eléctricos de las cinco unidades quedaron separados en
+        potencia y mando, con las borneras referidas a la dirección del PLC.
+  \item Se cerró la capa de presentación de la arquitectura de tres capas
+        con los mockups del HMI local (ISA-101) y del Dashboard ERP
+        (ISA-95, nivel~4), con su organigrama de navegación.
+\end{enumerate}
+
+\subsection{Recomendaciones}
+\begin{enumerate}
+  \item Completar los P\&ID de Ensamblaje y Selección con el mismo cajetín
+        y la numeración de lazos 3xx y 5xx de la Tabla~\ref{tab:lazos}.
+  \item Corregir en el P\&ID de Transporte los grosores de línea y en el de
+        Procesamiento la designación UC-100 por YIC-4xx.
+  \item Verificar con multímetro la continuidad de cada borne contra el
+        plano antes de cargar programas en la Fase~3.
+\end{enumerate}
+
+\FloatBarrier

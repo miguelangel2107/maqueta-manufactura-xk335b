@@ -1,0 +1,121 @@
+% =====================================================================
+%  ETN-1034 — Complemento: potencia / mando, borneras y referencias cruzadas
+% =====================================================================
+\section{Estructura del plano: etapa de potencia y etapa de mando}
+
+Cada lámina eléctrica separa dos zonas, como pide la guía y como se hace en
+un tablero industrial real. La \textbf{potencia} es todo lo que maneja la
+energía de la red; el \textbf{mando} es lo que decide, a 24~VDC.
+
+\begin{table}[H]
+  \centering\small
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.6cm} Y Y}
+    \toprule
+    \textbf{Unidad} & \textbf{Etapa de potencia} & \textbf{Etapa de mando (24 VDC)} \\
+    \midrule
+    Común a todas & 220~VAC monofásica, interruptor termomagnético, fuente conmutada 220~VAC/24~VDC. & PLC S7-200, pulsadores SB1/SB2, seta QS, selector SA1, lámparas HL1--HL3. \\
+    Transporte & Servodriver Panasonic MINAS~A4 → servomotor del carro (alimentación 220~VAC). & CPU 226CN: tren de pulsos Q0.0, dirección Q0.2, señal RDY/ALM I1.2; 5 electroválvulas. \\
+    Alimentación & — (solo neumática). & CPU 224CN, 2 electroválvulas, 4 reed, sensores de silo e inductivo. \\
+    Ensamblaje & — (solo neumática). & CPU 226CN, 6 electroválvulas, 8 reed, fibra Omron E3X-NA11. \\
+    Procesamiento & — (solo neumática). & CPU 224CN, 3 electroválvulas, 5 sensores de posición. \\
+    Selección & Variador Powtran PI9100A → motor trifásico de inducción 25~W con reductor 10:1. & CPU 224XP CN: marcha Q0.0 (DI1), sentido Q0.1 (DI2), consigna AQW0 0--10~V (AI1), encoder HSC0, 3 desviadores. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Separación entre potencia y mando en cada unidad de la XK-335B.}
+  \label{tab:potencia_mando}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=5.5cm,keepaspectratio]{IMG/fotos/fig16_modulo_potencia_vfd_motor.jpg}
+    \caption{Variador y motor de la cinta (potencia).}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=5.5cm,keepaspectratio]{IMG/fotos/fig15_cableado_industrial_paneles.jpg}
+    \caption{Cableado de mando en el tablero.}
+  \end{subfigure}
+  \caption{Fotografías de campo usadas para levantar las etapas de potencia y mando.}
+  \label{fig:fotos_potencia}
+\end{figure}
+
+\section{Conexión a los módulos del PLC}
+
+Las borneras de cada plano llevan la dirección del PLC a la que llega cada
+hilo. Así el plano se usa directamente para probar continuidad con el
+multímetro. La Tabla~\ref{tab:borneras} resume las conexiones de la unidad de
+Selección, que es la única con señales analógicas y de alta velocidad.
+
+\begin{table}[H]
+  \centering\small
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\linewidth}{>{\centering\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.6cm} Y}
+    \toprule
+    \textbf{Borne PLC} & \textbf{Señal} & \textbf{Tipo} & \textbf{Destino / origen} \\
+    \midrule
+    I0.0 / I0.1 & Encoder fase A / B & DI rápida (HSC0) & Encoder incremental de la cinta. \\
+    I0.2 & Encoder fase Z & DI & Índice de vuelta. \\
+    I0.3 & Pieza en la entrada & DI & Sensor óptico de entrada. \\
+    I0.4 / I0.5 & Fibra vertical / inductivo lateral & DI & Inspección de núcleo y de base. \\
+    I0.7 -- I1.1 & Desviadores 1--3 extendidos & DI & Reed de los tres cilindros. \\
+    Q0.0 / Q0.1 & Marcha / sentido & DO 24~V & Bornes DI1 / DI2 del variador. \\
+    Q0.4 -- Q0.6 & Desviadores 1--3 & DO 24~V & Bobinas de las electroválvulas. \\
+    AQW0 (M, V) & Consigna de frecuencia & AO 0--10~V & Borne AI1 del variador. \\
+    Puerto 1 & Modbus RTU maestro & RS-485 & Bornes 485+/485$-$ del variador. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Conexiones de borneras de la unidad de Selección (CPU 224XP CN).}
+  \label{tab:borneras}
+\end{table}
+
+\section{Referencias cruzadas y rotulación}
+
+En AutoCAD Electrical cada bobina lleva debajo la lista de sus contactos con
+la hoja y columna donde aparecen, y cada contacto lleva la referencia a su
+bobina. Por ejemplo, en el brazo de 4~GDL los relés K1 (Q0.5) y K2 (Q0.6)
+conmutan el tren de pulsos PTO1 entre los ejes X e Y; el contacto NC de K1
+aparece en serie con la bobina de K2 y viceversa (enclavamiento mutuo). La
+referencia cruzada permite seguir esa cadena sin buscar a ojo en el plano.
+
+La rotulación de hilos sigue el criterio \emph{número de hoja + número de
+línea}, y las borneras se nombran X1 (24~VDC de mando), X2 (señales al PLC) y
+X3 (potencia), según IEC~60445 e IEC~60947-1.
+
+\section{Auditoría Kaizen de los planos eléctricos}
+
+\begin{table}[H]
+  \centering\small
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\linewidth}{>{\centering\arraybackslash}p{0.6cm} >{\raggedright\arraybackslash}p{2.2cm} Y >{\raggedright\arraybackslash}p{4.4cm}}
+    \toprule
+    \textbf{N.\textdegree} & \textbf{Unidad} & \textbf{Discrepancia con la máquina} & \textbf{Corrección en la V2.0} \\
+    \midrule
+    1 & Selección & El sentido de giro del variador (DI2) estaba conectado sin documentar. & Se dibuja Q0.1 → DI2 con su borne. \\
+    2 & Selección & Los sensores capacitivos de carril no estaban en el plano del PLC~5. & Se documentan en el plano del PLC~1 (I2.0--I2.2). \\
+    3 & Transporte & Los finales de carrera izquierdo/derecho estaban intercambiados y figuraban como NC. & I0.1 izquierdo NA, I0.2 derecho NA (24~V = choque). \\
+    4 & Transporte & Q1.1 sin documentar. & Baliza roja redundante. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Discrepancias entre los planos eléctricos heredados y la planta.}
+  \label{tab:kaizen_elec}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=5cm,keepaspectratio]{IMG/fotos/fig07_conexion_no_documentada_vfd_giro.png}
+    \caption{Conexión de sentido de giro no documentada.}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=5cm,keepaspectratio]{IMG/fotos/fig03_borneras_conexiones_cables_expuestos.png}
+    \caption{Borneras con conductores expuestos.}
+  \end{subfigure}
+  \caption{Evidencias fotográficas de las discrepancias corregidas.}
+  \label{fig:fotos_kaizen_elec}
+\end{figure}
+\clearpage

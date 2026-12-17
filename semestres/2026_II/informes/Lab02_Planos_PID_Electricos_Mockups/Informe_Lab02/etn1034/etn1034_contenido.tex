@@ -1,0 +1,582 @@
+\section{Esquemas Eléctricos Industriales}
+Diagramas Eléctricos en la Industria
+Los diagramas eléctricos constituyen la representación gráfica fundamental de los sistemas de control y potencia en el entorno industrial, pues detallan la interacción precisa entre fuentes de alimentación, elementos de protección, conductores y cargas. En los esquemas de automatización, esta documentación es indispensable para representar las conexiones entre los controladores lógicos programables (PLC), como el Siemens S7\mbox{-}200, y sus respectivos sensores y actuadores.
+
+Con el objetivo de garantizar la estandarización, legibilidad e interoperabilidad bajo la normativa técnica internacional, la elaboración de estos diagramas se rige bajo los siguientes estándares:
+
+Norma IEC 60617: Define la simbología gráfica estandarizada para la representación de componentes eléctricos, electrónicos y esquemas de automatización.
+
+Norma IEC 60445: Regula los criterios de identificación de conductores por colores y códigos alfanuméricos para la correcta asignación de líneas de fase, neutro y protección.
+
+Norma IEC 60947: Determina el marcado de bornes y el sistema de numeración alfanumérica en sus anexos normalizados para contactores, relés y demás aparamenta de maniobra y protección en baja tensión.
+
+Algunos de los símbolos gráficos más utilizados en los esquemas eléctricos, tomando como referencia la norma IEC 60617, se presentan a continuación.
+
+% ============================================================
+% TABLA DE SIMBOLOGÍA - PLANTA DE MANUFACTURA XK335B
+% Referencia: IEC 60617 / ISO 1219
+% ============================================================
+
+%\clearpage
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{5pt}
+
+\begin{longtable}{
+    >{\centering\arraybackslash}m{2.2cm}
+    >{\raggedright\arraybackslash}m{3.2cm}
+    m{10cm}}
+\toprule
+\textbf{Símbolo} &
+\textbf{Elemento} &
+\textbf{Aplicación en la planta XK335B} \\
+\midrule
+\endfirsthead%
+\toprule
+\textbf{Símbolo} &
+\textbf{Elemento} &
+\textbf{Aplicación en la planta XK335B} \\
+\midrule
+\endhead%
+\bottomrule
+\endfoot%
+
+% ------------------------------------------------------------
+% INTERRUPTOR
+% ------------------------------------------------------------
+\begin{tikzpicture}[scale=0.65,baseline=(current bounding box.center)]
+    \draw (-0.8,0) -- (-0.35,0);
+    \draw (0.35,0) -- (0.8,0);
+    \draw (-0.35,0) -- (0.25,0.35);
+    \fill (-0.8,0) circle (1.5pt);
+    \fill (0.8,0) circle (1.5pt);
+    \node[below] at (-0.8,0) {\tiny 1};
+    \node[below] at (0.8,0) {\tiny 2};
+\end{tikzpicture}
+&
+Interruptor
+&
+Dispositivo de maniobra utilizado para generar señales de entrada al PLC, como las correspondientes a los pulsadores de inicio y paro del proceso.
+
+\\
+
+% ------------------------------------------------------------
+% FUENTE AC/DC
+% ------------------------------------------------------------
+\begin{tikzpicture}[scale=0.65,baseline=(current bounding box.center)]
+    \draw (-0.7,-0.45) rectangle (0.7,0.45);
+    \draw (-1.1,0.2) -- (-0.7,0.2);
+    \draw (-1.1,-0.2) -- (-0.7,-0.2);
+    \draw (0.7,0.2) -- (1.1,0.2);
+    \draw (0.7,-0.2) -- (1.1,-0.2);
+    \fill (-1.1,0.2) circle (1.5pt);
+    \fill (-1.1,-0.2) circle (1.5pt);
+    \fill (1.1,0.2) circle (1.5pt);
+    \fill (1.1,-0.2) circle (1.5pt);
+    \node[above] at (-1.1,0.2) {\tiny L};
+    \node[below] at (-1.1,-0.2) {\tiny N};
+    \node[above] at (1.1,0.2) {\tiny $+24\,\mathrm{V}$};
+    \node[below] at (1.1,-0.2) {\tiny $0\,\mathrm{V}$};
+    \node at (-0.35,0) {\scriptsize AC};
+    \node at (0.35,0) {\scriptsize DC};
+\end{tikzpicture}
+&
+Fuente conmutada AC/DC
+&
+Convierte la tensión de corriente alterna de la red en
+una tensión continua regulada, utilizada principalmente
+para alimentar distintos tipos de sensores, además de controladores PLC con alimentación en corriente continua, y
+otros dispositivos de control de la planta.
+\\
+
+% ------------------------------------------------------------
+% SENSOR FOTOELÉCTRICO
+% ------------------------------------------------------------
+\begin{tikzpicture}[scale=0.65,baseline=(current bounding box.center)]
+    \draw (-0.45,-0.4) rectangle (0.2,0.4);
+    \draw (-0.9,0.25) -- (-0.45,0.25);
+    \draw (-0.9,0) -- (-0.45,0);
+    \draw (-0.9,-0.25) -- (-0.45,-0.25);
+    \fill (-0.9,0.25) circle (1.5pt);
+    \fill (-0.9,0) circle (1.5pt);
+    \fill (-0.9,-0.25) circle (1.5pt);
+    %\node[above] at (-0.9,0.25) {\tiny 1};
+    %\node[above] at (-0.9,0) {\tiny 4};
+    %\node[below] at (-0.9,-0.25) {\tiny 3};
+    \draw[-{Latex}] (0.25,0.2) -- (0.85,0.2);
+    \draw[-{Latex}] (0.25,-0.2) -- (0.85,-0.2);
+\end{tikzpicture}
+&
+Sensor fotoeléctrico
+&
+Detecta la presencia o paso de una pieza mediante la
+emisión y recepción de luz. Se utiliza para identificar
+la llegada de piezas.
+\\
+
+% ------------------------------------------------------------
+% SENSOR INDUCTIVO
+% ------------------------------------------------------------
+\begin{tikzpicture}[scale=0.65,baseline=(current bounding box.center)]
+    \draw (-0.45,-0.4) rectangle (0.2,0.4);
+    \draw (-0.9,0.25) -- (-0.45,0.25);
+    \draw (-0.9,0) -- (-0.45,0);
+    \draw (-0.9,-0.25) -- (-0.45,-0.25);
+    \fill (-0.9,0.25) circle (1.5pt);
+    \fill (-0.9,0) circle (1.5pt);
+    \fill (-0.9,-0.25) circle (1.5pt);
+    %\node[above] at (-0.9,0.25) {\tiny 1};
+    %\node[above] at (-0.9,0) {\tiny 4};
+    %\node[below] at (-0.9,-0.25) {\tiny 3};
+    \draw[-{Latex}] (0.25,0.2) -- (0.65,0.2);
+    \draw[-{Latex}] (0.25,-0.2) -- (0.65,-0.2);
+    \draw (0.8,-0.3) rectangle (1.1,0.3);
+\end{tikzpicture}
+&
+Sensor inductivo
+&
+Permite detectar la presencia de objetos metálicos.
+\\
+
+% ------------------------------------------------------------
+% SENSOR MAGNÉTICO
+% ------------------------------------------------------------
+\begin{tikzpicture}[scale=0.65,baseline=(current bounding box.center)]
+    \draw (-0.65,-0.3) rectangle (0.25,0.3);
+    \draw (-0.2,0.3) -- (-0.2,0.55);
+    \draw (0.05,0.3) -- (0.05,0.55);
+    \draw (-0.2,0.55) -- (0.05,0.55);
+    \draw (-0.95,0) -- (-0.65,0);
+    \draw (0.25,0) -- (0.8,0);
+    \fill (-0.95,0) circle (1.5pt);
+    \fill (0.8,0) circle (1.5pt);
+    %\node[below] at (-0.95,0) {\tiny 1};
+    %\node[below] at (0.8,0) {\tiny 2};
+\end{tikzpicture}
+&
+Sensor magnético
+&
+Detecta la posición de un elemento móvil mediante
+un campo magnético. En los cilindros neumáticos se
+emplea para determinar las posiciones de extensión o
+retracción del actuador.
+\\
+
+% ------------------------------------------------------------
+% LÁMPARA
+% ------------------------------------------------------------
+\begin{tikzpicture}[scale=0.65,baseline=(current bounding box.center)]
+    \draw (0,0) circle (0.45);
+    \draw (-0.3,-0.3) -- (0.3,0.3);
+    \draw (-0.3,0.3) -- (0.3,-0.3);
+    \draw (-0.45,0) -- (-0.8,0);
+    \draw (0.45,0) -- (0.8,0);
+    \fill (-0.8,0) circle (1.5pt);
+    \fill (0.8,0) circle (1.5pt);
+    \node[below] at (-0.8,0) {\tiny X1};
+    \node[below] at (0.8,0) {\tiny X2};
+\end{tikzpicture}
+&
+Lámpara de señalización
+&
+Proporciona información visual sobre el estado de
+la máquina, ciclo de
+trabajo, pieza detectada, alarma o condición de falla.
+\\
+
+% ------------------------------------------------------------
+% ELECTROVÁLVULA
+% ------------------------------------------------------------
+\begin{tikzpicture}[scale=0.65,baseline=(current bounding box.center)]
+    \draw (-0.65,-0.4) rectangle (0.15,0.4);
+    \node at (-0.25,0) {\scriptsize Y};
+    \draw (-0.95,0.2) -- (-0.65,0.2);
+    \draw (-0.95,-0.2) -- (-0.65,-0.2);
+    \draw (0.15,0) -- (0.75,0);
+    \fill (-0.95,0.2) circle (1.5pt);
+    \fill (-0.95,-0.2) circle (1.5pt);
+    \node[above] at (-0.95,0.2) {\tiny A1};
+    \node[below] at (-0.95,-0.2) {\tiny A2};
+\end{tikzpicture}
+&
+Electroválvula
+&
+Actuador electromagnético utilizado para controlar
+el suministro de aire comprimido hacia los cilindros
+neumáticos. La bobina es accionada eléctricamente por
+una salida del controlador lógico programable.
+\\
+
+\end{longtable}
+\noindent\begin{minipage}{\linewidth}
+\captionsetup{type=table}
+\caption{Simbología de los principales elementos utilizados en
+los esquemas de la planta de manufactura XK335B.}\label{tab:simbologia_xk335b}
+\end{minipage}\par
+
+\section{Colores de las líneas de alimentación monofásica y rotulación}
+
+La norma \textbf{IEC 60617} establece principalmente la simbología gráfica utilizada en diagramas, esquemas y planos electrotécnicos. Sin embargo, la identificación mediante colores de los conductores eléctricos se establece principalmente mediante la norma \textbf{IEC 60445}, que especifica los principios de identificación de terminales, conductores y conductores de protección mediante colores o designaciones alfanuméricas.
+
+Para la elaboración de los esquemas eléctricos de la planta de manufactura \textbf{XK335B}, se adopta esta nomenclatura con el propósito de facilitar la identificación de los conductores, mejorar la interpretación de los planos y mantener una representación coherente de las líneas de alimentación y protección.
+
+En circuitos de \textbf{corriente alterna (AC)}, los colores de identificación utilizados como referencia son los siguientes:
+
+\renewcommand{\arraystretch}{1.4}
+\setlength{\tabcolsep}{4pt}
+
+\begin{longtable}{
+    >{\raggedright\arraybackslash}p{2.8cm}
+    >{\centering\arraybackslash}p{2.5cm}
+    >{\raggedright\arraybackslash}p{3.2cm}
+    >{\sloppy\arraybackslash}p{6.6cm}}
+\toprule
+\textbf{Función} &
+\textbf{Designación} &
+\textbf{Color} &
+\textbf{Descripción} \\
+\midrule
+\endfirsthead%
+\toprule
+\textbf{Función} &
+\textbf{Designación} &
+\textbf{Color} &
+\textbf{Descripción} \\
+\midrule
+\endhead%
+\bottomrule
+\endfoot%
+
+Conductor de protección &
+PE &
+\textbf{Verde/amarillo} &
+Combinación de los colores verde y amarillo en franjas.
+Se utiliza exclusivamente para la identificación del
+conductor de protección. \\
+
+Conductor neutro &
+N &
+\textbf{Azul claro} &
+Identifica el conductor neutro cuando está presente
+en el circuito. \\
+
+Conductor de fase &
+L &
+\textbf{Marrón} &
+Identificación de la fase en circuitos monofásicos de
+corriente alterna. \\
+
+Primera fase &
+L1 &
+\textbf{Marrón} &
+Identificación de la primera fase en sistemas trifásicos. \\
+
+Segunda fase &
+L2 &
+\textbf{Negro} &
+Identificación de la segunda fase en sistemas trifásicos. \\
+
+Tercera fase &
+L3 &
+\textbf{Gris} &
+Identificación de la tercera fase en sistemas trifásicos. \\
+
+\end{longtable}
+\addtocounter{table}{-1}
+\noindent\begin{minipage}{\linewidth}
+\captionsetup{type=table}
+\caption{Identificación de conductores mediante colores para circuitos de corriente alterna según IEC 60445.}\label{tab:colores_ac}
+\end{minipage}\par
+
+\noindent
+
+\subsection{Rotulación y marcado de terminales}
+
+La norma \textbf{IEC 60617} establece principalmente la representación mediante símbolos gráficos de los dispositivos utilizados en diagramas y esquemas eléctricos. No obstante, para la identificación de los terminales y contactos de los dispositivos de maniobra, la norma \textbf{IEC 60947\mbox{-}1} proporciona criterios más específicos y detallados, particularmente en su \textbf{Anexo L}, dedicado al marcado y numeración distintiva de los terminales.
+
+Por esta razón, en los esquemas eléctricos de la planta de manufactura \textbf{XK335B}, la IEC 60617 se toma como referencia para la representación gráfica de los componentes, mientras que la IEC 60947 se utiliza como referencia para la \textbf{rotulación de sus terminales y contactos}.
+
+El marcado de los terminales tiene como finalidad proporcionar información sobre la función de cada borne, su relación con otros terminales y su ubicación dentro del circuito. Para los elementos de contacto, la numeración permite identificar si se trata de un contacto normalmente cerrado (NC), normalmente abierto (NO) o un contacto conmutado.
+
+\subsubsection{Marcado de los principales terminales}
+
+La siguiente tabla resume las designaciones más utilizadas en los dispositivos de maniobra y señalización presentes en los esquemas eléctricos de la planta XK335B.
+
+%\clearpage
+\small
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{4pt}
+
+\begin{longtable}{
+    >{\centering\arraybackslash}m{1.8cm}
+    >{\raggedright\arraybackslash}p{2.8cm}
+    >{\raggedright\arraybackslash}p{2.5cm}
+    >{\centering\arraybackslash}p{2.3cm}
+    >{\sloppy\arraybackslash}p{5.7cm}}
+\toprule
+\textbf{Símbolo} &
+\textbf{Elemento} &
+\textbf{Tipo} &
+\textbf{Terminales} &
+\textbf{Función / identificación} \\
+\midrule
+\endfirsthead%
+\toprule
+\textbf{Símbolo} &
+\textbf{Elemento} &
+\textbf{Tipo} &
+\textbf{Terminales} &
+\textbf{Función / identificación} \\
+\midrule
+\endhead%
+\bottomrule
+\endfoot%
+
+% Interruptor principal
+
+\begin{tikzpicture}[
+    scale=0.65,
+    baseline=(current bounding box.center)
+]
+% Terminal 1
+\draw (0,-0.8) -- (0,-0.35);
+\node[left] at (0,-0.95) {\tiny 2};
+% Terminal 2
+\draw (0,0.35) -- (0,0.8);
+\node[left] at (0,0.95) {\tiny 1};
+% Contacto móvil hacia la izquierda
+\draw (0,-0.35) -- (-0.25,0.35);
+\end{tikzpicture}
+&
+Interruptor principal
+&
+Contacto principal
+&
+1--2
+&
+Par de terminales correspondiente a un elemento
+de contacto del circuito principal. La entrada se
+identifica mediante el número impar y la salida
+mediante el número par inmediatamente superior.
+\\
+
+% Interruptor principal 2
+\begin{tikzpicture}[
+    scale=0.65,
+    baseline=(current bounding box.center)
+]
+% Terminal 1
+\draw (0,-0.8) -- (0,-0.35);
+\node[left] at (0,-0.95) {\tiny 4};
+% Terminal 2
+\draw (0,0.35) -- (0,0.8);
+\node[left] at (0,0.95) {\tiny 3};
+% Contacto móvil hacia la izquierda
+\draw (0,-0.35) -- (-0.25,0.35);
+\end{tikzpicture}
+&
+Interruptor principal
+&
+Contacto principal
+&
+3--4
+&
+Segundo par de terminales correspondiente a otro
+elemento de contacto del circuito principal.
+\\
+
+% Contacto auxiliar NO
+\begin{tikzpicture}[
+    scale=0.65,
+    baseline=(current bounding box.center)
+]
+% Terminal 1
+\draw (0,-0.8) -- (0,-0.35);
+\node[left] at (0,-0.95) {\tiny 14};
+% Terminal 2
+\draw (0,0.35) -- (0,0.8);
+\node[left] at (0,0.95) {\tiny 13};
+% Contacto móvil hacia la izquierda
+\draw (0,-0.35) -- (-0.25,0.35);
+\end{tikzpicture}
+&
+Contacto auxiliar
+&
+NA / NO
+&
+13--14
+&
+Primer contacto auxiliar normalmente abierto.
+Los números 3 y 4 identifican la función de cierre,
+mientras que el 1 de las decenas identifica el
+primer elemento auxiliar.
+\\
+
+% Contacto auxiliar NC
+\begin{tikzpicture}[
+    scale=0.65,
+    baseline=(current bounding box.center)
+]
+% Terminal inferior
+\draw (0,-0.8) -- (0,-0.35);
+% Terminal superior
+\draw (0,0.35) -- (0,0.8);
+\node[left] at (0,0.85) {\tiny 21};
+\node[left] at (0,-0.95) {\tiny 22};
+% Contacto cerrado
+\draw (0,-0.35) -- (0,0.35);
+\end{tikzpicture}
+&
+Contacto auxiliar
+&
+NC
+&
+21--22
+&
+Primer contacto auxiliar normalmente cerrado del
+segundo grupo de secuencia. Los números 1 y 2
+identifican la función de apertura.
+\\
+
+%contacto conmutado
+\begin{tikzpicture}[
+    scale=0.65,
+    rotate=270,
+    baseline=(current bounding box.center)
+]
+
+\draw (-0.8,0) -- (-0.35,0);
+\node[left] at (-0.8,0) {\tiny 11};
+\draw (0.35,0.35) -- (0.8,0.35);
+\node[right] at (0.7,0.35) {\tiny 14};
+\draw (0.35,-0.35) -- (0.8,-0.35);
+\node[left] at (0.7,-0.35) {\tiny 12};
+
+\draw (-0.35,0) -- (0.25,0.3);
+
+\end{tikzpicture}
+&
+Contacto auxiliar conmutado
+&
+Conmutado
+&
+11--12--14
+&
+Contacto conmutado con un terminal común y dos
+posiciones de salida. Los números de función
+corresponden a 1, 2 y 4.
+\\
+
+% Bobina
+\makebox[\linewidth][c]{%
+\begin{tikzpicture}[scale=0.65,baseline=(current bounding box.center)]
+    \draw (-0.45,-0.45) rectangle (0.45,0.45);
+    \draw (-0.8,0.2) -- (-0.45,0.2);
+    \node[left] at (-0.8,0.2) {\tiny A1};
+    \draw (0.8,0.2) -- (0.45,0.2);
+    \node[right] at (0.8,0.2) {\tiny A2};
+    \node at (0,0) {\scriptsize A};
+\end{tikzpicture}%
+}
+&
+Bobina de mando
+&
+Electroimán
+&
+A1--A2
+&
+Terminales de la bobina de accionamiento
+electromagnético. Se utilizan para alimentar la
+bobina que provoca la actuación del dispositivo.
+\\
+
+% Electroválvula
+\makebox[\linewidth][c]{%
+\begin{tikzpicture}[scale=0.65,baseline=(current bounding box.center)]
+    \draw (-0.45,-0.45) rectangle (0.45,0.45);
+    \draw (-0.8,0.2) -- (-0.45,0.2);
+    \node[left] at (-0.8,0.2) {\tiny E1};
+    \draw (0.8,0.2) -- (0.45,0.2);
+    \node[right] at (0.8,0.2) {\tiny E2};
+    \node at (0,0) {\scriptsize Y};
+\end{tikzpicture}
+}
+&
+Electroválvula
+&
+Electroimán de enclavamiento
+&
+E1--E2
+&
+Terminales del electroimán de enclavamiento.
+En la representación de la XK335B corresponden
+a la parte eléctrica de accionamiento de la
+electroválvula.
+\\
+
+% Lámpara
+\makebox[\linewidth][c]{%
+\begin{tikzpicture}[scale=0.65,baseline=(current bounding box.center)]
+    \draw (0,0) circle (0.4);
+    \draw (-0.28,-0.28) -- (0.28,0.28);
+    \draw (-0.28,0.28) -- (0.28,-0.28);
+    \draw (-0.8,0) -- (-0.4,0);
+    \draw (0.4,0) -- (0.8,0);
+    \node[left] at (-0.8,0.2) {\tiny X1};
+    \node[right] at (0.8,0.2) {\tiny X2};
+\end{tikzpicture}
+}
+&
+Lámpara de señalización
+&
+Indicador luminoso
+&
+X1--X2
+&
+Terminales del dispositivo de señalización
+luminosa. La norma IEC 60947\mbox{-}1 establece X1
+y X2 para los dos terminales del dispositivo.
+\\
+
+\end{longtable}
+\normalsize
+\noindent\begin{minipage}{\linewidth}
+\captionsetup{type=table}
+\caption{Simbología y marcado de terminales según IEC 60947\mbox{-}1.}\label{tab:rotulacion_iec60947}
+\end{minipage}\par
+\clearpage
+
+\input{etn1034/etn1034_complemento.tex}
+
+\begin{landscape}
+
+\section{Diagramas eléctricos de la planta de manufactura XK-335B }
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=0.83\textheight,keepaspectratio]{IMG/Unidad_de_transporte.pdf}
+    \caption{Diagrama eléctrico de la unidad de transporte.}\label{fig:diagrama_1}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=0.83\textheight,keepaspectratio]{IMG/Unidad_de_Alimentacion.pdf}
+    \caption{Diagrama eléctrico de la unidad de alimentación.}\label{fig:diagrama_2}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=0.83\textheight,keepaspectratio]{IMG/Unidad_de_Ensamblaje.pdf}
+    \caption{Diagrama eléctrico de la unidad de Ensamblaje.}\label{fig:diagrama_3}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=0.83\textheight,keepaspectratio]{IMG/Unidad_de_Procesamiento.pdf}
+    \caption{Diagrama eléctrico de la unidad de Procesamiento.}\label{fig:diagrama_4}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=0.83\textheight,keepaspectratio]{IMG/Unidad_de_Seleccion.pdf}
+    \caption{Diagrama eléctrico de la unidad de Seleccion.}\label{fig:diagrama_5}
+\end{figure}
+\end{landscape}
+\newpage
+
+
