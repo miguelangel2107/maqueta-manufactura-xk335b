@@ -1,0 +1,44 @@
+\lstdefinestyle{codigomatlab}{
+  language=Matlab,
+  basicstyle=\ttfamily\footnotesize,
+  columns=fullflexible, keepspaces=true,
+  keywordstyle=\color{primary}\bfseries,
+  commentstyle=\color{gray!70!black},
+  stringstyle=\color{accent!80!black},
+  numbers=left, numberstyle=\tiny\color{gray}, numbersep=6pt,
+  frame=leftline, rulecolor=\color{accent}, xleftmargin=1.5em,
+  breaklines=true, showstringspaces=false
+}
+
+\appendix
+\section{Código MATLAB}\label{anexo:script}
+
+\lstinputlisting[style=codigomatlab]{anexos/lab4_identificacion.m}
+
+\section{Resultado en la ventana de comandos}
+
+\figuraocaptura{img/matlab_consola_identificacion.png}{Ventana de comandos tras ejecutar lab4\_identificacion (bloque IDENTIFICACIÓN con K, tiempos, tau y theta).}
+
+\section{Extracto de datos del ensayo I1}
+
+\begin{table}[H]
+  \centering\small
+  \begin{tabular}{rrrrrr}
+    \toprule
+    \textbf{$k$} & \textbf{$t$ [s]} & \textbf{$f$ pedida [Hz]} & \textbf{$f$ confirmada [Hz]} & \textbf{Cuentas} & \textbf{$v$ [mm/s]} \\
+    \midrule
+     98 & 0,98 & 25 & 25 & 13 & 77,98 \\
+    100 & 1,00 & 35 & 25 & 13 & 77,98 \\
+    102 & 1,02 & 35 & 25 & 15 & 89,98 \\
+    104 & 1,04 & 35 & 25 & 15 & 89,98 \\
+    106 & 1,06 & 35 & 25 & 15 & 89,98 \\
+    108 & 1,08 & 35 & 25 & 14 & 83,98 \\
+    109 & 1,09 & 35 & 35 & 14 & 83,98 \\
+    110 & 1,10 & 35 & 35 & 14 & 83,98 \\
+    112 & 1,12 & 35 & 35 & 14 & 83,98 \\
+    114 & 1,14 & 35 & 35 & 15 & 89,98 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Muestras del ensayo I1 alrededor del escalón ($T_s=10$~ms). La consigna llega al variador 90~ms después del pedido.}
+  \label{tab:extracto_i1}
+\end{table}

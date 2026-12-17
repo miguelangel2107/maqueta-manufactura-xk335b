@@ -1,0 +1,1360 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio de la cinta</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232563eb'/%3E%3Cpath d='M5 21h22M8 21a3 3 0 1 1 0-.1M24 21a3 3 0 1 1 0-.1M6 12h4l3 5 4-9 3 6h6' stroke='white' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #f3f5f8; --panel: #ffffff; --panel-2: #f8fafc; --border: #e2e7ee; --border-2: #cfd6e0;
+  --text: #0f172a; --muted: #5b6577; --faint: #8a94a6;
+  --accent: #2563eb; --accent-2: #1d4ed8; --accent-soft: #e8efff;
+  --ok: #15803d; --ok-soft: #e7f6ec; --warn: #b45309; --warn-soft: #fdf3e2; --bad: #dc2626; --bad-soft: #fdecec;
+  --s-pedida: #94a3b8; --s-consigna: #2563eb; --s-salida: #ea580c; --s-vel: #0f766e; --s-modelo: #ea580c; --s-corr: #9333ea;
+  --grid: #edf0f4; --axis: #8a94a6;
+  --shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 1px 1px rgba(15, 23, 42, .03);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1117; --panel: #151b24; --panel-2: #1a212c; --border: #252e3b; --border-2: #344052;
+    --text: #e6eaf0; --muted: #9aa5b5; --faint: #6c7686;
+    --accent: #5b8cff; --accent-2: #7aa2ff; --accent-soft: #1b2741;
+    --ok: #4ade80; --ok-soft: #12291b; --warn: #fbbf24; --warn-soft: #2d2410; --bad: #f87171; --bad-soft: #321718;
+    --s-pedida: #64748b; --s-consigna: #5b8cff; --s-salida: #fb923c; --s-vel: #2dd4bf; --s-modelo: #fb923c; --s-corr: #c084fc;
+    --grid: #1f2732; --axis: #6c7686;
+    --shadow: none;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--text); font: 14px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+button, input, select { font: inherit; color: inherit; }
+.hidden { display: none !important; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* barra superior */
+.top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 16px; padding: 10px 20px; background: var(--panel); border-bottom: 1px solid var(--border); }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand .logo { width: 30px; height: 30px; border-radius: 8px; background: var(--accent); display: grid; place-items: center; flex: none; }
+.brand h1 { margin: 0; font-size: 16px; font-weight: 650; letter-spacing: -.01em; }
+.brand span { display: block; font-size: 12px; color: var(--muted); }
+.top .sp { flex: 1; }
+.pill { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+.pill.ok { color: var(--ok); background: var(--ok-soft); border-color: transparent; } .pill.ok i { background: var(--ok); }
+.pill.warn { color: var(--warn); background: var(--warn-soft); border-color: transparent; } .pill.warn i { background: var(--warn); }
+.pill.bad { color: var(--bad); background: var(--bad-soft); border-color: transparent; } .pill.bad i { background: var(--bad); }
+.pill.run i { animation: lat 1s infinite; }
+@keyframes lat { 50% { opacity: .25; } }
+
+/* botones */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--border-2); background: var(--panel); cursor: pointer; font-weight: 550; white-space: nowrap; transition: background .12s, border-color .12s, opacity .12s; }
+.btn:hover:not(:disabled) { background: var(--panel-2); }
+.btn:disabled { opacity: .42; cursor: default; }
+.btn svg { width: 16px; height: 16px; flex: none; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover:not(:disabled) { background: var(--accent-2); border-color: var(--accent-2); }
+.btn.danger { background: var(--bad); border-color: var(--bad); color: #fff; }
+.btn.danger:hover:not(:disabled) { filter: brightness(.94); background: var(--bad); }
+.btn.big { height: 44px; font-size: 15px; padding: 0 18px; }
+.btn.sm { height: 30px; padding: 0 10px; font-size: 13px; }
+.btn.ghost { border-color: transparent; background: transparent; }
+.btn.ghost:hover:not(:disabled) { background: var(--panel-2); }
+.btn.block { width: 100%; }
+.icon-btn { width: 30px; height: 30px; padding: 0; }
+
+/* estructura */
+.layout { display: grid; grid-template-columns: 390px minmax(0, 1fr); gap: 16px; padding: 16px 20px 28px; max-width: 1680px; margin: 0 auto; }
+.col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 16px; min-width: 0; }
+.card-h { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.card-h h2 { margin: 0; font-size: 15px; font-weight: 650; }
+.card-h .sp { flex: 1; }
+.step { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--accent-soft); color: var(--accent); flex: none; }
+.step.done { background: var(--ok-soft); color: var(--ok); }
+.sub { color: var(--muted); font-size: 12.5px; }
+
+/* estado */
+.checks { display: grid; gap: 2px; margin-bottom: 14px; }
+.check { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 8px; background: var(--panel-2); }
+.check .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--faint); flex: none; }
+.check.ok .dot { background: var(--ok); } .check.warn .dot { background: var(--warn); } .check.bad .dot { background: var(--bad); }
+.check b { font-weight: 550; }
+.check span { margin-left: auto; color: var(--muted); font-size: 13px; text-align: right; }
+.check.bad span { color: var(--bad); } .check.warn span { color: var(--warn); }
+
+/* formulario */
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.chip { height: 30px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--border-2); background: var(--panel); cursor: pointer; font-size: 13px; font-weight: 600; }
+.chip:hover { background: var(--panel-2); }
+.chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.chip small { font-weight: 500; opacity: .75; margin-left: 4px; }
+.preset-note { margin: -6px 0 12px; font-size: 12.5px; color: var(--muted); min-height: 18px; }
+.group { margin-bottom: 12px; }
+.group > label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fields.three { grid-template-columns: 1fr 1fr 1fr; }
+.f { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.f span { font-size: 12.5px; color: var(--muted); }
+.unit { position: relative; }
+.unit input, .f select { width: 100%; height: 36px; border-radius: 8px; border: 1px solid var(--border-2); background: var(--panel); padding: 0 34px 0 10px; outline: none; font-variant-numeric: tabular-nums; }
+.f select { padding-right: 8px; }
+.unit em { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 12px; color: var(--faint); pointer-events: none; }
+.unit input:focus, .f select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.unit input.err { border-color: var(--bad); }
+.seg { display: inline-flex; background: var(--panel-2); border: 1px solid var(--border); border-radius: 9px; padding: 3px; gap: 2px; width: 100%; }
+.seg button { flex: 1; height: 30px; border: 0; border-radius: 7px; background: transparent; cursor: pointer; font-weight: 550; color: var(--muted); font-size: 13px; }
+.seg button.on { background: var(--panel); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.plan { margin: 4px 0 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel-2); padding: 8px 10px 6px; }
+.plan canvas { width: 100%; height: 64px; display: block; }
+.plan p { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
+.plan p.err { color: var(--bad); }
+.name-row { display: flex; gap: 8px; align-items: end; margin-bottom: 12px; }
+.name-row .f { flex: 1; }
+.name-row input { width: 100%; height: 36px; border-radius: 8px; border: 1px solid var(--border-2); background: var(--panel); padding: 0 10px; outline: none; }
+.name-row input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.actions .wide { grid-column: 1 / -1; }
+
+/* lecturas */
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.tile { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; box-shadow: var(--shadow); min-width: 0; }
+.tile .lbl { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--muted); }
+.tile .lbl i { width: 10px; height: 3px; border-radius: 2px; }
+.tile .val { font-size: 26px; font-weight: 650; letter-spacing: -.02em; margin-top: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tile .val small { font-size: 14px; font-weight: 500; color: var(--muted); margin-left: 3px; }
+.statebar { display: flex; align-items: center; gap: 14px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; box-shadow: var(--shadow); flex-wrap: wrap; }
+.statebar .st { font-weight: 650; display: flex; align-items: center; gap: 8px; }
+.statebar .st i { width: 9px; height: 9px; border-radius: 50%; background: var(--faint); }
+.statebar .st.run i { background: var(--accent); animation: lat 1s infinite; }
+.statebar .st.ok i { background: var(--ok); } .statebar .st.bad i { background: var(--bad); } .statebar .st.warn i { background: var(--warn); }
+.prog { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 4px; }
+.prog .bar { height: 6px; border-radius: 3px; background: var(--grid); overflow: hidden; position: relative; }
+.prog .bar b { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 3px; transition: width .2s; }
+.prog .bar b.copy { background: var(--ok); }
+.prog span { font-size: 12.5px; color: var(--muted); }
+
+/* gráficas */
+.tabs { display: inline-flex; background: var(--panel-2); border: 1px solid var(--border); border-radius: 9px; padding: 3px; gap: 2px; }
+.tabs button { height: 28px; padding: 0 12px; border: 0; border-radius: 7px; background: transparent; cursor: pointer; font-weight: 550; color: var(--muted); font-size: 13px; }
+.tabs button.on { background: var(--panel); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.chart { margin-top: 6px; }
+.chart-h { display: flex; align-items: center; gap: 12px; margin: 10px 0 2px; flex-wrap: wrap; }
+.chart-h h3 { margin: 0; font-size: 13px; font-weight: 650; }
+.legend { display: flex; gap: 4px; flex-wrap: wrap; }
+.legend button { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border-radius: 6px; border: 0; background: transparent; cursor: pointer; font-size: 12.5px; color: var(--muted); }
+.legend button:hover { background: var(--panel-2); }
+.legend button i { width: 14px; height: 0; border-top: 2.5px solid; border-radius: 2px; }
+.legend button i.dash { border-top-style: dashed; }
+.legend button.off { opacity: .4; }
+.chart canvas { width: 100%; display: block; cursor: crosshair; touch-action: none; }
+.chart-foot { display: flex; align-items: center; gap: 10px; margin-top: 6px; font-size: 12.5px; color: var(--faint); }
+.chart-foot .sp { flex: 1; }
+.empty { display: grid; place-items: center; height: 420px; color: var(--muted); text-align: center; border: 1px dashed var(--border-2); border-radius: 10px; margin-top: 10px; }
+.empty b { display: block; color: var(--text); font-size: 15px; margin-bottom: 4px; }
+
+/* modelo */
+.grid2 { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; }
+.tf { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 18px 10px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--border); font-family: "Cambria Math", "Cambria", "Times New Roman", serif; font-size: 22px; margin-bottom: 12px; flex-wrap: wrap; }
+.tf .frac { display: inline-flex; flex-direction: column; align-items: center; }
+.tf .frac span { padding: 2px 8px; }
+.tf .frac span:first-child { border-bottom: 1.5px solid var(--text); }
+.tf sup { font-size: 14px; }
+.params { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.param { padding: 8px 10px; border-radius: 8px; background: var(--panel-2); }
+.param span { display: block; font-size: 12px; color: var(--muted); }
+.param b { font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.model-msg { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+.model-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.model-row .seg { width: auto; }
+.model-row .seg button { padding: 0 12px; white-space: nowrap; }
+.links { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 13px; }
+.links a { color: var(--accent); text-decoration: none; }
+.links a:hover { text-decoration: underline; }
+
+/* lista */
+.list { display: flex; flex-direction: column; gap: 6px; max-height: 360px; overflow: auto; margin: 0 -4px; padding: 0 4px; }
+.item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 9px 10px; border-radius: 9px; border: 1px solid var(--border); cursor: pointer; }
+.item:hover { background: var(--panel-2); }
+.item.sel { border-color: var(--accent); background: var(--accent-soft); }
+.item .t { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item .d { grid-column: 1; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.item .a { grid-row: 1 / span 2; grid-column: 2; display: flex; gap: 2px; }
+.list-empty { color: var(--muted); font-size: 13px; padding: 10px 2px; }
+.settings { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); }
+.settings .unit { width: 120px; }
+.settings .unit input { height: 30px; }
+
+/* avisos */
+.banner { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; margin-bottom: 12px; }
+.banner.warn { background: var(--warn-soft); color: var(--warn); }
+.banner.bad { background: var(--bad-soft); color: var(--bad); }
+.banner.info { background: var(--accent-soft); color: var(--accent); }
+.banner b { display: block; }
+.banner span { color: var(--text); opacity: .85; }
+#toasts { position: fixed; right: 20px; bottom: 20px; display: flex; flex-direction: column; gap: 8px; z-index: 50; }
+.toast { min-width: 260px; max-width: 420px; padding: 10px 14px; border-radius: 10px; background: var(--text); color: var(--panel); box-shadow: 0 8px 24px rgba(0,0,0,.18); font-size: 13.5px; animation: in .18s ease-out; }
+.toast.warn { background: var(--warn); color: #fff; } .toast.bad { background: var(--bad); color: #fff; }
+@keyframes in { from { transform: translateY(8px); opacity: 0; } }
+
+@media (max-width: 1180px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .grid2 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .layout { padding: 12px; }
+  .top { padding: 10px 12px; flex-wrap: wrap; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .params { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fields.three { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo"><svg width="18" height="18" viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22h26"/><circle cx="7" cy="22" r="3"/><circle cx="25" cy="22" r="3"/><path d="M4 12h5l3 5 4-10 3 7h9"/></svg></div>
+    <div><h1>Laboratorio de la cinta</h1><span>XK-335B · Selección · PLC 5 y variador</span></div>
+  </div>
+  <div class="sp"></div>
+  <span id="pill" class="pill"><i></i><span>Sin conexión</span></span>
+  <button id="bConectar" class="btn primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 7V3M15 7V3M7 7h10v5a5 5 0 0 1-10 0zM12 17v4"/></svg><span>Conectar PLC 1</span></button>
+  <label class="btn" title="Ver un CSV de un ensayo anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Abrir CSV<input id="fCsv" type="file" accept=".csv,text/csv" hidden></label>
+</header>
+
+<main class="layout">
+  <!-- controles -->
+  <div class="col">
+    <section class="card">
+      <div class="card-h"><span class="step" id="step1">1</span><h2>Modo laboratorio</h2></div>
+      <div id="avisoModo"></div>
+      <div class="checks">
+        <div class="check" id="cPlc1"><i class="dot"></i><b>PLC 1</b><span>—</span></div>
+        <div class="check" id="cPlc5"><i class="dot"></i><b>Selección</b><span>—</span></div>
+        <div class="check" id="cSeg"><i class="dot"></i><b>Seguridad</b><span>—</span></div>
+        <div class="check" id="cVfd"><i class="dot"></i><b>Variador</b><span>—</span></div>
+      </div>
+      <button id="bModo" class="btn big block primary" disabled>Entrar al modo laboratorio</button>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><span class="step" id="step2">2</span><h2>Ensayo</h2></div>
+      <div class="presets" id="presets"></div>
+      <p class="preset-note" id="presetNote"></p>
+
+      <div class="group">
+        <label>Frecuencia</label>
+        <div class="fields">
+          <div class="f"><span>Inicial f0</span><div class="unit"><input id="iF0" type="number" min="0" max="50" step="0.5"><em>Hz</em></div></div>
+          <div class="f"><span>Escalón f1</span><div class="unit"><input id="iF1" type="number" min="0" max="50" step="0.5"><em>Hz</em></div></div>
+        </div>
+      </div>
+      <div class="group">
+        <label>Forma</label>
+        <div class="seg" id="segTipo"><button data-v="vuelta">Escalón y vuelta</button><button data-v="escalon">Escalón</button></div>
+      </div>
+      <div class="group">
+        <label>Tiempos</label>
+        <div class="fields three">
+          <div class="f"><span>Muestreo Ts</span><select id="iTs"><option value="5">5 ms</option><option value="10">10 ms</option><option value="20">20 ms</option><option value="50">50 ms</option><option value="100">100 ms</option></select></div>
+          <div class="f"><span>Espera a f0</span><div class="unit"><input id="iEspera" type="number" min="0.1" max="25.5" step="0.1"><em>s</em></div></div>
+          <div class="f"><span>Antes del escalón</span><div class="unit"><input id="iPre" type="number" min="0" max="30" step="0.1"><em>s</em></div></div>
+          <div class="f" id="fEsc"><span>Duración escalón</span><div class="unit"><input id="iEsc" type="number" min="0" max="60" step="0.1"><em>s</em></div></div>
+          <div class="f"><span>Registro total</span><div class="unit"><input id="iTotal" type="number" min="0.05" max="60" step="0.1"><em>s</em></div></div>
+        </div>
+      </div>
+      <div class="group">
+        <label>Rampas del variador (0 a 50 Hz)</label>
+        <div class="fields">
+          <div class="f"><span>Aceleración</span><div class="unit"><input id="iAcel" type="number" min="0.1" max="25.5" step="0.1"><em>s</em></div></div>
+          <div class="f"><span>Deceleración</span><div class="unit"><input id="iDecel" type="number" min="0.1" max="25.5" step="0.1"><em>s</em></div></div>
+        </div>
+      </div>
+
+      <div class="plan"><canvas id="cvPlan"></canvas><p id="planMsg"></p></div>
+
+      <div class="name-row">
+        <div class="f"><span>Nombre del ensayo</span><input id="iNombre" maxlength="40"></div>
+      </div>
+
+      <div class="actions">
+        <button id="bIniciar" class="btn big primary wide" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Iniciar ensayo</button>
+        <button id="bMarcha" class="btn" disabled title="Gira a f0 sin registrar">Marcha a f0</button>
+        <button id="bParar" class="btn danger" disabled><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>Parar</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- datos -->
+  <div class="col">
+    <div class="tiles">
+      <div class="tile"><div class="lbl"><i style="background:var(--s-consigna)"></i>Consigna</div><div class="val" id="vFc">—</div></div>
+      <div class="tile"><div class="lbl"><i style="background:var(--s-salida)"></i>Salida del variador</div><div class="val" id="vFo">—</div></div>
+      <div class="tile"><div class="lbl"><i style="background:var(--s-vel)"></i>Velocidad de la banda</div><div class="val" id="vV">—</div></div>
+      <div class="tile"><div class="lbl"><i style="background:var(--s-corr)"></i>Corriente</div><div class="val" id="vI">—</div></div>
+    </div>
+
+    <div class="statebar">
+      <div class="st" id="stEnsayo"><i></i><span>Sin conexión</span></div>
+      <div class="prog" id="prog">
+        <div class="bar"><b id="barReg" style="width:0"></b></div>
+        <span id="progTxt"></span>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="card-h">
+        <span class="step" id="step3">3</span><h2 id="tituloGraf">Gráficas</h2>
+        <div class="sp"></div>
+        <div class="tabs" id="tabs"><button data-v="vivo">En vivo</button><button data-v="ensayo">Ensayo</button></div>
+      </div>
+      <div id="graficas">
+        <div class="chart" data-k="f"><div class="chart-h"><h3>Frecuencia</h3><div class="legend"></div></div><canvas height="200"></canvas></div>
+        <div class="chart" data-k="v"><div class="chart-h"><h3>Velocidad de la banda</h3><div class="legend"></div></div><canvas height="200"></canvas></div>
+        <div class="chart" data-k="i"><div class="chart-h"><h3>Corriente del motor</h3><div class="legend"></div></div><canvas height="140"></canvas></div>
+        <div class="chart-foot"><span id="footInfo"></span><div class="sp"></div><button id="bVerTodo" class="btn sm hidden">Ver todo</button><button id="bCsv" class="btn sm hidden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Descargar CSV</button></div>
+      </div>
+      <div class="empty hidden" id="vacio"><div><b>Sin ensayo</b>Inicie un ensayo, elija uno guardado o abra un CSV.</div></div>
+    </section>
+
+    <div class="grid2">
+      <section class="card">
+        <div class="card-h"><span class="step" id="step4">4</span><h2>Función de transferencia</h2></div>
+        <div id="modelo"></div>
+        <div class="links"><a href="ensayo_cinta.m" download>Script de MATLAB (ensayo_cinta.m)</a><a href="ejemplo_I1_2026-11-07.csv" download>Ensayo de ejemplo (CSV)</a></div>
+      </section>
+      <section class="card">
+        <div class="card-h"><h2>Ensayos guardados</h2><div class="sp"></div><span class="sub" id="cuenta"></span></div>
+        <div class="list" id="lista"></div>
+        <div class="settings">Cuentas del encoder por mm<div class="unit"><input id="iCmm" type="number" min="1" max="100" step="0.01"><em>c/mm</em></div></div>
+      </section>
+    </div>
+  </div>
+</main>
+<div id="toasts"></div>
+
+<script>
+'use strict';
+
+// =============================================================================
+// Laboratorio de la cinta de Selección, XK-335B.
+// PLC 1, Puerto 0: esclavo Modbus RTU, dirección 1, 115200 bps (19200 en programas viejos), 8-N-1.
+// Registros (offset 0 = 40001 = VW1000):
+//   128 orden (1 entrar, 2 salir, 4 iniciar, 5 parar, 6 marcha a f0, 7 parar marcha; el PLC contesta 0 o 3)
+//   129 estado (bit 0 laboratorio, 1 PLC 5 en laboratorio, 2 PLC 5 en red, 3 muestras completas)
+//   131..137 parámetros  138..146 estado del PLC 5  2000 + 4k: muestra k (cuentas, consigna, f salida, corriente)
+// =============================================================================
+
+const ORD = { ENTRAR: 1, SALIR: 2, INICIAR: 4, PARAR: 5, MARCHA: 6, PARAR_MARCHA: 7 };
+const ESTADOS = ['Fuera del laboratorio', 'En reposo', 'Configurando el variador', 'Esperando a f0', 'Registrando',
+  'Ensayo terminado', 'Ensayo cortado', 'Marcha a f0'];
+const MAX_MUESTRAS = 550;
+const PRESETS = [
+  { id: 'I1', nota: 'Escalón 25 → 35 → 25 Hz. Es el ensayo para la función de transferencia.', f0: 25, f1: 35, tipo: 'vuelta', ts: 10, espera: 2, pre: 1, esc: 2.5, total: 5.5, acel: 0.1, decel: 0.1 },
+  { id: 'I1b', nota: 'Igual que I1, con rampas de 0,2 s.', f0: 25, f1: 35, tipo: 'vuelta', ts: 10, espera: 2, pre: 1, esc: 2.5, total: 5.5, acel: 0.2, decel: 0.2 },
+  { id: 'I2', nota: 'Otro punto de operación: 20 → 30 Hz.', f0: 20, f1: 30, tipo: 'vuelta', ts: 10, espera: 2, pre: 1, esc: 2.5, total: 5.5, acel: 0.1, decel: 0.1 },
+  { id: 'I3', nota: 'Otro punto de operación: 30 → 40 Hz.', f0: 30, f1: 40, tipo: 'vuelta', ts: 10, espera: 2, pre: 1, esc: 2.5, total: 5.5, acel: 0.1, decel: 0.1 },
+  { id: 'V1', nota: 'Validación: 22 → 42 Hz con rampas de 0,5 s.', f0: 22, f1: 42, tipo: 'vuelta', ts: 10, espera: 2, pre: 1, esc: 2.5, total: 5.5, acel: 0.5, decel: 0.5 },
+  { id: 'Z1', nota: 'Zona muerta al arrancar: rampa lenta de 0 a 30 Hz.', f0: 0, f1: 30, tipo: 'escalon', ts: 50, espera: 0.1, pre: 0.5, esc: 0, total: 15, acel: 25.5, decel: 1 },
+  { id: 'Z2', nota: 'Zona muerta al parar: rampa lenta de 25 a 0 Hz.', f0: 25, f1: 0, tipo: 'escalon', ts: 50, espera: 2, pre: 0.5, esc: 0, total: 15, acel: 1, decel: 25.5 }
+];
+
+// ----------------------------------------------------------------------------- utilidades
+const $ = s => document.querySelector(s);
+const s16 = v => (v & 0x8000 ? v - 0x10000 : v);
+const fmt = (v, d) => (v === null || v === undefined || !isFinite(v)) ? '—' : v.toLocaleString('es-BO', { minimumFractionDigits: d, maximumFractionDigits: d });
+const dormir = ms => new Promise(r => setTimeout(r, ms));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('labcinta.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('labcinta.' + k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+};
+function toast(msg, tipo) {
+  const el = document.createElement('div');
+  el.className = 'toast' + (tipo ? ' ' + tipo : '');
+  el.textContent = msg;
+  $('#toasts').appendChild(el);
+  setTimeout(() => el.remove(), tipo === 'bad' ? 7000 : 4200);
+}
+function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+
+// ----------------------------------------------------------------------------- Modbus RTU
+function crc16(b, n) {
+  let c = 0xFFFF;
+  for (let i = 0; i < n; i++) { c ^= b[i]; for (let k = 0; k < 8; k++) c = (c & 1) ? (c >>> 1) ^ 0xA001 : c >>> 1; }
+  return c;
+}
+function trama(bytes) {
+  const f = new Uint8Array(bytes.length + 2);
+  f.set(bytes);
+  const c = crc16(f, bytes.length);
+  f[bytes.length] = c & 255; f[bytes.length + 1] = c >> 8;
+  return f;
+}
+
+// Una transacción a la vez. io = { write(bytes), close() }; los bytes recibidos llegan por recibir().
+class Modbus {
+  constructor(io) { this.io = io; this.rx = []; this.cur = null; this.cola = Promise.resolve(); this.slave = 1; this.timeout = 450; this.fallos = 0; }
+  recibir(bytes) { for (const b of bytes) this.rx.push(b); this._analizar(); }
+  _analizar() {
+    const t = this.cur;
+    if (!t) { this.rx = []; return; }
+    if (!t.ecoListo) {   // algunos conversores devuelven lo que transmiten
+      const f = t.frame, n = Math.min(this.rx.length, f.length);
+      let igual = true;
+      for (let i = 0; i < n; i++) if (this.rx[i] !== f[i]) { igual = false; break; }
+      if (igual && this.rx.length >= f.length) {
+        const es16 = t.fc === 0x10 && this.rx.length === 8 && (this.rx[6] | (this.rx[7] << 8)) === crc16(this.rx, 6) && f.length !== 8;
+        if (!es16) this.rx.splice(0, f.length);
+        t.ecoListo = true;
+      } else if (igual) {
+        const es16 = t.fc === 0x10 && this.rx.length === 8 && (this.rx[6] | (this.rx[7] << 8)) === crc16(this.rx, 6);
+        if (!es16) return;
+        t.ecoListo = true;
+      } else t.ecoListo = true;
+    }
+    while (this.rx.length && this.rx[0] !== this.slave) this.rx.shift();
+    if (this.rx.length < 5) return;
+    const fc = this.rx[1];
+    let need;
+    if (fc & 0x80) need = 5; else if (fc === 3) need = 5 + this.rx[2]; else if (fc === 6 || fc === 16) need = 8;
+    else { this.rx.shift(); return this._analizar(); }
+    if (this.rx.length < need) return;
+    const fr = this.rx.slice(0, need); this.rx = this.rx.slice(need);
+    if ((fr[need - 2] | (fr[need - 1] << 8)) !== crc16(fr, need - 2)) return this._fin(new Error('Error de CRC'));
+    if (fc & 0x80) {
+      const c = { 1: 'función no admitida', 2: 'dirección fuera de rango', 3: 'valor no válido', 4: 'falla del esclavo' };
+      return this._fin(new Error('El PLC rechazó la trama: ' + (c[fr[2]] || 'código ' + fr[2])));
+    }
+    if (fc !== t.fc) return this._fin(new Error('Respuesta inesperada'));
+    if (fc === 3) { const r = []; for (let i = 0; i < fr[2]; i += 2) r.push((fr[3 + i] << 8) | fr[4 + i]); return this._fin(null, r); }
+    this._fin(null, true);
+  }
+  _fin(err, val) {
+    const t = this.cur; if (!t) return;
+    clearTimeout(t.timer); this.cur = null;
+    if (err) { this.fallos++; t.reject(err); } else { this.fallos = 0; t.resolve(val); }
+  }
+  _tx(fc, frame, timeout) {
+    const p = this.cola.then(() => new Promise((resolve, reject) => {
+      const t = { fc, frame, resolve, reject, ecoListo: false };
+      this.cur = t; this.rx = [];
+      t.timer = setTimeout(() => { if (this.cur === t) this._fin(new Error('El PLC 1 no contesta')); }, timeout || this.timeout);
+      Promise.resolve(this.io.write(frame)).catch(e => { if (this.cur === t) this._fin(e); });
+    })).then(v => dormir(4).then(() => v), e => dormir(4).then(() => { throw e; }));
+    this.cola = p.catch(() => {});
+    return p;
+  }
+  leer(off, n, timeout) { return this._tx(3, trama([this.slave, 3, off >> 8, off & 255, n >> 8, n & 255]), timeout); }
+  escribir(off, vals) {
+    const b = [this.slave, 16, off >> 8, off & 255, vals.length >> 8, vals.length & 255, vals.length * 2];
+    vals.forEach(v => b.push((v >> 8) & 255, v & 255));
+    return this._tx(16, trama(b));
+  }
+}
+
+// Puerto serie (Web Serial)
+class PuertoSerie {
+  constructor(port) { this.port = port; this.vivo = false; this.onData = null; this.onPerdido = null; }
+  async abrir(baud) {
+    await this.port.open({ baudRate: baud, dataBits: 8, stopBits: 1, parity: 'none', bufferSize: 4096 });
+    this.vivo = true;
+    this._lazo = this._leer();
+  }
+  async _leer() {
+    while (this.vivo && this.port.readable) {
+      try {
+        this.reader = this.port.readable.getReader();
+        for (;;) { const { value, done } = await this.reader.read(); if (done) break; if (value && this.onData) this.onData(value); }
+      } catch (e) {
+        if (this.vivo) { this.vivo = false; if (this.onPerdido) this.onPerdido(e); }
+      } finally { try { this.reader.releaseLock(); } catch (e) {} this.reader = null; }
+    }
+  }
+  async write(bytes) { const w = this.port.writable.getWriter(); try { await w.write(bytes); } finally { w.releaseLock(); } }
+  async cerrar() {
+    this.vivo = false;
+    try { if (this.reader) await this.reader.cancel(); } catch (e) {}
+    try { await this._lazo; } catch (e) {}
+    try { await this.port.close(); } catch (e) {}
+  }
+}
+
+// Para probar sin puerto serie: ?puente=http://127.0.0.1:8693/rtu (POST trama, responde los bytes del PLC)
+class PuenteHTTP {
+  constructor(url) { this.url = url; this.vivo = true; this.onData = null; }
+  async abrir() {}
+  async write(bytes) {
+    const r = await fetch(this.url, { method: 'POST', body: bytes });
+    const b = new Uint8Array(await r.arrayBuffer());
+    if (b.length && this.onData) this.onData(b);
+  }
+  async cerrar() { this.vivo = false; }
+}
+
+// ----------------------------------------------------------------------------- estado
+const S = {
+  io: null, mb: null, baud: 0, conectado: false, error: '',
+  r: null,                    // registros 128..146
+  ocupado: false,
+  vivo: [],                   // { t, fc, fo, v, i } de los últimos 30 s
+  encAnt: null, velVivo: null,
+  escalaVivo: 1,
+  actual: null,               // ensayo que llega del PLC
+  pendiente: null,            // { idAnterior, params, nombre } hasta que el PLC 5 toma el ensayo
+  ver: null,                  // ensayo que se muestra
+  vista: 'vivo',
+  zoom: null, hoverT: null,
+  entrada: store.get('entrada', 'consigna'),
+  cmm: store.get('cmm', 16.67),
+  lista: store.get('ensayos', []),
+  cfg: Object.assign({ preset: 'I1' }, PRESETS[0], store.get('cfg', {})),
+  modelo: null
+};
+
+// ----------------------------------------------------------------------------- conexión
+async function conectar() {
+  if (S.conectado) { await desconectar(); return; }
+  const puente = new URLSearchParams(location.search).get('puente');
+  try {
+    let io;
+    if (puente) io = new PuenteHTTP(puente);
+    else {
+      if (!('serial' in navigator)) { toast('Este navegador no tiene Web Serial. Abra el archivo con Microsoft Edge o Google Chrome.', 'bad'); return; }
+      const port = await navigator.serial.requestPort();
+      io = new PuertoSerie(port);
+    }
+    await abrirCon(io, puente ? [115200] : [115200, 19200]);
+  } catch (e) {
+    if (e && e.name === 'NotFoundError') return;   // cerró el diálogo sin elegir
+    toast(e.message || String(e), 'bad');
+  }
+}
+
+async function abrirCon(io, baudios) {
+  S.error = '';
+  setPill('warn', 'Buscando el PLC 1…', true);
+  for (const b of baudios) {
+    try {
+      await io.abrir(b);
+      const mb = new Modbus(io);
+      io.onData = d => mb.recibir(d);
+      let ok = false;
+      for (let i = 0; i < 3 && !ok; i++) { try { await mb.leer(128, 1, 350); ok = true; } catch (e) { S.error = e.message; } }
+      if (ok) {
+        S.io = io; S.mb = mb; S.baud = b; S.conectado = true;
+        io.onPerdido = () => { if (S.conectado) { S.conectado = false; toast('Se perdió el puerto serie (cable USB).', 'bad'); pintar(); } };
+        if (io.port) store.set('autoconectar', true);
+        toast('PLC 1 en línea' + (io.port ? ' · ' + b / 1000 + ' kbps' : ''));
+        pintar();
+        lazo();
+        return;
+      }
+      await io.cerrar();
+      if (io instanceof PuertoSerie) io.port = io.port;   // mismo puerto, otra velocidad
+    } catch (e) {
+      S.error = e.message;
+      try { await io.cerrar(); } catch (e2) {}
+    }
+  }
+  setPill('bad', 'El PLC 1 no contesta');
+  toast('El PLC 1 no contesta. Revise el selector en RUN, el cable A/B y que el conversor esté en el Puerto 0 del PLC 1.', 'bad');
+}
+
+async function desconectar() {
+  S.conectado = false;
+  try { if (S.io) await S.io.cerrar(); } catch (e) {}
+  S.io = null; S.mb = null; S.r = null;
+  store.set('autoconectar', false);
+  pintar();
+}
+
+// ----------------------------------------------------------------------------- lectura cíclica
+async function lazo() {
+  const mb = S.mb;
+  while (S.conectado && S.mb === mb) {
+    const t0 = performance.now();
+    try {
+      const r = await mb.leer(128, 19);
+      S.r = r; S.error = '';
+      vivo(r);
+      await traerMuestras(r);
+    } catch (e) {
+      S.error = e.message;
+      if (mb.fallos >= 5) S.r = null;
+    }
+    pintar();
+    const resto = 200 - (performance.now() - t0);
+    if (resto > 0) await dormir(resto);
+  }
+}
+
+function lab5(r) { return !!(r && (r[10] & 1)); }
+
+function vivo(r) {
+  const ahora = performance.now();
+  // La posición del encoder llega al PLC 1 a saltos: la velocidad se toma sobre 1 s
+  const enc = ((r[16] << 16) | r[17]) >> 0;
+  S.encHist = (S.encHist || []).concat([[ahora, enc]]).filter(x => ahora - x[0] <= 1500);
+  const viejo = S.encHist.find(x => ahora - x[0] <= 1050) || S.encHist[0];
+  if (ahora - viejo[0] > 400) S.velVivo = Math.abs(enc - viejo[1]) / ((ahora - viejo[0]) / 1000) / S.cmm;
+  if (!lab5(r)) return;
+  const fcRaw = r[12], foRaw = r[13];
+  if (fcRaw >= 500 && foRaw > 0) {
+    const q = fcRaw / foRaw;
+    if (q > 6 && q < 14) S.escalaVivo = 10; else if (q > 0.6 && q < 1.6) S.escalaVivo = 1;
+  }
+  const t = ahora / 1000;
+  S.vivo.push({ t, fc: fcRaw / 100, fo: foRaw / 100 * S.escalaVivo, v: S.velVivo, i: r[14] / 100 });
+  while (S.vivo.length && t - S.vivo[0].t > 30) S.vivo.shift();
+}
+
+function paramsDeRegs(r) {
+  return { ts: r[15] & 255 || r[3] >> 8, acel: (r[3] & 255) / 10, decel: (r[4] >> 8) / 10, espera: (r[4] & 255) / 10,
+    f0: r[5] / 100, f1: r[6] / 100, nPre: r[7], nEsc: r[8], nTotal: r[9] };
+}
+
+async function traerMuestras(r) {
+  if (!lab5(r)) return;
+  const st5 = r[10] >> 8, id = r[15] >> 8, copiadas = r[18];
+  if (S.pendiente && id === S.pendiente.idAnterior) return;       // el PLC 5 todavía no tomó el ensayo pedido
+  if ((!S.actual || id !== S.actual.id) && st5 >= 4 && st5 <= 6) {
+    const p = S.pendiente;
+    S.actual = {
+      clave: Date.now(), id, ts: r[15] & 255 || 10, fecha: new Date().toISOString(),
+      params: p ? p.params : paramsDeRegs(r), nombre: p ? p.nombre : 'Ensayo ' + id,
+      muestras: [], guardado: false, cmm: S.cmm
+    };
+    S.pendiente = null;
+    S.ver = S.actual; S.zoom = null; S.modelo = null;
+    setVista('ensayo');
+  }
+  const e = S.actual;
+  if (!e || id !== e.id) return;
+  let vueltas = 0;
+  while (e.muestras.length < copiadas && vueltas < 3 && S.conectado) {
+    const k = e.muestras.length, n = Math.min(30, copiadas - k);
+    const v = await S.mb.leer(2000 + 4 * k, 4 * n);
+    for (let i = 0; i < n; i++) e.muestras.push(v.slice(4 * i, 4 * i + 4));
+    vueltas++;
+  }
+  if (vueltas) dibujarTodo();
+  const completas = (st5 === 5 || st5 === 6) && (r[1] & 8) && copiadas > 0 && e.muestras.length >= copiadas;
+  if (completas && !e.guardado) {
+    e.guardado = true;
+    e.cortado = st5 === 6;
+    guardarEnsayo(e);
+    S.modelo = null;
+    dibujarTodo();
+    toast(e.nombre + ': ' + e.muestras.length + ' muestras guardadas' + (e.cortado ? ' (ensayo cortado)' : ''), e.cortado ? 'warn' : '');
+    siguientePreset();
+  }
+}
+
+// ----------------------------------------------------------------------------- órdenes
+async function orden(codigo, nombre) {
+  if (S.ocupado || !S.conectado) return false;
+  S.ocupado = true; pintar();
+  try {
+    await S.mb.escribir(128, [codigo]);
+    const t0 = Date.now();
+    while (Date.now() - t0 < 4000) {
+      await dormir(150);
+      const r = await S.mb.leer(128, 1);
+      if (r[0] === 0) return true;
+      if (r[0] === 3) { toast(nombre + ': el PLC no lo acepta ahora. ' + motivo(codigo), 'warn'); return false; }
+    }
+    toast(nombre + ': el PLC 1 no confirmó la orden. ¿Tiene cargado el programa con el modo laboratorio?', 'bad');
+    return false;
+  } catch (e) {
+    toast(nombre + ': ' + e.message, 'bad');
+    return false;
+  } finally { S.ocupado = false; pintar(); }
+}
+function motivo(c) {
+  if (c === ORD.ENTRAR) return 'Necesita el carro quieto, la celda en reposo y Selección en la red.';
+  return 'Entre al modo laboratorio y espere que Selección lo confirme.';
+}
+
+async function escribirParametros(p) {
+  const b = (hi, lo) => ((hi & 255) << 8) | (lo & 255);
+  await S.mb.escribir(131, [b(p.ts, Math.round(p.acel * 10)), b(Math.round(p.decel * 10), Math.round(p.espera * 10)),
+    Math.round(p.f0 * 100), Math.round(p.f1 * 100), p.nPre, p.nEsc, p.nTotal]);
+}
+
+async function iniciar() {
+  const { p, err } = parametros();
+  if (err.length) { toast('Revise el ensayo: ' + err[0], 'warn'); return; }
+  try { await escribirParametros(p); } catch (e) { toast('No se pudieron escribir los parámetros: ' + e.message, 'bad'); return; }
+  const idAnterior = S.r ? S.r[15] >> 8 : -1;
+  const nombre = ($('#iNombre').value || '').trim() || S.cfg.preset || 'Ensayo';
+  if (await orden(ORD.INICIAR, 'Iniciar ensayo')) {
+    S.pendiente = { idAnterior, params: p, nombre };
+    toast('Ensayo ' + nombre + ' iniciado');
+  }
+}
+async function marcha() {
+  const r = S.r, st5 = r ? r[10] >> 8 : 0;
+  if (st5 === 7) { await orden(ORD.PARAR_MARCHA, 'Parar la marcha'); return; }
+  const { p } = parametros();
+  if (!(p.f0 >= 0 && p.f0 <= 50)) { toast('f0 va de 0 a 50 Hz', 'warn'); return; }
+  try { await escribirParametros(p); } catch (e) { toast(e.message, 'bad'); return; }
+  orden(ORD.MARCHA, 'Marcha a f0');
+}
+async function parar() {
+  const st5 = S.r ? S.r[10] >> 8 : 0;
+  await orden(st5 === 7 ? ORD.PARAR_MARCHA : ORD.PARAR, 'Parar');
+}
+async function modo() {
+  const r = S.r; if (!r) return;
+  const dentro = (r[1] & 1) || lab5(r);
+  if (dentro) {
+    const st5 = r[10] >> 8;
+    if (st5 >= 2 && st5 <= 4 && !confirm('Hay un ensayo en curso. ¿Salir igual del modo laboratorio?')) return;
+    if (await orden(ORD.SALIR, 'Salir del laboratorio')) toast('Fuera del modo laboratorio. El variador vuelve a sus rampas normales.');
+  } else if (await orden(ORD.ENTRAR, 'Entrar al laboratorio')) toast('Entrando al modo laboratorio');
+}
+
+// ----------------------------------------------------------------------------- formulario
+const campos = { f0: '#iF0', f1: '#iF1', espera: '#iEspera', pre: '#iPre', esc: '#iEsc', total: '#iTotal', acel: '#iAcel', decel: '#iDecel' };
+
+function parametros() {
+  const c = S.cfg, ts = +c.ts, n = s => Math.round(s * 1000 / ts);
+  const p = { f0: +c.f0, f1: +c.f1, ts, espera: +c.espera, acel: +c.acel, decel: +c.decel,
+    nPre: n(+c.pre), nEsc: c.tipo === 'vuelta' ? n(+c.esc) : 0, nTotal: n(+c.total) };
+  const err = [], malos = new Set();
+  if (!(p.f0 >= 0 && p.f0 <= 50)) { err.push('f0 va de 0 a 50 Hz'); malos.add('f0'); }
+  if (!(p.f1 >= 0 && p.f1 <= 50)) { err.push('f1 va de 0 a 50 Hz'); malos.add('f1'); }
+  if (p.nTotal < 10) { err.push('el registro necesita al menos 10 muestras'); malos.add('total'); }
+  if (p.nTotal > MAX_MUESTRAS) { err.push('con Ts = ' + ts + ' ms el registro dura como máximo ' + fmt(MAX_MUESTRAS * ts / 1000, 2) + ' s'); malos.add('total'); }
+  if (p.nPre >= p.nTotal) { err.push('el escalón debe empezar antes del final del registro'); malos.add('pre'); }
+  if (c.tipo === 'vuelta' && (p.nEsc < 1 || p.nPre + p.nEsc >= p.nTotal)) { err.push('la vuelta a f0 debe caer dentro del registro'); malos.add('esc'); }
+  if (!(p.espera >= 0.1 && p.espera <= 25.5)) { err.push('la espera va de 0,1 a 25,5 s'); malos.add('espera'); }
+  if (!(p.acel >= 0.1 && p.acel <= 25.5)) { err.push('las rampas van de 0,1 a 25,5 s'); malos.add('acel'); }
+  if (!(p.decel >= 0.1 && p.decel <= 25.5)) { err.push('las rampas van de 0,1 a 25,5 s'); malos.add('decel'); }
+  return { p, err, malos };
+}
+
+function cargarForm() {
+  const c = S.cfg;
+  for (const [k, sel] of Object.entries(campos)) $(sel).value = c[k];
+  $('#iTs').value = String(c.ts);
+  document.querySelectorAll('#segTipo button').forEach(b => b.classList.toggle('on', b.dataset.v === c.tipo));
+  $('#fEsc').classList.toggle('hidden', c.tipo !== 'vuelta');
+  document.querySelectorAll('#presets .chip').forEach(b => b.classList.toggle('on', b.dataset.id === c.preset));
+  const pr = PRESETS.find(x => x.id === c.preset);
+  $('#presetNote').textContent = pr ? pr.nota : 'Ensayo libre.';
+  if (!$('#iNombre').dataset.editado) $('#iNombre').value = c.preset || '';
+  revisar();
+}
+
+function cambiar(k, v) {
+  S.cfg[k] = v;
+  const pr = PRESETS.find(x => x.id === S.cfg.preset);
+  if (pr && ['f0', 'f1', 'tipo', 'ts', 'espera', 'pre', 'esc', 'total', 'acel', 'decel'].some(q => String(pr[q]) !== String(S.cfg[q]))) {
+    S.cfg.preset = '';
+    document.querySelectorAll('#presets .chip').forEach(b => b.classList.remove('on'));
+    $('#presetNote').textContent = 'Ensayo libre.';
+    if (!$('#iNombre').dataset.editado) $('#iNombre').value = '';
+  }
+  store.set('cfg', S.cfg);
+  revisar();
+}
+
+function elegirPreset(id) {
+  const pr = PRESETS.find(x => x.id === id);
+  Object.assign(S.cfg, pr, { preset: id });
+  delete S.cfg.nota; delete S.cfg.id;
+  delete $('#iNombre').dataset.editado;
+  store.set('cfg', S.cfg);
+  cargarForm();
+}
+
+function siguientePreset() {
+  const i = PRESETS.findIndex(x => x.id === S.cfg.preset);
+  if (i >= 0 && i < PRESETS.length - 1 && S.actual && S.actual.nombre === PRESETS[i].id && !S.actual.cortado) elegirPreset(PRESETS[i + 1].id);
+}
+
+function revisar() {
+  const { p, err, malos } = parametros();
+  for (const [k, sel] of Object.entries(campos)) $(sel).classList.toggle('err', malos.has(k));
+  const msg = $('#planMsg');
+  if (err.length) { msg.textContent = 'Revise: ' + err.join('; ') + '.'; msg.className = 'err'; }
+  else {
+    const ts = p.ts / 1000;
+    let t = p.nTotal + ' muestras · ' + fmt(p.nTotal * ts, 2) + ' s · escalón en ' + fmt(p.nPre * ts, 2) + ' s';
+    if (p.nEsc) t += ', vuelta en ' + fmt((p.nPre + p.nEsc) * ts, 2) + ' s';
+    if (Math.min(p.f0, p.f1) < 15 && Math.max(p.f0, p.f1) > 0 && S.cfg.preset[0] !== 'Z') t += '. Bajo 15 Hz la banda tiene zona muerta.';
+    msg.textContent = t; msg.className = '';
+  }
+  dibujarPlan(p, err.length > 0);
+  pintarBotones();
+}
+
+// Vista previa de la frecuencia pedida, con la rampa del variador
+function dibujarPlan(p, malo) {
+  const cv = $('#cvPlan'), dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth, hh = cv.clientHeight;
+  if (!w) return;
+  cv.width = w * dpr; cv.height = hh * dpr;
+  const g = cv.getContext('2d'); g.scale(dpr, dpr); g.clearRect(0, 0, w, hh);
+  const ts = p.ts / 1000, T = Math.max(p.nTotal * ts, 0.1), esp = Math.min(p.espera, T * 0.4);
+  const T0 = -esp, span = T - T0;
+  const X = t => 4 + (w - 8) * (t - T0) / span;
+  const fmax = Math.max(p.f0, p.f1, 1) * 1.15;
+  const Y = f => hh - 14 - (hh - 20) * f / fmax;
+  g.fillStyle = css('--grid'); g.fillRect(X(0), 2, X(T) - X(0), hh - 14);
+  // frecuencia con rampas
+  g.strokeStyle = malo ? css('--bad') : css('--s-consigna'); g.lineWidth = 2; g.beginPath();
+  let f = p.f0, tPrev = T0;
+  g.moveTo(X(T0), Y(f));
+  const cambios = [[p.nPre * ts, p.f1]];
+  if (p.nEsc) cambios.push([(p.nPre + p.nEsc) * ts, p.f0]);
+  for (const [tc, fn] of cambios) {
+    if (tc > T) break;
+    g.lineTo(X(tc), Y(f));
+    const pend = 50 / (fn > f ? p.acel : p.decel);
+    const tf = Math.min(tc + Math.abs(fn - f) / pend, T);
+    const ff = f + Math.sign(fn - f) * pend * (tf - tc);
+    g.lineTo(X(tf), Y(ff)); f = ff; tPrev = tf;
+  }
+  g.lineTo(X(T), Y(f)); g.stroke();
+  g.fillStyle = css('--faint'); g.font = '11px Segoe UI, system-ui, sans-serif';
+  g.fillText('espera', X(T0) + 2, hh - 2);
+  g.fillText('registro', X(0) + 4, hh - 2);
+  g.textAlign = 'right'; g.fillText(fmt(T, 1) + ' s', w - 4, hh - 2); g.textAlign = 'left';
+  g.fillStyle = css('--muted');
+  g.fillText(fmt(p.f0, 0) + ' Hz', X(T0) + 2, Math.max(Y(p.f0) - 4, 10));
+  if (p.nPre * ts < T) g.fillText(fmt(p.f1, 0) + ' Hz', X(p.nPre * ts) + 6, Math.max(Y(p.f1) - 4, 10));
+}
+
+// ----------------------------------------------------------------------------- ensayos guardados
+function guardarEnsayo(e) {
+  const firma = x => x.id + '|' + x.muestras.length + '|' + JSON.stringify(x.muestras.slice(0, 8));
+  const igual = S.lista.find(x => x.clave !== e.clave && firma(x) === firma(e));
+  if (igual) { e.clave = igual.clave; e.nombre = igual.nombre; return; }   // el mismo ensayo, ya guardado antes
+  const copia = { clave: e.clave, id: e.id, nombre: e.nombre, fecha: e.fecha, ts: e.ts, params: e.params, muestras: e.muestras, cmm: e.cmm, cortado: !!e.cortado };
+  S.lista = S.lista.filter(x => x.clave !== copia.clave);
+  S.lista.unshift(copia);
+  while (S.lista.length > 80) S.lista.pop();
+  if (!store.set('ensayos', S.lista)) {
+    S.lista.pop(); store.set('ensayos', S.lista);
+    toast('Memoria del navegador llena: se borró el ensayo más viejo. Descargue los CSV.', 'warn');
+  }
+  pintarLista();
+}
+
+function pintarLista() {
+  const el = $('#lista'); el.textContent = '';
+  $('#cuenta').textContent = S.lista.length ? S.lista.length + (S.lista.length === 1 ? ' ensayo' : ' ensayos') : '';
+  if (!S.lista.length) { el.innerHTML = '<div class="list-empty">Aquí quedan los ensayos terminados, también al cerrar el navegador.</div>'; return; }
+  for (const e of S.lista) {
+    const p = e.params || {};
+    const d = new Date(e.fecha);
+    const it = document.createElement('div');
+    it.className = 'item' + (S.ver && S.ver.clave === e.clave ? ' sel' : '');
+    it.innerHTML = '<div class="t"></div><div class="d"></div><div class="a"></div>';
+    it.querySelector('.t').textContent = e.nombre + (e.cortado ? ' · cortado' : '');
+    it.querySelector('.d').textContent = d.toLocaleDateString('es-BO') + ' ' + d.toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' })
+      + ' · ' + fmt(p.f0, 0) + ' → ' + fmt(p.f1, 0) + ' Hz · Ts ' + e.ts + ' ms · ' + e.muestras.length + ' muestras';
+    const a = it.querySelector('.a');
+    a.append(iconBtn('Descargar CSV', '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', ev => { ev.stopPropagation(); descargarCsv(e); }));
+    a.append(iconBtn('Renombrar', '<path d="M4 20h4L19 9l-4-4L4 16z"/>', ev => {
+      ev.stopPropagation();
+      const n = prompt('Nombre del ensayo', e.nombre);
+      if (n && n.trim()) { e.nombre = n.trim().slice(0, 40); store.set('ensayos', S.lista); pintarLista(); dibujarTodo(); }
+    }));
+    a.append(iconBtn('Borrar', '<path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/>', ev => {
+      ev.stopPropagation();
+      if (!confirm('¿Borrar ' + e.nombre + ' de esta lista? Si no lo descargó, se pierde.')) return;
+      S.lista = S.lista.filter(x => x.clave !== e.clave); store.set('ensayos', S.lista);
+      if (S.ver && S.ver.clave === e.clave) { S.ver = null; S.modelo = null; }
+      pintarLista(); dibujarTodo();
+    }));
+    it.onclick = () => { S.ver = e; S.zoom = null; S.modelo = null; setVista('ensayo'); pintarLista(); };
+    el.append(it);
+  }
+}
+function iconBtn(t, path, fn) {
+  const b = document.createElement('button');
+  b.className = 'btn ghost icon-btn'; b.title = t;
+  b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">' + path + '</svg>';
+  b.onclick = fn; return b;
+}
+
+// ----------------------------------------------------------------------------- datos de un ensayo
+function escalaDe(e) {
+  const q = [];
+  for (const m of e.muestras) if (m[1] >= 500 && m[2] > 0) q.push(m[1] / m[2]);
+  if (!q.length) return 1;
+  q.sort((a, b) => a - b);
+  const med = q[q.length >> 1];
+  return med > 5 ? 10 : 1;
+}
+function fPedida(k, p) {
+  if (!p) return null;
+  const fin = p.nEsc > 0 ? p.nPre + p.nEsc : Infinity;
+  return k >= p.nPre && k < fin ? p.f1 : p.f0;
+}
+function series(e) {
+  const ts = e.ts / 1000, esc = escalaDe(e), cmm = e.cmm || S.cmm;
+  const n = e.muestras.length, t = new Array(n), fp = new Array(n), fc = new Array(n), fo = new Array(n), v = new Array(n), i = new Array(n), cu = new Array(n);
+  e.muestras.forEach((m, k) => {
+    t[k] = k * ts; fp[k] = fPedida(k, e.params); fc[k] = m[1] / 100; fo[k] = m[2] / 100 * esc;
+    cu[k] = s16(m[0]); v[k] = Math.abs(cu[k]) / ts / cmm; i[k] = m[3] / 100;
+  });
+  return { t, fp, fc, fo, v, i, cu, esc, ts, cmm };
+}
+
+function csvDe(e) {
+  const s = series(e), p = e.params;
+  const L = [];
+  L.push('# Laboratorio de la cinta de Seleccion - celda XK-335B - ' + e.nombre + ' (ensayo ' + e.id + ')');
+  L.push('# fecha: ' + new Date(e.fecha).toLocaleString('es-BO'));
+  if (p) L.push('# Ts_ms=' + e.ts + '; f0_Hz=' + p.f0.toFixed(2) + '; f1_Hz=' + p.f1.toFixed(2) + '; n_pre=' + p.nPre + '; n_esc=' + p.nEsc
+    + '; n_total=' + p.nTotal + '; espera_s=' + p.espera.toFixed(1) + '; rampa_acel_s=' + p.acel.toFixed(1) + '; rampa_decel_s=' + p.decel.toFixed(1));
+  L.push('# cuentas_por_mm=' + s.cmm + '; reductor=10');
+  L.push('# f_pedida: programa del ensayo. f_consigna: la que el variador confirmo por Modbus.');
+  L.push('# f_salida y corriente: lecturas Modbus del variador (se refrescan cada 25 a 35 ms). cuentas: avance del');
+  L.push('# encoder en el intervalo que termina en esa muestra; velocidad = cuentas / Ts / cuentas_por_mm.');
+  if (s.esc !== 1) L.push('# f_salida_Hz ya en Hz: el variador la entrega en 0,1 Hz (x10).');
+  if (e.cortado) L.push('# ensayo cortado antes del final');
+  L.push('k,t_s,f_pedida_Hz,f_consigna_Hz,f_salida_Hz,corriente_A,cuentas,velocidad_mm_s');
+  for (let k = 0; k < s.t.length; k++)
+    L.push([k, s.t[k].toFixed(4), s.fp[k] === null ? '' : s.fp[k].toFixed(2), s.fc[k].toFixed(2), s.fo[k].toFixed(2), s.i[k].toFixed(2), s.cu[k], s.v[k].toFixed(2)].join(','));
+  return L.join('\r\n') + '\r\n';
+}
+function descargarCsv(e) {
+  if (!e || !e.muestras.length) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csvDe(e)], { type: 'text/csv' }));
+  a.download = (e.nombre || 'ensayo').replace(/[^\w\-. ]+/g, '_') + '.csv';
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+}
+
+function leerCsv(texto, archivo) {
+  const lineas = texto.split(/\r?\n/);
+  const cab = {}; let encabezado = null; const filas = [];
+  for (const l of lineas) {
+    if (!l.trim()) continue;
+    if (l[0] === '#') { l.slice(1).split(';').forEach(par => { const m = par.match(/^\s*([\w]+)\s*=\s*([-\d.]+)/); if (m) cab[m[1]] = +m[2]; }); continue; }
+    const c = l.split(',');
+    if (!encabezado) { encabezado = c.map(x => x.trim()); continue; }
+    filas.push(c);
+  }
+  if (!encabezado || !filas.length) throw new Error('El archivo no tiene datos del laboratorio');
+  const col = n => encabezado.indexOf(n);
+  const need = ['t_s', 'f_consigna_Hz', 'f_salida_Hz', 'corriente_A', 'cuentas'];
+  for (const n of need) if (col(n) < 0) throw new Error('Falta la columna ' + n);
+  const ts = cab.Ts_ms || Math.round((+filas[1][col('t_s')] - +filas[0][col('t_s')]) * 1000);
+  const muestras = filas.map(c => [(+c[col('cuentas')]) & 0xFFFF, Math.round(+c[col('f_consigna_Hz')] * 100), Math.round(+c[col('f_salida_Hz')] * 100), Math.round(+c[col('corriente_A')] * 100)]);
+  const params = ('f0_Hz' in cab) ? { ts, f0: cab.f0_Hz, f1: cab.f1_Hz, nPre: cab.n_pre, nEsc: cab.n_esc, nTotal: cab.n_total, espera: cab.espera_s || 0, acel: cab.rampa_acel_s || 0, decel: cab.rampa_decel_s || 0 } : null;
+  return { clave: Date.now(), id: '—', nombre: archivo.replace(/\.csv$/i, ''), fecha: new Date().toISOString(), ts, params, muestras, cmm: cab.cuentas_por_mm || S.cmm, archivo: true };
+}
+
+// ----------------------------------------------------------------------------- función de transferencia
+// G(s) = K e^(-Td s) / (tau s + 1), ajustada por mínimos cuadrados sobre el primer escalón (hasta la vuelta a f0).
+function ajustar(e, entrada) {
+  const p = e.params;
+  if (!p) return { msg: 'El CSV no trae los parámetros del ensayo.' };
+  if (Math.abs(p.f1 - p.f0) < 2) return { msg: 'Este ensayo no tiene escalón de frecuencia.' };
+  if (Math.min(p.f0, p.f1) < 15) return { msg: 'Para la función de transferencia use escalones entre 15 y 50 Hz (I1, I2, I3, V1). Debajo de 15 Hz la banda tiene zona muerta.' };
+  const s = series(e), n = s.t.length;
+  const k1 = Math.min(n, p.nEsc > 0 ? p.nPre + p.nEsc : n);
+  if (p.nPre < 3 || k1 - p.nPre < 10) return { msg: 'Faltan muestras antes o después del escalón.' };
+  const u = (entrada === 'salida' ? s.fo : s.fc).slice(0, k1), y = s.v.slice(0, k1), ts = s.ts;
+  // Desviaciones respecto del punto de operación (media antes del escalón), como iddata/procest en ensayo_cinta.m
+  const u0 = media(u, 0, p.nPre), ud = u.map(x => x - u0);
+  const y0 = media(y, 0, p.nPre), yd = y.map(v => v - y0);
+  let sst = 0; for (const v of yd) sst += v * v;
+
+  function probar(tau, D) {
+    const a = Math.exp(-ts / tau), b = 1 - a, x = new Array(k1);
+    let xs = 0, sxx = 0, sxy = 0;
+    const di = Math.floor(D), fr = D - di;
+    for (let k = 0; k < k1; k++) {
+      const j = k - 1 - di;
+      const uj = j < 0 ? 0 : (j - 1 < 0 ? ud[j] * (1 - fr) : ud[j] * (1 - fr) + ud[j - 1] * fr);
+      xs = k === 0 ? 0 : a * xs + b * uj;
+      x[k] = xs; sxx += xs * xs; sxy += xs * yd[k];
+    }
+    if (sxx < 1e-9) return null;
+    const K = sxy / sxx;
+    let sse = 0; for (let k = 0; k < k1; k++) sse += (yd[k] - K * x[k]) ** 2;
+    return { K, c: y0, sse, tau, D, x };
+  }
+  let best = null;
+  const tmin = Math.max(ts / 5, 0.001), tmax = 2;
+  const Dmax = Math.min(Math.round(0.6 / ts), p.nPre - 1);
+  for (let D = 0; D <= Dmax; D += 0.25)
+    for (let i = 0; i < 45; i++) {
+      const tau = tmin * Math.pow(tmax / tmin, i / 44);
+      const r = probar(tau, D); if (r && (!best || r.sse < best.sse)) best = r;
+    }
+  if (!best) return { msg: 'No se pudo ajustar.' };
+  const b0 = best;
+  for (let D = Math.max(0, b0.D - 0.3); D <= b0.D + 0.3; D += 0.05)
+    for (let i = 0; i < 31; i++) {
+      const tau = Math.max(tmin, b0.tau * Math.pow(1.6, (i - 15) / 15));
+      const r = probar(tau, D); if (r && r.sse < best.sse) best = r;
+    }
+  const fit = 100 * (1 - Math.sqrt(best.sse) / Math.sqrt(sst));
+  const yhat = new Array(n).fill(null);
+  for (let k = 0; k < k1; k++) yhat[k] = best.K * best.x[k] + best.c;
+  const enPiso = best.tau <= tmin * 1.05;
+  return { K: best.K, tau: best.tau, Td: best.D * ts, fit, yhat, k1, u0, y0: best.c, enPiso, entrada, n: k1, ts };
+}
+function media(a, i0, i1) { let s = 0, n = 0; for (let k = i0; k < i1; k++) if (a[k] !== null && isFinite(a[k])) { s += a[k]; n++; } return n ? s / n : 0; }
+
+function pintarModelo() {
+  const el = $('#modelo');
+  const e = S.ver;
+  if (!e || !e.muestras.length) { el.innerHTML = '<p class="model-msg">Se calcula cuando hay un ensayo de escalón: I1, I2, I3 o V1.</p>'; return; }
+  const enCurso = e === S.actual && !e.guardado && !e.archivo;
+  if (enCurso) { el.innerHTML = '<p class="model-msg">Se calcula al terminar de llegar las muestras.</p>'; return; }
+  if (!S.modelo || S.modelo.clave !== e.clave || S.modelo.entrada !== S.entrada) S.modelo = Object.assign(ajustar(e, S.entrada), { clave: e.clave, entrada: S.entrada });
+  const m = S.modelo;
+  el.textContent = '';
+  const fila = document.createElement('div'); fila.className = 'model-row'; fila.style.marginBottom = '12px';
+  fila.innerHTML = '<span class="sub">Entrada</span><div class="seg" id="segEntrada"><button data-v="consigna">Consigna</button><button data-v="salida">Salida del variador</button></div>';
+  fila.querySelectorAll('button').forEach(b => {
+    b.classList.toggle('on', b.dataset.v === S.entrada);
+    b.onclick = () => { S.entrada = b.dataset.v; store.set('entrada', S.entrada); S.modelo = null; pintarModelo(); dibujarGraficas(); };
+  });
+  if (m.msg) { el.append(fila); const p = document.createElement('p'); p.className = 'model-msg'; p.textContent = m.msg; el.append(p); return; }
+  const tf = document.createElement('div'); tf.className = 'tf';
+  tf.innerHTML = '<span>G(s) =</span><span class="frac"><span>' + fmt(m.K, 2) + ' · e<sup>−' + fmt(m.Td, 3) + ' s</sup></span><span>' + fmt(m.tau, 3) + ' s + 1</span></span>';
+  const ps = document.createElement('div'); ps.className = 'params';
+  ps.innerHTML = ['<div class="param"><span>Ganancia K</span><b>' + fmt(m.K, 2) + '</b> <span>(mm/s)/Hz</span></div>',
+    '<div class="param"><span>Constante τ</span><b>' + fmt(m.tau * 1000, 0) + '</b> <span>ms</span></div>',
+    '<div class="param"><span>Retardo Td</span><b>' + fmt(m.Td * 1000, 0) + '</b> <span>ms</span></div>',
+    '<div class="param"><span>Ajuste</span><b>' + fmt(m.fit, 1) + ' %</b> <span>' + m.n + ' muestras</span></div>'].join('');
+  const nota = document.createElement('p'); nota.className = 'model-msg';
+  nota.textContent = (S.entrada === 'consigna'
+    ? 'Entrada: consigna confirmada por el variador. τ y Td incluyen la rampa del variador y se compensan entre sí: τ + Td = ' + fmt((m.tau + m.Td) * 1000, 0) + ' ms es más firme que cada uno.'
+    : 'Entrada: frecuencia de salida del variador (rampa incluida), leída cada 25 a 35 ms.')
+    + (m.enPiso ? ' τ quedó en el mínimo: con este Ts no se distingue.' : '')
+    + ' Desviaciones respecto de f0, hasta la vuelta a f0.';
+  const acc = document.createElement('div'); acc.className = 'model-row';
+  const bCopiar = document.createElement('button'); bCopiar.className = 'btn sm';
+  bCopiar.textContent = 'Copiar para MATLAB';
+  const linea = 'G = tf(' + m.K.toFixed(4) + ', [' + m.tau.toFixed(4) + ' 1], \'InputDelay\', ' + m.Td.toFixed(4) + ');   % ' + e.nombre + ', (mm/s)/Hz';
+  bCopiar.onclick = () => navigator.clipboard.writeText(linea).then(() => toast('Copiado: ' + linea), () => prompt('Copie la línea:', linea));
+  acc.append(bCopiar);
+  el.append(fila, tf, ps, nota, acc);
+}
+
+// ----------------------------------------------------------------------------- gráficas
+const SERIES = {
+  f: [{ k: 'fp', n: 'Pedida', c: '--s-pedida', dash: true }, { k: 'fc', n: 'Consigna', c: '--s-consigna' }, { k: 'fo', n: 'Salida del variador', c: '--s-salida' }],
+  v: [{ k: 'v', n: 'Medida (encoder)', c: '--s-vel' }, { k: 'mod', n: 'Modelo', c: '--s-modelo', dash: true }],
+  i: [{ k: 'i', n: 'Corriente', c: '--s-corr' }]
+};
+const UNIDAD = { f: 'Hz', v: 'mm/s', i: 'A' };
+const DEC = { f: 2, v: 1, i: 2 };
+const oculto = new Set(store.get('ocultas', []));
+const charts = {};
+
+function initCharts() {
+  document.querySelectorAll('.chart').forEach(div => {
+    const k = div.dataset.k, cv = div.querySelector('canvas');
+    charts[k] = { k, cv, div, h: +cv.getAttribute('height') };
+    cv.style.height = charts[k].h + 'px';
+    const leg = div.querySelector('.legend');
+    SERIES[k].forEach(s => {
+      const b = document.createElement('button');
+      b.dataset.k = s.k;
+      b.innerHTML = '<i class="' + (s.dash ? 'dash' : '') + '" style="border-color:var(' + s.c + ')"></i>' + s.n;
+      b.classList.toggle('off', oculto.has(s.k));
+      b.onclick = () => { if (oculto.has(s.k)) oculto.delete(s.k); else oculto.add(s.k); b.classList.toggle('off'); store.set('ocultas', [...oculto]); dibujarGraficas(); };
+      leg.append(b);
+    });
+    let arr = null;
+    const tDeX = ev => { const c = charts[k]; if (!c.geo) return null; const r = cv.getBoundingClientRect(); const x = ev.clientX - r.left; return c.geo.x0 + (x - c.geo.L) / c.geo.W * (c.geo.x1 - c.geo.x0); };
+    cv.addEventListener('pointerdown', ev => { if (S.vista !== 'ensayo') return; const t = tDeX(ev); if (t !== null) { arr = { a: t, b: t }; cv.setPointerCapture(ev.pointerId); } });
+    cv.addEventListener('pointermove', ev => { S.hoverT = tDeX(ev); if (arr) arr.b = S.hoverT; S.arrastre = arr; dibujarGraficas(true); });
+    cv.addEventListener('pointerup', () => {
+      if (arr && Math.abs(arr.b - arr.a) > 0.02) { S.zoom = [Math.min(arr.a, arr.b), Math.max(arr.a, arr.b)]; }
+      arr = null; S.arrastre = null; dibujarGraficas();
+    });
+    cv.addEventListener('pointerleave', () => { if (!arr) { S.hoverT = null; dibujarGraficas(true); } });
+    cv.addEventListener('dblclick', () => { S.zoom = null; dibujarGraficas(); });
+  });
+}
+
+function marcas(min, max, n) {
+  const span = max - min, paso0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(paso0))), r = paso0 / mag;
+  const paso = (r >= 7.5 ? 10 : r >= 3.5 ? 5 : r >= 1.5 ? 2 : 1) * mag;
+  const out = []; for (let v = Math.ceil(min / paso) * paso; v <= max + paso * 1e-6; v += paso) out.push(+v.toFixed(10));
+  return { out, paso };
+}
+
+function idxCercano(x, t) {
+  let lo = 0, hi = x.length - 1;
+  if (hi < 0) return -1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (x[m] < t) lo = m; else hi = m; }
+  return Math.abs(x[lo] - t) <= Math.abs(x[hi] - t) ? lo : hi;
+}
+
+function datosGraficas() {
+  if (S.vista === 'vivo') {
+    const ahora = performance.now() / 1000;
+    const x = S.vivo.map(p => p.t - ahora);
+    return { x, x0: -30, x1: 0, d: { fc: S.vivo.map(p => p.fc), fo: S.vivo.map(p => p.fo), v: S.vivo.map(p => p.v), i: S.vivo.map(p => p.i) }, vivo: true };
+  }
+  const e = S.ver;
+  if (!e || !e.muestras.length) return null;
+  const s = series(e);
+  const total = e.params && e.params.nTotal ? e.params.nTotal * s.ts : s.t[s.t.length - 1];
+  const mod = S.modelo && S.modelo.clave === e.clave && S.modelo.yhat ? S.modelo.yhat : null;
+  const d = { fp: s.fp, fc: s.fc, fo: s.fo, v: s.v, i: s.i };
+  if (mod) d.mod = mod;
+  return { x: s.t, x0: S.zoom ? S.zoom[0] : 0, x1: S.zoom ? S.zoom[1] : Math.max(total, s.ts), d, s };
+}
+
+function dibujarGraficas() {
+  const D = datosGraficas();
+  const hay = !!D && (D.vivo || D.x.length);
+  $('#vacio').classList.toggle('hidden', !!hay || S.vista === 'vivo');
+  $('#graficas').classList.toggle('hidden', !hay && S.vista !== 'vivo');
+  $('#bVerTodo').classList.toggle('hidden', !S.zoom || S.vista !== 'ensayo');
+  $('#bCsv').classList.toggle('hidden', S.vista !== 'ensayo' || !S.ver || !S.ver.muestras.length);
+  pieGraficas(D);
+  document.querySelectorAll('.legend button').forEach(b => b.classList.toggle('hidden', !D || !D.d[b.dataset.k]));
+  for (const k of Object.keys(charts)) dibujarChart(charts[k], D);
+}
+
+function pieGraficas(D) {
+  const f = $('#footInfo');
+  if (S.vista === 'vivo') { f.textContent = 'Últimos 30 s, lectura cada 0,2 s.'; return; }
+  if (!D) { f.textContent = ''; return; }
+  const e = S.ver;
+  f.textContent = e.nombre + ' · ' + e.muestras.length + ' muestras · Ts ' + e.ts + ' ms' + (D.s.esc !== 1 ? ' · salida del variador en 0,1 Hz (×10)' : '') + ' · arrastre para ampliar, doble clic para volver';
+}
+
+function dibujarChart(c, D) {
+  const cv = c.cv, dpr = window.devicePixelRatio || 1, w = cv.clientWidth, hh = c.h;
+  if (!w) return;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(hh * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(hh * dpr); }
+  const g = cv.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, w, hh);
+  const L = 52, R = 12, T = 20, B = 24, W = w - L - R, H = hh - T - B;
+  c.geo = null;
+  if (!D) return;
+  const x0 = D.x0, x1 = D.x1;
+  const vis = SERIES[c.k].filter(s => D.d[s.k] && !oculto.has(s.k));
+  let mn = Infinity, mx = -Infinity;
+  for (const s of vis) { const y = D.d[s.k]; for (let i = 0; i < y.length; i++) { if (D.x[i] < x0 || D.x[i] > x1) continue; const v = y[i]; if (v !== null && isFinite(v)) { if (v < mn) mn = v; if (v > mx) mx = v; } } }
+  if (!isFinite(mn)) { mn = 0; mx = c.k === 'f' ? 50 : 1; }
+  if (c.k !== 'f' || mn >= 0) mn = Math.min(mn, c.k === 'i' ? 0 : mn);
+  if (mx - mn < (c.k === 'i' ? 0.05 : 1)) { const m = (mx + mn) / 2, d = c.k === 'i' ? 0.025 : 0.5; mn = m - d; mx = m + d; }
+  const pad = (mx - mn) * 0.08; mn -= pad; mx += pad;
+  const ty = marcas(mn, mx, 4); mn = Math.min(mn, ty.out[0]); mx = Math.max(mx, ty.out[ty.out.length - 1]);
+  const X = t => L + (t - x0) / (x1 - x0) * W, Y = v => T + H - (v - mn) / (mx - mn) * H;
+  c.geo = { L, W, x0, x1 };
+  const fuente = '11px "Segoe UI", system-ui, sans-serif';
+  g.font = fuente; g.lineWidth = 1;
+  // rejilla y ejes
+  g.strokeStyle = css('--grid'); g.fillStyle = css('--axis'); g.textAlign = 'right'; g.textBaseline = 'middle';
+  const dy = ty.paso < 0.1 ? 2 : ty.paso < 1 ? 1 : 0;
+  for (const v of ty.out) { const y = Math.round(Y(v)) + .5; if (y < T - 1 || y > T + H + 1) continue; g.beginPath(); g.moveTo(L, y); g.lineTo(L + W, y); g.stroke(); g.fillText(fmt(v, dy), L - 8, y); }
+  const tx = marcas(x0, x1, Math.max(3, Math.floor(W / 90)));
+  const dx = tx.paso < 0.1 ? 2 : tx.paso < 1 ? 1 : 0;
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  for (const t of tx.out) { const x = Math.round(X(t)) + .5; if (x < L - 1 || x > L + W + 1) continue; g.beginPath(); g.moveTo(x, T); g.lineTo(x, T + H); g.stroke(); g.fillText(fmt(t, dx), x, T + H + 6); }
+  g.textAlign = 'right'; g.textBaseline = 'top'; g.fillText(UNIDAD[c.k], L - 8, 2);
+  g.textBaseline = 'top';
+  g.textAlign = 'right'; g.fillText('s', L + W, T + H + 6);
+  // marcas del escalón
+  if (!D.vivo && S.ver && S.ver.params) {
+    const p = S.ver.params, ts = S.ver.ts / 1000;
+    g.strokeStyle = css('--border-2'); g.setLineDash([3, 3]);
+    [p.nPre, p.nEsc ? p.nPre + p.nEsc : null].forEach(k => { if (k === null) return; const x = Math.round(X(k * ts)) + .5; if (x > L && x < L + W) { g.beginPath(); g.moveTo(x, T); g.lineTo(x, T + H); g.stroke(); } });
+    g.setLineDash([]);
+  }
+  // series
+  g.save(); g.beginPath(); g.rect(L, T - 1, W, H + 2); g.clip();
+  for (const s of vis) {
+    const y = D.d[s.k];
+    g.strokeStyle = css(s.c); g.lineWidth = s.k === 'mod' ? 2.6 : s.k === 'v' && !D.vivo ? 1.2 : 1.7; g.setLineDash(s.dash ? [7, 4] : []);
+    g.lineJoin = 'round';
+    g.beginPath(); let on = false;
+    for (let i = 0; i < y.length; i++) {
+      const v = y[i];
+      if (v === null || !isFinite(v)) { on = false; continue; }
+      const px = X(D.x[i]), py = Y(v);
+      if (on) g.lineTo(px, py); else { g.moveTo(px, py); on = true; }
+    }
+    g.stroke();
+  }
+  g.setLineDash([]); g.restore();
+  // selección para ampliar
+  if (S.arrastre && !D.vivo) {
+    const a = X(Math.max(x0, Math.min(S.arrastre.a, S.arrastre.b))), b = X(Math.min(x1, Math.max(S.arrastre.a, S.arrastre.b)));
+    g.fillStyle = css('--accent'); g.globalAlpha = .12; g.fillRect(a, T, b - a, H); g.globalAlpha = 1;
+  }
+  // cursor
+  if (S.hoverT !== null && S.hoverT >= x0 && S.hoverT <= x1 && D.x.length) {
+    const i = idxCercano(D.x, S.hoverT);
+    if (i >= 0) {
+      const t = D.x[i], x = Math.round(X(t)) + .5;
+      g.strokeStyle = css('--axis'); g.beginPath(); g.moveTo(x, T); g.lineTo(x, T + H); g.stroke();
+      const filas = [];
+      for (const s of vis) { const v = D.d[s.k][i]; if (v === null || !isFinite(v)) continue; const py = Y(v); g.fillStyle = css(s.c); g.beginPath(); g.arc(x, py, 3.2, 0, 7); g.fill(); filas.push([s, v]); }
+      g.font = '12px "Segoe UI", system-ui, sans-serif';
+      const lineas = [fmt(t, D.vivo ? 1 : 3) + ' s'].concat(filas.map(([s, v]) => s.n + '  ' + fmt(v, DEC[c.k]) + ' ' + UNIDAD[c.k]));
+      const bw = Math.max(...lineas.map(l => g.measureText(l).width)) + 26, bh = lineas.length * 17 + 8;
+      let bx = x + 12; if (bx + bw > L + W) bx = x - 12 - bw;
+      const by = T + 4;
+      g.fillStyle = css('--panel'); g.strokeStyle = css('--border-2'); g.globalAlpha = .96;
+      roundRect(g, bx, by, bw, bh, 7); g.fill(); g.globalAlpha = 1; g.stroke();
+      g.textAlign = 'left'; g.textBaseline = 'top';
+      lineas.forEach((l, j) => {
+        if (j > 0) { g.fillStyle = css(filas[j - 1][0].c); g.fillRect(bx + 9, by + 6 + j * 17 + 6, 8, 3); }
+        g.fillStyle = j === 0 ? css('--muted') : css('--text');
+        g.fillText(l, bx + (j ? 22 : 9), by + 6 + j * 17);
+      });
+    }
+  }
+}
+function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+
+function setVista(v) {
+  S.vista = v;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  $('#tituloGraf').textContent = v === 'vivo' ? 'En vivo' : (S.ver ? S.ver.nombre : 'Ensayo');
+  dibujarTodo();
+}
+function dibujarTodo() {
+  if (S.vista === 'ensayo') $('#tituloGraf').textContent = S.ver ? S.ver.nombre : 'Ensayo';
+  pintarModelo();
+  dibujarGraficas();
+}
+
+// ----------------------------------------------------------------------------- estado en pantalla
+function setPill(tipo, texto, lat) {
+  const p = $('#pill'); p.className = 'pill ' + (tipo || '') + (lat ? ' run' : ''); p.lastElementChild.textContent = texto;
+}
+function check(id, tipo, texto) { const el = $(id); el.className = 'check ' + (tipo || ''); el.querySelector('span').textContent = texto; }
+
+function pintar() {
+  const r = S.r, ok = S.conectado && !!r;
+  const bc = $('#bConectar');
+  bc.lastElementChild.textContent = S.conectado ? 'Desconectar' : 'Conectar PLC 1';
+  bc.classList.toggle('primary', !S.conectado);
+  if (!S.conectado) setPill('', 'Sin conexión');
+  else if (!r) setPill('bad', 'El PLC 1 no contesta');
+  else setPill('ok', 'PLC 1 en línea' + (S.io && S.io.port ? ' · ' + S.baud / 1000 + ' k' : ''), true);
+
+  const lab1 = ok && !!(r[1] & 1), l5 = ok && lab5(r), red5 = ok && !!(r[1] & 4);
+  const st5 = ok ? r[10] >> 8 : 0, fl = ok ? r[10] & 255 : 0;
+  check('#cPlc1', !ok ? '' : lab1 ? 'ok' : '', !S.conectado ? 'Sin conexión' : !r ? 'No contesta' : lab1 ? 'En laboratorio' : 'Operación normal');
+  check('#cPlc5', !ok ? '' : !red5 ? 'bad' : l5 ? 'ok' : lab1 ? 'warn' : '', !ok ? '—' : !red5 ? 'Sin red PPI' : l5 ? 'En laboratorio' : lab1 ? 'Entrando…' : 'Operación normal');
+  const segTxt = !l5 ? '—' : (fl & 8) ? 'Seta pulsada' : (fl & 16) ? 'Sin rearmar: pulse SB1 de Selección' : (fl & 64) ? 'Atasco' : 'Rearmada';
+  check('#cSeg', !l5 ? '' : (fl & 8) || (fl & 64) ? 'bad' : (fl & 16) ? 'warn' : 'ok', segTxt);
+  check('#cVfd', !l5 ? '' : (fl & 4) ? 'bad' : (fl & 2) ? 'ok' : 'warn', !l5 ? '—' : (fl & 4) ? 'Sin comunicación' : (fl & 2) ? 'Configurado' : 'Configurando');
+  $('#step1').classList.toggle('done', lab1 && l5);
+
+  const bm = $('#bModo');
+  const dentro = lab1 || l5;
+  bm.disabled = !ok || S.ocupado;
+  bm.textContent = dentro ? 'Salir del modo laboratorio' : 'Entrar al modo laboratorio';
+  bm.classList.toggle('primary', !dentro);
+
+  // aviso del modo
+  const av = $('#avisoModo'); let html = '';
+  if (!S.conectado && !('serial' in navigator) && !new URLSearchParams(location.search).get('puente')) html = banner('warn', 'Este navegador no tiene Web Serial', 'Abra el archivo con Microsoft Edge o Google Chrome.');
+  else if (ok && l5 && st5 === 6) html = banner('bad', 'Ensayo cortado', segTxt !== 'Rearmada' ? segTxt + '.' : (fl & 4) ? 'Se perdió la comunicación con el variador.' : 'Seta, atasco, rearme o variador.');
+  else if (ok && l5 && (fl & 16)) html = banner('warn', 'Selección sin rearmar', 'Pulse SB1 en el tablero de Selección.');
+  else if (S.conectado && !r) html = banner('bad', 'El PLC 1 no contesta', 'Selector del PLC 1 en RUN y cable A/B del conversor.');
+  if (av.dataset.h !== html) { av.innerHTML = html; av.dataset.h = html; }
+
+  // lecturas
+  const tile = (id, v, d, u) => { $(id).innerHTML = v === null || v === undefined || !isFinite(v) ? '—' : fmt(v, d) + '<small>' + u + '</small>'; };
+  if (l5) {
+    tile('#vFc', r[12] / 100, 2, 'Hz'); tile('#vFo', r[13] / 100 * S.escalaVivo, S.escalaVivo === 10 ? 1 : 2, 'Hz');
+    tile('#vV', S.velVivo, 0, 'mm/s'); tile('#vI', r[14] / 100, 2, 'A');
+  } else { ['#vFc', '#vFo', '#vI'].forEach(id => tile(id, null)); tile('#vV', ok && S.velVivo !== null ? S.velVivo : null, 0, 'mm/s'); }
+
+  // estado del ensayo
+  const st = $('#stEnsayo');
+  let tipo = '', texto = !S.conectado ? 'Sin conexión' : !r ? 'Sin lectura' : ESTADOS[l5 ? st5 : 0];
+  if (ok && l5) tipo = st5 === 4 ? 'run' : st5 === 6 ? 'bad' : st5 === 5 ? 'ok' : st5 === 2 || st5 === 3 || st5 === 7 ? 'warn' : '';
+  if (ok && lab1 && !l5) { texto = 'Esperando a Selección'; tipo = 'warn'; }
+  st.className = 'st ' + tipo; st.lastElementChild.textContent = texto;
+  const e = S.actual, prog = $('#prog');
+  if (ok && l5 && st5 === 7) { prog.classList.remove('hidden'); $('#barReg').style.width = '0'; $('#progTxt').textContent = 'Gira a ' + fmt(r[12] / 100, 1) + ' Hz sin registrar'; }
+  else if (ok && l5 && (st5 === 2 || st5 === 3)) { prog.classList.remove('hidden'); $('#barReg').style.width = '0'; $('#progTxt').textContent = st5 === 2 ? 'Escribiendo rampas y fuentes en el variador' : 'Asentando a f0 antes de registrar'; }
+  else if (ok && l5 && e && e.id === r[15] >> 8 && e.params) {
+    const total = e.params.nTotal || 1, reg = r[11], cop = e.muestras.length;
+    const barra = $('#barReg');
+    prog.classList.remove('hidden');
+    if (st5 === 4) { barra.className = ''; barra.style.width = (100 * reg / total) + '%'; $('#progTxt').textContent = e.nombre + ': registrando ' + reg + ' de ' + total + ' muestras'; }
+    else { barra.className = 'copy'; barra.style.width = (100 * cop / Math.max(reg, 1)) + '%'; $('#progTxt').textContent = e.guardado ? e.nombre + ': ' + cop + ' muestras guardadas' : e.nombre + ': recibiendo ' + cop + ' de ' + reg + ' muestras'; }
+  } else prog.classList.add('hidden');
+
+  pintarBotones();
+  if (S.vista === 'vivo') dibujarGraficas();
+}
+
+function pintarBotones() {
+  const r = S.r, ok = S.conectado && !!r;
+  const listo = ok && (r[1] & 1) && lab5(r), st5 = ok ? r[10] >> 8 : 0;
+  const { err } = parametros();
+  const enMarcha = st5 >= 2 && st5 <= 4;
+  $('#bIniciar').disabled = !listo || enMarcha || st5 === 7 || err.length > 0 || S.ocupado || !!S.pendiente;
+  $('#bMarcha').disabled = !listo || enMarcha || S.ocupado;
+  $('#bMarcha').textContent = st5 === 7 ? 'Parar la marcha' : 'Marcha a f0';
+  $('#bParar').disabled = !listo || !(enMarcha || st5 === 7) || S.ocupado;
+  $('#step2').classList.toggle('done', !!(S.actual && S.actual.guardado));
+}
+function banner(tipo, t, d) { return '<div class="banner ' + tipo + '"><div><b>' + t + '</b><span>' + d + '</span></div></div>'; }
+
+// ----------------------------------------------------------------------------- arranque
+function init() {
+  const pr = $('#presets');
+  PRESETS.forEach(p => { const b = document.createElement('button'); b.className = 'chip'; b.dataset.id = p.id; b.textContent = p.id; b.onclick = () => elegirPreset(p.id); pr.append(b); });
+  for (const [k, sel] of Object.entries(campos)) $(sel).addEventListener('input', ev => cambiar(k, +ev.target.value));
+  $('#iTs').addEventListener('change', ev => cambiar('ts', +ev.target.value));
+  document.querySelectorAll('#segTipo button').forEach(b => b.onclick = () => {
+    cambiar('tipo', b.dataset.v);
+    document.querySelectorAll('#segTipo button').forEach(x => x.classList.toggle('on', x === b));
+    $('#fEsc').classList.toggle('hidden', b.dataset.v !== 'vuelta');
+  });
+  $('#iNombre').addEventListener('input', ev => { ev.target.dataset.editado = ev.target.value ? '1' : ''; if (!ev.target.value) delete ev.target.dataset.editado; });
+  $('#bConectar').onclick = conectar;
+  $('#bModo').onclick = modo;
+  $('#bIniciar').onclick = iniciar;
+  $('#bMarcha').onclick = marcha;
+  $('#bParar').onclick = parar;
+  $('#bCsv').onclick = () => descargarCsv(S.ver);
+  $('#bVerTodo').onclick = () => { S.zoom = null; dibujarGraficas(); };
+  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => setVista(b.dataset.v));
+  $('#iCmm').value = S.cmm;
+  $('#iCmm').addEventListener('change', ev => { const v = +ev.target.value; if (v > 0) { S.cmm = v; store.set('cmm', v); S.modelo = null; dibujarTodo(); } });
+  $('#fCsv').addEventListener('change', async ev => {
+    const f = ev.target.files[0]; ev.target.value = '';
+    if (!f) return;
+    try { const e = leerCsv(await f.text(), f.name); S.ver = e; S.zoom = null; S.modelo = null; setVista('ensayo'); pintarLista(); toast(f.name + ': ' + e.muestras.length + ' muestras'); }
+    catch (err) { toast(f.name + ': ' + err.message, 'bad'); }
+  });
+  window.addEventListener('resize', () => { revisar(); dibujarGraficas(); });
+  window.addEventListener('beforeunload', ev => { if (S.conectado && S.r && (S.r[1] & 1)) { ev.preventDefault(); ev.returnValue = ''; } });
+  initCharts();
+  cargarForm();
+  pintarLista();
+  setVista('vivo');
+  pintar();
+  if (store.get('autoconectar', false) && 'serial' in navigator)
+    navigator.serial.getPorts().then(ps => { if (ps.length === 1 && !S.conectado) abrirCon(new PuertoSerie(ps[0]), [115200, 19200]); });
+  setInterval(() => { if (S.vista === 'vivo') dibujarGraficas(); }, 500);
+}
+init();
+</script>
+</body>
+</html>

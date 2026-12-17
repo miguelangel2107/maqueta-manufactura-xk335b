@@ -1,0 +1,23 @@
+{
+ "G": 6.11,
+ "v0": 60.9,
+ "tau": 0.055,
+ "theta": 0.04,
+ "s_max": 200.0,
+ "fa": 13.9,
+ "fp": 9.3,
+ "I0": 0.0,
+ "kI": 0.0008112453125580227,
+ "sintetico": false,
+ "lat_consigna": 0.095,
+ "fecha": "2026-11-07",
+ "fuente": "I1 y V1 (G, v0, tau, theta), Z1 y Z2 (fa, fp), P1 y P2 (corriente en A, escala 0,01 A confirmada)",
+ "nota": "s_max sin medir: P1 muestra que pasa de unos 150 mm/s sin detenerse; 200 es un supuesto. theta: consigna confirmada a banda.",
+ "corriente": {
+  "escala": "0,01 A, confirmada",
+  "i_vacio_30hz_A": 0.028,
+  "i_vacio_50hz_A": 0.07,
+  "A_por_mm_s_de_carga": 0.00101,
+  "nota": "medias de 0,5 s; una muestra suelta alterna con 0. El vacio cambia con la frecuencia: comparar a la misma f."
+ }
+}

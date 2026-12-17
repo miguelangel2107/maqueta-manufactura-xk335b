@@ -1,0 +1,127 @@
+% =====================================================================
+%  ETN-1034 — Laboratorio 4: modelo analítico en espacio de estados
+% =====================================================================
+\section{Modelo analítico de la cinta en espacio de estados}
+
+\subsection{Descripción física}
+
+La cinta de Selección es una cadena de tres subsistemas en serie
+(Figura~\ref{fig:cadena_cinta}): el variador Powtran PI9100A, que lleva su
+frecuencia de salida $f$ hacia la consigna $u$ con una rampa; el motor de
+inducción de 25~W con su reductor 10:1, que arrastra la banda; y la banda,
+cuya posición se mide con el encoder incremental en el contador rápido HSC0
+del PLC~5.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,
+  b/.style={draw, thick, rounded corners=2pt, fill=lightbg, minimum width=2.6cm, minimum height=1.1cm, align=center},
+  flecha/.style={-{Latex}, thick}]
+  \node[b] (vfd) at (0,0) {Variador\\$\tau_v$};
+  \node[b] (mot) at (4,0) {Motor + reductor\\+ banda: $K,\ \tau_f$};
+  \node[b] (int) at (8,0) {Integrador\\$\int v\,dt$};
+  \draw[flecha] (-2.4,0) -- node[above]{$u$ [Hz]} (vfd);
+  \draw[flecha] (vfd) -- node[above]{$f=x_3$} (mot);
+  \draw[flecha] (mot) -- node[above]{$v=x_2$} (int);
+  \draw[flecha] (int) -- node[above]{$p=x_1$} (10.4,0);
+  \draw[flecha] (4,1.4) node[above]{$d$ (carga / freno)} -- (mot);
+\end{tikzpicture}
+\caption{Cadena causal de la cinta: consigna → frecuencia → velocidad → posición.}
+\label{fig:cadena_cinta}
+\end{figure}
+
+\subsection{Ecuaciones del sistema}
+
+\paragraph{Mecánica del eje.} Reducida al eje del motor, con inercia $J$,
+fricción viscosa $b$ y par de carga $T_L$:
+\begin{equation}
+  J\,\dot{\omega} = T_m - b\,\omega - T_L .
+\end{equation}
+En la zona de trabajo (por encima de 19~Hz) el par del motor de inducción
+crece de forma casi lineal con el deslizamiento, $T_m \approx k_s(\omega_s-\omega)$,
+con la velocidad síncrona $\omega_s=4\pi f/P$ proporcional a la frecuencia.
+Reemplazando y pasando a la velocidad lineal de la banda $v=r\,\omega/N$
+(radio del rodillo $r$, reductor $N=10$) queda una ecuación de primer orden:
+\begin{equation}
+  \tau_f\,\dot{v} = -v + K f - v_0 - d ,
+  \qquad \tau_f=\frac{J}{k_s+b},
+  \label{eq:mecanica}
+\end{equation}
+donde $K$ agrupa la relación frecuencia--velocidad, $v_0$ es el término fijo
+del deslizamiento en vacío y $d$ es la carga expresada como pérdida de
+velocidad. $K$ y $v_0$ se midieron en la curva estática de la sección ETN-902
+($K\approx 6{,}1$ a $6{,}4$~mm/s por Hz, $v_0\approx 61$ a $72$~mm/s).
+
+\paragraph{Variador.} La rampa de aceleración del PI9100A se aproxima con
+un primer orden de constante $\tau_v$:
+\begin{equation}
+  \tau_v\,\dot{f} = -f + u .
+\end{equation}
+
+\paragraph{Banda.} La posición es la integral de la velocidad:
+$\dot{p}=v$.
+
+\subsection{Representación matricial}
+
+Con el vector de estado
+\begin{equation}
+  x=\begin{bmatrix} x_1\\ x_2\\ x_3\end{bmatrix}=
+  \begin{bmatrix} p\ \text{[mm]}\\ v\ \text{[mm/s]}\\ f\ \text{[Hz]}\end{bmatrix},
+\end{equation}
+trabajando en desviación respecto del punto de operación (lo que elimina
+$v_0$), el modelo lineal es $\dot{x}=Ax+Bu+Ed$, $y=Cx+Du$:
+\begin{equation}
+A=\begin{bmatrix} 0 & 1 & 0\\ 0 & -\dfrac{1}{\tau_f} & \dfrac{K}{\tau_f}\\ 0 & 0 & -\dfrac{1}{\tau_v}\end{bmatrix},\quad
+B=\begin{bmatrix}0\\0\\ \dfrac{1}{\tau_v}\end{bmatrix},\quad
+E=\begin{bmatrix}0\\ -\dfrac{1}{\tau_f}\\ 0\end{bmatrix},\quad
+C=\begin{bmatrix}1 & 0 & 0\end{bmatrix},\quad D=0 .
+\end{equation}
+
+\begin{table}[H]
+  \centering\small
+  \begin{tabularx}{\linewidth}{>{\centering\arraybackslash}p{1.2cm} >{\raggedright\arraybackslash}p{3.3cm} Y}
+    \toprule
+    \textbf{Estado} & \textbf{Magnitud física} & \textbf{Cómo se obtiene en la planta} \\
+    \midrule
+    $x_1=p$ & Posición de la banda [mm] & Contador rápido HSC0 del PLC~5 ÷ 16,67 cuentas/mm. \\
+    $x_2=v$ & Velocidad de la banda [mm/s] & Diferencia de cuentas por periodo de muestreo. \\
+    $x_3=f$ & Frecuencia de salida del variador [Hz] & Registro 0x1001 del PI9100A por Modbus RTU (en 0,1~Hz). \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Significado físico de cada componente del vector de estado.}
+  \label{tab:estados}
+\end{table}
+
+\subsection{Valores numéricos}
+
+Con $K=6{,}43$~mm/s/Hz (ensayo I1), $\tau_f=0{,}055$~s (ensayo V1, donde la
+rampa de 0,5~s deja ver la dinámica del motor) y $\tau_v=0{,}10$~s
+(rampa medida de 50~Hz/s para escalones de 10~Hz):
+\begin{equation}
+A=\begin{bmatrix} 0 & 1 & 0\\ 0 & -18{,}18 & 116{,}9\\ 0 & 0 & -10\end{bmatrix},\qquad
+B=\begin{bmatrix}0\\0\\10\end{bmatrix},\qquad
+C=\begin{bmatrix}1&0&0\end{bmatrix}.
+\end{equation}
+Los autovalores son $\lambda=\{0;\ -18{,}2;\ -10\}$~s$^{-1}$: un integrador
+(la posición crece sin límite mientras la banda gira) y dos polos estables,
+el del motor más rápido que el del variador. Por eso, desde la consigna, la
+dinámica que domina es la rampa del variador más el retardo de la red
+Modbus, como confirma el modelo de caja negra de la sección ETN-902.
+
+\begin{figure}[H]
+  \centering
+  \figuraocaptura{img/matlab_ss_consola.png}{Ventana de comandos de MATLAB tras ejecutar lab4\_identificacion.m (bloque sys = ss(A,B,C,D)).}
+  \caption{Modelo en espacio de estados construido con \texttt{ss(A,B,C,D)} en MATLAB (captura de la ventana de comandos).}
+  \label{fig:ss_consola}
+\end{figure}
+
+\subsection{Limitaciones del modelo}
+\begin{itemize}
+  \item Es lineal: no reproduce la zona muerta (la banda arranca a 13,9~Hz
+        y se detiene a 9,3~Hz) ni la saturación de par.
+  \item Supone el variador como primer orden; en realidad es una rampa de
+        pendiente fija (50~Hz/s) más un retardo de comunicación de 90 a
+        100~ms entre el PLC~5 y el variador.
+  \item No incluye la ondulación mecánica de unos 12~mm de periodo que se
+        ve en la velocidad medida.
+\end{itemize}
