@@ -1,0 +1,30 @@
+\section{Conclusiones y Recomendaciones}
+
+\subsection{Conclusiones}
+\begin{enumerate}
+  \item El gemelo digital de la cinta reproduce los ensayos reales con
+        96,8 a 98,5~\% de varianza explicada, por encima del 95~\% que exige
+        la guía, tanto con el modelo de caja negra como con el modelo físico
+        de tres estados.
+  \item El tiempo muerto de 0,151~s limita el ancho de banda del lazo
+        cerrado a unos 3,3~rad/s; con la regla de Åström resulta
+        $T=50$~ms, que además coincide con el refresco del variador y con
+        la interrupción del PLC~5.
+  \item La función discreta es $G(z)=z^{-4}(2{,}644z+0{,}0432)/(z-0{,}582)$,
+        con ganancia estática conservada (6,43~mm/s por Hz).
+  \item El sistema es controlable (rango 3) y observable midiendo la
+        posición con el encoder (rango 3); midiendo solo la velocidad la
+        posición no es observable (rango 2).
+\end{enumerate}
+
+\subsection{Recomendaciones}
+\begin{enumerate}
+  \item Usar la ecuación en diferencias de $G(z)$ para sintonizar y probar
+        el PI del Lab~6 en el gemelo antes de descargarlo en el PLC~5.
+  \item Filtrar la velocidad (media de 50~ms o más) antes de usarla en el
+        controlador, para no realimentar la cuantización del encoder.
+  \item Para el LQR del Lab~7, leer la frecuencia del variador por Modbus
+        como tercer estado en lugar de estimarla.
+\end{enumerate}
+
+\FloatBarrier
