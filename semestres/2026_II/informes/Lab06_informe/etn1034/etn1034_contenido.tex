@@ -1,0 +1,128 @@
+% =====================================================================
+%  ETN-1034 — Laboratorio 6: implementación en el PLC 5
+% =====================================================================
+\section{Implementación del PI en el PLC~5 (CPU 224XP CN)}
+
+\subsection{Interrupción temporizada}
+
+El algoritmo corre en una rutina de interrupción, no en el ciclo principal,
+para que el periodo de muestreo no dependa del tiempo de ciclo del PLC.
+La CPU S7-200 tiene dos interrupciones temporizadas: la~0 (evento~10,
+periodo en SMB34) y la~1 (evento~11, periodo en SMB35). La~0 ya la usa el
+registro de los ensayos (\texttt{INT\_LAB\_MUESTRA}), así que el PI usa la~1:
+
+\begin{lstlisting}[basicstyle=\ttfamily\small, columns=fullflexible, frame=leftline, rulecolor=\color{accent}, xleftmargin=1.5em]
+LD     M18.1               // flanco de activacion del PI
+MOVD   HC0, VD568          // posicion inicial del encoder
+MOVB   50, SMB35           // periodo de la interrupcion 1: 50 ms
+ATCH   INT_PI_CINTA, 11    // evento 11 -> rutina del PI
+\end{lstlisting}
+
+Cuando el PI se desactiva, \texttt{DTCH 11} separa la interrupción y la
+cinta vuelve al control normal de la unidad.
+
+\subsection{Estructura de la rutina \texttt{INT\_PI\_CINTA}}
+
+\begin{table}[H]
+  \centering\small
+  \begin{tabularx}{\linewidth}{>{\centering\arraybackslash}p{1.6cm} Y >{\raggedright\arraybackslash}p{3.6cm}}
+    \toprule
+    \textbf{Network} & \textbf{Función} & \textbf{Memoria} \\
+    \midrule
+    1--3 & Cuentas del encoder en el periodo: $\Delta c=\text{HC0}(k)-\text{HC0}(k-1)$, en valor absoluto y pasadas a REAL & VD560..VD572 \\
+    4 & Referencia: media de 20 periodos (1~s) de la velocidad al activar el PI; el integrador arranca en la frecuencia actual & VD580..VD592 \\
+    5 & Error, integrador $I(k)=I(k-1)+K_iT\,e$ y salida $u=I+K_p e$ más la frecuencia base & VD596..VD624 \\
+    6 & Techo: $f_0+15$~Hz y nunca más de 50,00~Hz & VD624 \\
+    7--8 & Antiwindup por arriba y por abajo: el exceso se descuenta del integrador & VD592, VD628 \\
+    9--10 & Banda muerta de 0,05~Hz: solo se escribe una consigna nueva al variador si cambió & VW480 \\
+    11--14 & Corte de seguridad: si la banda cae a menos de la mitad de la referencia durante 1~s, se para la cinta & VW648, VB240 \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Estructura del programa del PI (código completo en el Anexo).}
+  \label{tab:networks}
+\end{table}
+
+\subsection{Escalado de variables}
+
+\begin{table}[H]
+  \centering\small
+  \begin{tabularx}{\linewidth}{l l Y}
+    \toprule
+    \textbf{Señal} & \textbf{Dato crudo} & \textbf{Conversión a unidades de ingeniería} \\
+    \midrule
+    Velocidad & cuentas de HC0 por 50~ms & $v=\Delta c/(0{,}05\cdot 16{,}67)$ mm/s \\
+    Consigna al variador & VW480, centésimas de Hz & registro \texttt{0x1000}: 10000 = 100~\% de 50~Hz \\
+    Frecuencia de salida & registro \texttt{0x1001} & 0,1~Hz por unidad (medido; el manual indica 0,01) \\
+    Corriente & registro \texttt{0x1004} & 0,01~A por unidad \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Escalado de las señales de la cinta.}
+  \label{tab:escalado}
+\end{table}
+
+\subsection{Lógica de eventos y seguridad}
+
+El PI no sustituye a la lógica secuencial de la unidad: es un estado más
+dentro de ella. Solo se activa en el modo laboratorio, durante la marcha a
+frecuencia fija o en un ensayo con $f_0=f_1$ (Network~1 de
+\texttt{SBR\_PI\_CINTA}). La seta de emergencia, el rearme y las alarmas de
+Selección siguen actuando desde \texttt{SBR\_SEGURIDAD}: al terminar la marcha
+o el ensayo, el PI pierde su condición de activación y \texttt{DTCH 11} separa
+la interrupción, de modo que deja de escribir consignas al variador.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small, node distance=2.6cm,
+  est/.style={draw, thick, rounded corners, fill=lightbg, minimum width=2.4cm, minimum height=0.9cm, align=center},
+  fl/.style={-{Latex}, thick}]
+  \node[est] (rep) {Reposo\\(sin PI)};
+  \node[est, right=of rep] (asi) {Asentamiento\\1 s a $f_0$};
+  \node[est, right=of asi] (ref) {Toma de\\referencia (1 s)};
+  \node[est, below=1.6cm of ref] (pi) {PI activo\\cada 50 ms};
+  \node[est, below=1.6cm of rep] (cor) {Corte\\cinta parada};
+  \draw[fl] (rep) -- node[above, font=\scriptsize]{marcha a $f_0$} (asi);
+  \draw[fl] (asi) -- node[above, font=\scriptsize]{T62} (ref);
+  \draw[fl] (ref) -- node[right, font=\scriptsize]{20 periodos} (pi);
+  \draw[fl] (pi) -- node[above, font=\scriptsize]{$v<v_{\text{ref}}/2$ durante 1 s} (cor);
+  \draw[fl] (cor) -- node[left, font=\scriptsize]{rearme} (rep);
+  \draw[fl] (pi.north west) -- node[above, sloped, font=\scriptsize]{seta / parar / fin} (rep.south east);
+\end{tikzpicture}
+\caption{Estados del lazo de velocidad dentro de la unidad de Selección.}
+\label{fig:estados_pi}
+\end{figure}
+
+\subsection{Lazo abierto real}
+
+Antes de cerrar el lazo se registró el efecto de un freno manual sobre la
+cinta en lazo abierto a 30~Hz (ensayo P1 del 7 de noviembre):
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{img/p1_lazo_abierto.png}
+  \caption{Lazo abierto real: con el freno (zona sombreada) la velocidad cae de unos 120 a 40~mm/s y la frecuencia no cambia; solo la corriente delata la carga.}
+  \label{fig:p1}
+\end{figure}
+
+\subsection{Lazo cerrado real}
+
+\begin{infobox}[title={Ensayos pendientes en la planta}]
+El programa \texttt{Control\_Cinta\_PLC5.awl} pasó 17 de 17 pruebas en la CPU
+virtual con el modelo real de la cinta, pero todavía no se descargó al PLC~5.
+Faltan los ensayos C0 (sin freno), C1 (freno medio), C2 (freno fuerte) y C3
+(freno a 40~Hz), con la medición de \texttt{SMW22/24/26} para conocer la carga
+que agrega el PI al ciclo, y la verificación del periodo con osciloscopio.
+\end{infobox}
+
+\begin{figure}[H]
+  \centering
+  \figuraocaptura[0.9\textwidth]{img/c1_lazo_cerrado.png}{Gráfica del ensayo C1 (freno medio con el PI activo): velocidad, frecuencia y corriente.}
+  \caption{Lazo cerrado real con freno medio (ensayo C1).}
+  \label{fig:c1}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \figuraocaptura[0.7\textwidth]{img/osciloscopio_periodo.png}{Osciloscopio en una salida auxiliar que conmuta en cada interrupción: periodo de 50 ms y su jitter.}
+  \caption{Verificación del periodo de muestreo en el PLC~5.}
+  \label{fig:osc}
+\end{figure}

@@ -1,0 +1,63 @@
+SUBROUTINE_BLOCK SBR_PI_CINTA:SBR11
+TITLE=PI DE VELOCIDAD DE LA CINTA: ACTIVACION Y REFERENCIA
+BEGIN
+Network 1 // Activo en la marcha de prueba o en un ensayo con f0 = f1
+LD     M17.0
+LDB=   VB240, 7
+LDB=   VB240, 4
+AW=    VW500, VW502
+OLD
+ALD
+=      M18.0
+
+Network 2 // Primer ciclo: ganancias de partida (las cambia el SCADA o la tabla de estado)
+LD     SM0.1
+MOVR   3.3749, VD600
+MOVR   3.0681, VD604
+MOVR   1500.0, VD632
+MOVW   +0, VW652
+
+Network 3 // Kp y Ki del SCADA: NETW del PLC 1 en VB136..VB141 (Kp x 1000, Ki x 1000, secuencia)
+LDW<>  VW140, VW652
+AW<>   VW140, +0
+ITD    VW136, VD656
+DTR    VD656, VD656
+/R     1000.0, VD656
+MOVR   VD656, VD600
+ITD    VW138, VD660
+DTR    VD660, VD660
+/R     1000.0, VD660
+MOVR   VD660, VD604
+MOVW   VW140, VW652
+
+Network 4 // Flanco de activacion: descriptor del encoder e interrupcion
+LD     M18.0
+EU
+=      M18.1
+LD     M18.1
+MOVD   HC0, VD568
+MOVB   50, SMB35
+ATCH   INT_PI_CINTA, 11
+
+Network 5 // Al activar o con una orden aceptada: se vuelve a tomar la referencia
+LD     M18.1
+O      M17.5
+O      M17.6
+=      M18.4
+LD     M18.4
+R      M18.3, 1
+MOVW   +0, VW584
+MOVD   +0, VD580
+MOVW   +0, VW648
+
+Network 6 // Asentamiento antes de tomar la referencia
+LD     M18.0
+AN     M18.4
+TON    T62, +10
+LD     T62
+=      M18.2
+
+Network 7 // Fin: sin interrupcion
+LD     M18.0
+ED
+DTCH   11

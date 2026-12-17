@@ -1,0 +1,123 @@
+% =====================================================================
+%  ETN-902 — Laboratorio 6: diseño del PI discreto y ecuación de diferencias
+% =====================================================================
+\section{Diseño del controlador PI discreto}
+
+\subsection{Planta y especificación}
+
+La planta es la cinta de Selección identificada en los Labs~4 y~5. Para el
+diseño se usa el modelo físico medido con la consigna confirmada por el
+variador ($G=6{,}11$~mm/s por Hz, $\tau=0{,}055$~s) y se agrupan todos los
+retardos del lazo:
+\begin{equation}
+  \theta_{\text{tot}} = \underbrace{0{,}095}_{\text{PLC 5}\to\text{variador}}
+  + \underbrace{0{,}040}_{\text{variador}\to\text{banda}}
+  + \underbrace{T/2}_{\text{ZOH}} = 0{,}160\ \text{s}.
+\end{equation}
+El objetivo es mantener la velocidad de la banda constante cuando aparece
+una carga (pieza, freno o fricción), algo que en lazo abierto no ocurre.
+
+\subsection{Sintonía por modelo interno (IMC)}
+
+Para una planta de primer orden con retardo, el método IMC da un PI con
+\begin{equation}
+  K_p=\frac{\tau}{G(\lambda+\theta_{\text{tot}})},\qquad T_i=\tau,\qquad K_i=\frac{K_p}{T_i}.
+\end{equation}
+Se eligió la constante del lazo cerrado $\lambda=\theta_{\text{tot}}$, el
+valor más rápido que mantiene un margen de fase cómodo con este retardo:
+\begin{equation}
+  K_p=\frac{0{,}055}{6{,}11\,(0{,}16+0{,}16)}=0{,}0281\ \frac{\text{Hz}}{\text{mm/s}},\qquad
+  K_i=\frac{0{,}0281}{0{,}055}=0{,}511\ \frac{\text{Hz}}{\text{mm/s}\cdot\text{s}}.
+\end{equation}
+
+\subsection{Controlador discreto y ecuación de diferencias}
+
+Con integración rectangular hacia adelante y $T=50$~ms:
+\begin{equation}
+  C(z)=K_p+K_iT\,\frac{z}{z-1}=\frac{0{,}0537\,z-0{,}0281}{z-1}.
+\end{equation}
+En el PLC se programa en la forma de integrador separado, que permite el
+antiwindup:
+\begin{align}
+  e(k) &= r - v(k),\\
+  I(k) &= I(k-1)+K_iT\,e(k),\\
+  u(k) &= I(k)+K_p\,e(k).
+\end{align}
+El PLC trabaja con cuentas del encoder por periodo y con la frecuencia en
+centésimas de Hz. Una cuenta en 50~ms vale $1/(0{,}05\cdot 16{,}67)=1{,}2$~mm/s,
+de modo que las ganancias cargadas en la CPU son:
+
+\begin{table}[H]
+  \centering\small
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Ganancia} & \textbf{Unidades físicas} & \textbf{En el PLC (0,01~Hz por cuenta)} & \textbf{Dirección} \\
+    \midrule
+    $K_p$ & 0,0281 Hz/(mm/s) & 3,375 & VD600 (REAL) \\
+    $K_iT$ & 0,0256 Hz/(mm/s) & 3,068 & VD604 (REAL) \\
+    \bottomrule
+  \end{tabular}
+  \caption{Ganancias del PI en unidades físicas y en las del programa del PLC~5.}
+  \label{tab:ganancias}
+\end{table}
+
+\subsection{Estabilidad}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{img/bode_lazo.png}
+  \caption{Diagrama de Bode del lazo abierto $C(z)G(z)$ con el retardo de la planta.}
+  \label{fig:bode}
+\end{figure}
+
+\begin{table}[H]
+  \centering\small
+  \begin{tabular}{lc}
+    \toprule
+    \textbf{Indicador} & \textbf{Valor} \\
+    \midrule
+    Margen de ganancia & 8,7 dB \\
+    Margen de fase & 54,7° \\
+    Frecuencia de cruce & 3,25 rad/s \\
+    Polo dominante en lazo cerrado & $|z|=0{,}845$ \\
+    Sobreimpulso ante escalón de referencia & 12,5~\% \\
+    Tiempo de establecimiento & 1,10 s \\
+    \bottomrule
+  \end{tabular}
+  \caption{Estabilidad y desempeño del lazo cerrado simulado.}
+  \label{tab:margenes}
+\end{table}
+
+La frecuencia de cruce (3,25~rad/s) coincide con el límite de
+$1/(2\theta)=3{,}31$~rad/s que se usó en el Lab~5 para elegir $T$: el PI
+aprovecha todo el ancho de banda que permite el retardo sin perder margen.
+
+\subsection{Lazo abierto contra lazo cerrado (simulación)}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{img/simulacion_pi.png}
+  \caption{Simulación con el modelo identificado: escalón de 10~mm/s en la referencia y freno equivalente a 50~mm/s entre 4 y 7~s. Arriba, velocidad; abajo, frecuencia que ordena el PI.}
+  \label{fig:sim_pi}
+\end{figure}
+
+\begin{table}[H]
+  \centering\small
+  \begin{tabular}{lcc}
+    \toprule
+    & \textbf{Lazo abierto} & \textbf{Lazo cerrado (PI)} \\
+    \midrule
+    Pérdida de velocidad durante el freno (régimen) & 50,0 mm/s & 0,1 mm/s \\
+    Tiempo para volver a menos de 5~mm/s de error & no vuelve & 0,60 s \\
+    Frecuencia adicional que pide el controlador & --- & 7,8 Hz \\
+    \bottomrule
+  \end{tabular}
+  \caption{Rechazo de la perturbación de carga.}
+  \label{tab:rechazo}
+\end{table}
+
+El PI no puede evitar la caída inicial (unos 48~mm/s), porque la orden
+tarda 0,16~s en llegar a la banda; lo que sí hace es devolver la velocidad
+a la referencia en 0,6~s y mantenerla mientras dura el freno, subiendo la
+frecuencia unos 7,8~Hz. Al soltar el freno aparece el pico contrario, que el
+antiwindup del programa limita.

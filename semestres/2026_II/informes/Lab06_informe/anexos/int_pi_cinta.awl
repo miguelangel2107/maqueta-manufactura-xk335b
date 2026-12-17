@@ -1,0 +1,103 @@
+INTERRUPT_BLOCK INT_PI_CINTA:INT2
+TITLE=PI DE VELOCIDAD DE LA CINTA
+BEGIN
+Network 1 // Cuentas del intervalo, siempre en positivo
+LD     SM0.0
+MOVD   HC0, VD560
+MOVD   VD560, VD564
+-D     VD568, VD564
+MOVD   VD560, VD568
+
+Network 2
+LDD<   VD564, +0
+MOVD   +0, VD576
+-D     VD564, VD576
+MOVD   VD576, VD564
+
+Network 3
+LD     SM0.0
+DTR    VD564, VD572
+
+Network 4 // Referencia: media de 20 intervalos (1 s). El integrador parte de la frecuencia actual
+LD     M18.2
+AN     M18.3
++D     VD564, VD580
+INCW   VW584
+LD     M18.2
+AN     M18.3
+AW>=   VW584, +20
+DTR    VD580, VD588
+/R     20.0, VD588
+ITD    VW480, VD592
+DTR    VD592, VD592
+S      M18.3, 1
+
+Network 5 // Error e integrador
+LD     M18.3
+MOVR   VD588, VD596
+-R     VD572, VD596
+MOVR   VD596, VD616
+*R     VD604, VD616
++R     VD616, VD592
+MOVR   VD596, VD620
+*R     VD600, VD620
++R     VD592, VD620
+ITD    VW500, VD624
+DTR    VD624, VD624
++R     VD632, VD624
+
+Network 6 // Techo: f0 mas el margen, nunca sobre 50,00 Hz
+LD     M18.3
+AR>    VD624, 5000.0
+MOVR   5000.0, VD624
+
+Network 7 // Antiwindup por arriba
+LD     M18.3
+AR>    VD620, VD624
+MOVR   VD620, VD628
+-R     VD624, VD628
+-R     VD628, VD592
+MOVR   VD624, VD620
+
+Network 8 // Antiwindup por abajo
+LD     M18.3
+AR<    VD620, 0.0
+-R     VD620, VD592
+MOVR   0.0, VD620
+
+Network 9 // Salida con banda muerta de 0,05 Hz: si no, la consigna quita todas las tramas a la telemetria
+LD     M18.3
+ROUND  VD620, VD636
+DTI    VD636, VW640
+MOVW   VW640, VW642
+-I     VW480, VW642
+
+Network 10
+LD     M18.3
+LDW>=  VW642, +5
+OW<=   VW642, -5
+ALD
+MOVW   VW640, VW480
+
+Network 11 // Cinta a menos de la mitad durante 1 s: ensayo cortado
+LD     M18.3
+MOVR   VD588, VD644
+/R     2.0, VD644
+
+Network 12
+LD     M18.3
+AR<    VD572, VD644
+INCW   VW648
+
+Network 13
+LD     M18.3
+AR>=   VD572, VD644
+MOVW   +0, VW648
+
+Network 14
+LD     M18.3
+AW>=   VW648, +20
+MOVB   6, VB240
+MOVW   +0, VW480
+R      M18.3, 1
+END_INTERRUPT_BLOCK

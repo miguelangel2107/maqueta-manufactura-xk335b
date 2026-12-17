@@ -1,0 +1,22 @@
+\lstdefinestyle{codigo}{
+  basicstyle=\ttfamily\footnotesize,
+  columns=fullflexible, keepspaces=true,
+  keywordstyle=\color{primary}\bfseries,
+  commentstyle=\color{gray!70!black},
+  stringstyle=\color{accent!80!black},
+  numbers=left, numberstyle=\tiny\color{gray}, numbersep=6pt,
+  frame=leftline, rulecolor=\color{accent}, xleftmargin=1.5em,
+  breaklines=true, showstringspaces=false
+}
+
+\appendix
+\section{Programa del PI en AWL (PLC~5)}
+
+\subsection*{Subrutina de activación \texttt{SBR\_PI\_CINTA}}
+\lstinputlisting[style=codigo]{anexos/sbr_pi_cinta.awl}
+
+\subsection*{Rutina de interrupción \texttt{INT\_PI\_CINTA}}
+\lstinputlisting[style=codigo]{anexos/int_pi_cinta.awl}
+
+\section{Código MATLAB}
+\lstinputlisting[style=codigo, language=Matlab]{anexos/lab6_pi_cinta.m}

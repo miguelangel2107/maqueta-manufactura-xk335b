@@ -1,0 +1,41 @@
+\section{Introducción General y Objetivos}
+
+\subsection{Introducción}
+Con el gemelo digital aprobado en el Lab~5, la Fase~3 lleva el control a la
+planta real. En la celda XK-335B la cinta de Selección es el único lazo
+continuo, y hoy funciona en lazo abierto: el PLC~5 pide una frecuencia fija
+al variador y, si la banda se frena, nada lo corrige. Este laboratorio
+diseña un PI discreto sobre el modelo identificado, lo convierte en una
+ecuación de diferencias y lo programa en una interrupción temporizada del
+PLC~5, con las protecciones necesarias para no dañar el motor ni la
+secuencia de la unidad.
+
+\subsection{Objetivo General}
+\begin{infobox}[title={Objetivo del Laboratorio Integrado}]
+    Cerrar el lazo de velocidad de la cinta de Selección con un controlador
+    PI discreto ejecutado por interrupción en el PLC~5, y comparar su
+    desempeño con la operación en lazo abierto.
+\end{infobox}
+
+\subsection{Objetivos Específicos por Asignatura}
+
+\subsubsection{Sistemas de Control II (ETN-902)}
+\begin{itemize}
+    \item Sintonizar un PI por el método IMC a partir del modelo del Lab~4.
+    \item Obtener la ecuación de diferencias y verificar la estabilidad
+          con márgenes de ganancia y de fase.
+\end{itemize}
+
+\subsubsection{Aplicación de Técnicas de Control (ETN-1034)}
+\begin{itemize}
+    \item Programar el PI en una interrupción temporizada de 50~ms, con
+          escalado, antiwindup, límites y corte de seguridad.
+    \item Integrar el lazo en la lógica de eventos de la unidad de
+          Selección sin alterar la secuencia ni la seguridad.
+\end{itemize}
+
+\subsubsection{Bases de Datos (ETN-1000)}
+\begin{itemize}
+    \item Capturar los datos de la planta con el middleware y guardarlos
+          en un histórico.
+\end{itemize}
