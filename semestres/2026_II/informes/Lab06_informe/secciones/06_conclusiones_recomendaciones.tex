@@ -1,0 +1,30 @@
+\section{Conclusiones y Recomendaciones}
+
+\subsection{Conclusiones}
+\begin{enumerate}
+  \item La sintonía IMC con $\lambda=\theta_{\text{tot}}=0{,}16$~s da
+        $K_p=0{,}0281$~Hz/(mm/s) y $K_i=0{,}511$~Hz/(mm/s·s), con 8,7~dB de
+        margen de ganancia y 54,7° de margen de fase.
+  \item En simulación, el PI elimina la pérdida de velocidad en régimen
+        ante un freno de 50~mm/s (de 50 a 0,1~mm/s) y recupera la referencia
+        en 0,6~s. En lazo abierto real, un freno similar bajó la velocidad de
+        120 a 40~mm/s sin ninguna corrección.
+  \item El retardo de 0,16~s, dominado por la comunicación Modbus con el
+        variador, impide evitar la caída inicial: es el límite físico del
+        lazo, no del controlador.
+  \item El PI quedó programado en la interrupción temporizada~1 del PLC~5
+        (evento~11, SMB35 = 50~ms) con antiwindup, techo de frecuencia,
+        banda muerta y corte de seguridad.
+\end{enumerate}
+
+\subsection{Recomendaciones}
+\begin{enumerate}
+  \item Descargar \texttt{Control\_Cinta\_PLC5.awl} en el PLC~5 y hacer los
+        ensayos C0 a C3 para validar en la planta los resultados simulados.
+  \item Medir el periodo real con osciloscopio y el aumento del tiempo de
+        ciclo (\texttt{SMW22}, \texttt{SMW24}, \texttt{SMW26}) con el PI activo.
+  \item Vigilar la corriente durante los frenos: el PLC no la limita y la
+        nominal del motor es 0,19~A.
+\end{enumerate}
+
+\FloatBarrier

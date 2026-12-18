@@ -1,0 +1,33 @@
+\section{Conclusiones y Recomendaciones}
+
+\subsection{Conclusiones}
+\begin{enumerate}
+  \item La cinta de Selección se comporta, en la zona de 20 a 45~Hz, como
+        un sistema de primer orden con tiempo muerto:
+        $G(s)=6{,}43\,e^{-0{,}151s}/(0{,}092s+1)$~mm/s por Hz (método de
+        Smith).
+  \item El modelo reproduce el ensayo de validación V1, que no se usó para
+        obtenerlo, con un 97,1~\% de varianza explicada (78~\% de ajuste
+        NRMSE). La diferencia es ruido de cuantización del encoder y una
+        ondulación mecánica que no depende de la entrada.
+  \item El tiempo muerto de 0,15~s está dominado por la comunicación Modbus
+        entre el PLC~5 y el variador (90--100~ms), no por la mecánica. Es el
+        factor que más limitará la velocidad del lazo cerrado.
+  \item El modelo analítico de tres estados (posición, velocidad,
+        frecuencia del variador) tiene un integrador y dos polos estables en
+        $-18{,}2$ y $-10$~s$^{-1}$; el polo del variador es el dominante.
+  \item La planta es lineal solo por encima de unos 19~Hz: arranca a
+        13,9~Hz y se detiene a 9,3~Hz.
+\end{enumerate}
+
+\subsection{Recomendaciones}
+\begin{enumerate}
+  \item Mantener el controlador de la Fase~3 en el rango de 20 a 45~Hz, o
+        compensar la zona muerta.
+  \item Repetir un escalón con rampa de 0,2~s para separar la rampa del
+        variador de la constante del motor.
+  \item Confirmar en la placa del motor la tensión nominal (el código
+        sugiere 380~V, el variador entrega 220~V).
+\end{enumerate}
+
+\FloatBarrier

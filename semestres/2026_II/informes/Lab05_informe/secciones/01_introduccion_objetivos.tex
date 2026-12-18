@@ -1,0 +1,46 @@
+\section{Introducción General y Objetivos}
+
+\subsection{Introducción}
+Este laboratorio cierra la Fase~2. Los modelos de la cinta de Selección
+obtenidos en el Lab~4 se convierten en un \textbf{gemelo digital} en
+Simulink que se contrasta con los ensayos reales, se llevan al dominio
+discreto para poder programarlos en el PLC y se verifica si la planta admite
+control por realimentación de estados. El gemelo aprobado es el
+\emph{escudo de seguridad} de la guía: ningún algoritmo se carga en el PLC
+de la Fase~3 sin haber pasado antes por esta simulación.
+
+Además del gemelo de la cinta, el grupo desarrolló un gemelo 3D de toda la
+celda que ejecuta los mismos programas AWL de los seis PLC en una CPU
+S7-200 virtual; se usó para probar los programas del modo laboratorio antes
+de llevarlos a la planta.
+
+\subsection{Objetivo General}
+\begin{infobox}[title={Objetivo del Laboratorio Integrado}]
+    Construir y validar el gemelo digital de la cinta de Selección con una
+    fidelidad superior al 95~\%, discretizarlo con el periodo de muestreo
+    del controlador y certificar su controlabilidad y observabilidad.
+\end{infobox}
+
+\subsection{Objetivos Específicos por Asignatura}
+
+\subsubsection{Sistemas de Control II (ETN-902)}
+\begin{itemize}
+    \item Implementar el gemelo digital en Simulink y compararlo con los
+          CSV de los ensayos reales.
+    \item Justificar el periodo de muestreo y calcular $G(z)$ con
+          retenedor de orden cero.
+\end{itemize}
+
+\subsubsection{Aplicación de Técnicas de Control (ETN-1034)}
+\begin{itemize}
+    \item Simular el modelo en espacio de estados con el bloque
+          \emph{State-Space} y obtener su equivalente discreto.
+    \item Calcular las matrices de controlabilidad y observabilidad y su
+          rango.
+\end{itemize}
+
+\subsubsection{Bases de Datos (ETN-1000)}
+\begin{itemize}
+    \item Programar los disparadores de validación de telemetría en
+          PL/pgSQL.
+\end{itemize}

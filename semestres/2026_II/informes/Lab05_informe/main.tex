@@ -1,0 +1,217 @@
+\documentclass[12pt,letterpaper]{article}
+
+% --- PAQUETES DE FORMATO Y LENGUAJE ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage[margin=2.5cm,headheight=25pt]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,multirow,array}
+\usepackage{tabularx}
+\usepackage[table]{xcolor}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}      
+\usepackage{placeins}   
+\usepackage{longtable}
+\usepackage{titlesec}
+\usepackage{tcolorbox}
+\usepackage{hyperref}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% ==============================================================================
+% PALETA DE COLORES EDITORIAL / INSTITUCIONAL
+% ==============================================================================
+\definecolor{primary}{HTML}{1B365D}      % Azul marino profundo (Títulos principales)
+\definecolor{secondary}{HTML}{2E5E8C}    % Azul acero (Subtítulos, encabezados)
+\definecolor{accent}{HTML}{C69344}       % Dorado/Ocre suave (Líneas y acentos)
+\definecolor{darktext}{HTML}{2C3E50}     % Gris pizarra oscuro para texto
+\definecolor{lightbg}{HTML}{F4F7F9}      % Fondo claro para cajas y tablas
+\definecolor{filaA}{HTML}{EAF1F8}        % Alternancia de tablas
+
+% Colores del diagrama TikZ
+\definecolor{entcolor}{RGB}{25, 48, 83}
+\definecolor{relcolor}{RGB}{198, 147, 68}
+\definecolor{attrcolor}{RGB}{234, 243, 248}
+\definecolor{cCli}{HTML}{1F7A54}
+\definecolor{cMid}{HTML}{5B3E9B}
+\definecolor{cDat}{HTML}{C25A2B}
+\definecolor{cCampo}{HTML}{3E4551}
+\definecolor{cInk}{HTML}{242424}
+\definecolor{encab}{HTML}{2E5E8C}
+
+% ==============================================================================
+% CONFIGURACIÓN DE HIPERVÍNCULOS
+% ==============================================================================
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primary,
+    citecolor=secondary,
+    urlcolor=secondary,
+    filecolor=accent
+}
+
+% ==============================================================================
+% PERSONALIZACIÓN DE TÍTULOS Y SUBTÍTULOS (titlesec)
+% ==============================================================================
+% \section: Número con fondo coloreado y barra horizontal elegante
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{primary}}
+  {\colorbox{primary}{\textcolor{white}{\,\thesection\,}}\hspace{0.5em}}
+  {0em}
+  {}[\vspace{0.2em}\color{accent}\titlerule\vspace{0.3em}]
+
+% \subsection: Texto en color secundario con viñeta decorativa
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{secondary}}
+  {\color{accent}\rule[0.15ex]{0.8em}{0.8em}\hspace{0.5em}\thesubsection}
+  {0.6em}
+  {}
+
+% \subsubsection: Texto en cursiva y negrita
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries\color{darktext}\itshape} % chktex 6
+  {\thesubsubsection}
+  {0.6em}
+  {}
+
+% ==============================================================================
+% ENCABEZADOS Y PIES DE PÁGINA (fancyhdr)
+% ==============================================================================
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.8pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{primary}\leaders\hrule height \headrulewidth\hfill}} % chktex 1
+\renewcommand{\footrulewidth}{0.4pt}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{accent}\leaders\hrule height \footrulewidth\hfill}} % chktex 1
+
+\lhead{\small\textcolor{secondary}{\textbf{UMSA} \textemdash{} Ingeniería Electrónica}}
+\rhead{\small\textcolor{secondary}{Lab. 5: Gemelo digital y discretización}}
+\cfoot{\small\textcolor{darktext}{Página \thepage}}
+
+% ==============================================================================
+% CAJAS Y TABLAS ESTILIZADAS
+% ==============================================================================
+\newcommand{\colhead}[1]{\textbf{\textcolor{white}{#1}}}
+
+% Entorno para notas o cajas destacadas
+\newtcolorbox{infobox}[1][]{
+    colback=lightbg,
+    colframe=secondary,
+    fonttitle=\bfseries\color{white},
+    coltitle=white,
+    colbacktitle=secondary,
+    arc=3mm,
+    boxrule=1pt,
+    #1
+}
+
+\newcommand{\includereportsection}[2]{%
+    \InputIfFileExists{#1}{}{%
+        \section{#2}
+        \begin{infobox}[title={Contenido pendiente}]
+            El archivo \nolinkurl{#1} no está disponible en el proyecto.
+            Añádalo para incorporar el contenido de esta sección.
+        \end{infobox}
+    }%
+}
+
+% TikZ libraries
+\usepackage{tikz}
+\usetikzlibrary{babel, er, positioning, fit, arrows.meta, backgrounds}
+
+% Figura o recuadro de "captura pendiente" si el archivo aún no existe
+\newcommand{\figuraocaptura}[3][0.85\textwidth]{%
+  \IfFileExists{#2}{\includegraphics[width=#1]{#2}}{%
+    \fbox{\parbox[c][4.5cm][c]{#1}{\centering\color{accent}\textbf{CAPTURA PENDIENTE}\\[4pt]
+    \small\color{darktext}#3\\[4pt]\scriptsize\texttt{\detokenize{#2}}}}}}
+
+
+\tikzset{
+    every entity/.style={fill=entcolor, text=white, draw=black, thick, minimum width=3.5cm, minimum height=1.2cm, font=\bfseries},
+    every relationship/.style={fill=relcolor, draw=black, thick, minimum width=3cm, minimum height=1.2cm, font=\bfseries},
+    every attribute/.style={fill=attrcolor, draw=black, thick, font=\small},
+    edge/.style={draw=black, thick}
+}
+
+% ==============================================================================
+% DOCUMENTO
+% ==============================================================================
+\begin{document}
+\hypersetup{pageanchor=false}
+
+% --- CARÁTULA ---
+\begin{titlepage}
+    \centering
+    {\bfseries\Large\color{primary} UNIVERSIDAD MAYOR DE SAN ANDRÉS\par}
+    \vspace{0.2cm}
+    {\bfseries\large\color{secondary} FACULTAD DE INGENIERÍA\par}
+    {\bfseries\large\color{secondary} CARRERA DE INGENIERÍA ELECTRÓNICA\par}
+
+    \vspace{0.3cm}
+    {\color{accent}\rule{0.8\textwidth}{1.5pt}\par}
+    \vspace{0.1cm}
+    \includegraphics[width=0.20\textwidth]{logo_umsa.png}\par
+    \vspace{0.1cm}
+
+    {\Large\bfseries\color{primary} INFORME DE LABORATORIO N$^\circ$ 5\par}
+    \vspace{0.3cm}
+    {\large\bfseries\color{secondary} ``Gemelo digital y discretización de la cinta transportadora''\par}
+    \vspace{0.1cm}
+    \begin{minipage}{0.92\textwidth}
+        \textbf{\color{primary}Docente:}
+        \begin{itemize}\itemsep0em
+            \item Ing. Jorge Antonio Nava Amador
+        \end{itemize}
+        \vspace{0.05cm}
+        \textbf{\color{primary}Auxiliares de Docencia:}
+        \begin{itemize}\setlength\itemsep{0.05em}
+            \item Aux. Limber Ajnota Cahuaya (ETN 1034)
+            \item Aux. Fabian Plata Vargas (ETN 902)
+            \item Aux. Franz Choque (ETN 1000)
+        \end{itemize}
+        \vspace{0.05cm}
+        \textbf{\color{primary}Integrantes del Grupo de Trabajo:}
+        \begin{itemize}\setlength\itemsep{0.05em}
+            \item Univ. López Rodríguez Miguel Ángel \textemdash{} (ETN 1034)
+            \item Univ. Wilson David Huanca Challco \textemdash{} (ETN 1034)
+            \item Univ. Henrry Jherson Torrez Patty \textemdash{} (ETN 902)
+            \item Univ. Siñani Canaza Juan Carlos \textemdash{} (ETN 1034)
+            \item Univ. Gandarillas Conde Valeria Erika \textemdash{} (ETN 1000)
+            \item Univ. Quisbert Bautista Paul Fernando \textemdash{} (ETN 1000)
+            \item Univ. Cuevas Perez Mauricio \textemdash{} (ETN 1000)
+        \end{itemize}
+    \end{minipage}
+    \vfill
+    {\normalsize \textbf{\color{darktext}Fecha de Presentación:} 27 de octubre de 2026\par}
+    {\normalsize \textbf{\color{darktext}La Paz \textemdash{} Bolivia}\par}
+\end{titlepage}
+
+\pagenumbering{roman}
+\hypersetup{pageanchor=true}
+
+% --- ÍNDICES ---
+\newpage
+\tableofcontents
+\newpage
+\listoffigures
+\listoftables
+\newpage
+\pagenumbering{arabic}
+
+% --- SECCIONES DEL INFORME ---
+\includereportsection{secciones/01_introduccion_objetivos.tex}{Introducción y objetivos}
+\includereportsection{etn902/etn902_contenido.tex}{ETN 902}
+%\newpage
+\includereportsection{etn1034/etn1034_contenido.tex}{ETN 1034}
+%\newpage
+\includereportsection{etn1000/etn1000_contenido.tex}{ETN 1000}
+\includereportsection{secciones/06_conclusiones_recomendaciones.tex}{Conclusiones y recomendaciones}
+\includereportsection{secciones/07_anexos.tex}{Anexos}
+
+\end{document}

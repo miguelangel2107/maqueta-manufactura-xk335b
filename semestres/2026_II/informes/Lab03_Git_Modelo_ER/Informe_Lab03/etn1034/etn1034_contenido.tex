@@ -1,0 +1,111 @@
+% =====================================================================
+%  ETN-1034 — Laboratorio 3: ramas, integración y revisión de cambios
+% =====================================================================
+\section{Flujo colaborativo con ramas y Pull Requests}
+
+\subsection{Modelo de trabajo}
+
+El tronco \texttt{main} contiene siempre la documentación aprobada. Cada
+cambio de ingeniería se trabaja en una rama propia y entra a \texttt{main}
+solo después de una revisión, igual que en una oficina de ingeniería:
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  commit/.style={circle, draw=black, thick, minimum size=4mm, inner sep=0pt},
+  font=\small]
+  % main
+  \draw[very thick, primary] (0,0) -- (11,0);
+  \node[left, primary] at (0,0) {\texttt{main}};
+  \foreach \x/\l in {0.5/A, 3/B, 8.5/M1, 10.5/M2}
+    \node[commit, fill=primary!25] (m\l) at (\x,0) {};
+  % rama potencia
+  \draw[very thick, accent] (mB) to[out=60,in=180] (4.2,1.2) -- (7.3,1.2) to[out=0,in=120] (mM1);
+  \node[accent] at (5.8,1.55) {\texttt{pid\_alimentacion}};
+  \foreach \x in {4.6,5.8,7.0} \node[commit, fill=accent!35] at (\x,1.2) {};
+  % rama sensores
+  \draw[very thick, cMid] (mB) to[out=-60,in=180] (4.6,-1.2) -- (9.3,-1.2) to[out=0,in=-120] (mM2);
+  \node[cMid] at (7.0,-1.55) {\texttt{electrico\_seleccion}};
+  \foreach \x in {5.4,6.8,8.2} \node[commit, fill=cMid!25] at (\x,-1.2) {};
+  \node[below=2pt, font=\scriptsize] at (mM1) {PR + revisión};
+  \node[above=2pt, font=\scriptsize] at (mM2) {PR + revisión};
+\end{tikzpicture}
+\caption{Flujo de ramas: cada plano se corrige en su rama y se integra a \texttt{main} con un Pull Request revisado.}
+\label{fig:flujo_ramas}
+\end{figure}
+
+\begin{lstlisting}[language=bash, basicstyle=\ttfamily\small, frame=single, rulecolor=\color{gray!40}, caption={Comandos de una rama de ingeniería, de la creación al Pull Request.}]
+git checkout -b pid_alimentacion          # crear la rama y pasar a ella
+# ... editar el .dwg y exportar el .pdf ...
+git add semestres/2026_II/planos/pid/2_Alimentacion/
+git commit -m "P&ID Alimentacion: lazos YIC-201/202, LSL-203"
+git push origin pid_alimentacion          # subir la rama a GitHub
+# En GitHub: Compare & pull request -> revisor: lider de escuadra
+git checkout main && git pull             # tras el merge, actualizar main
+git branch -d pid_alimentacion            # borrar la rama ya integrada
+\end{lstlisting}
+
+\subsection{Criterios de revisión (\emph{Code Review})}
+
+El revisor del Pull Request comprueba, antes de aprobar el merge:
+\begin{enumerate}
+  \item Que cada instrumento tenga etiqueta ISA-5.1 con número de lazo
+        coherente con la Tabla de lazos del Lab~2.
+  \item Que el plano eléctrico separe potencia y mando y que cada borne
+        tenga la dirección del PLC (IEC~60617 / IEC~60445).
+  \item Que el \texttt{.pdf} corresponda al \texttt{.dwg} del mismo commit.
+  \item Que el mensaje del commit diga \emph{qué} cambió y en \emph{qué unidad}.
+\end{enumerate}
+
+\subsection{Resolución de conflictos}
+
+Un conflicto aparece cuando dos integrantes modifican el mismo archivo en
+ramas distintas. En los archivos de texto (\texttt{.md}, \texttt{.awl},
+\texttt{.sql}) Git marca las líneas en conflicto y se elige la versión
+correcta a mano. En los binarios (\texttt{.dwg}, \texttt{.pdf}) Git no puede
+mezclar: se decide qué versión queda con
+\texttt{git checkout -{}-ours} o \texttt{-{}-theirs}. Por eso se acordó que
+\textbf{cada lámina tiene un solo responsable a la vez}.
+
+En el historial se registraron siete integraciones de \texttt{origin/main}
+(\texttt{git pull} con merge), la última el 14 de octubre al unir los planos
+subidos por el grupo desde la web de GitHub con la reorganización hecha en
+local (Figura~\ref{fig:gitlog}).
+
+\section{Historial de cambios (\texttt{git log})}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{img/git_commits.png}
+  \caption{Actividad del repositorio: commits por día y por integrante (28/09 al 14/10 de 2026).}
+  \label{fig:git_actividad}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\lstinputlisting[basicstyle=\ttfamily\scriptsize, frame=single, rulecolor=\color{gray!40}, lastline=30]{git_log_extracto.txt}
+\caption{Extracto de \texttt{git log -{}-oneline -{}-graph}: se ve la rama local de reorganización y la rama de archivos subidos desde la web integradas en el merge \texttt{f6ad23b}.}
+\label{fig:gitlog}
+\end{figure}
+
+\begin{table}[H]
+  \centering\small
+  \begin{tabular}{lcc}
+    \toprule
+    \textbf{Indicador} & \textbf{Valor} & \textbf{Requisito de la guía} \\
+    \midrule
+    Commits totales & 68 & — \\
+    Integrantes con commits & 4 de 7 & 7 de 7 \\
+    Merges & 7 & Al menos 1 vía Pull Request \\
+    Ramas de ingeniería publicadas & 0 & Al menos 1 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Estado del repositorio frente al \emph{Definition of Done} del Lab~3.}
+  \label{tab:dod_git}
+\end{table}
+
+La Tabla~\ref{tab:dod_git} muestra con honestidad lo que falta: tres
+integrantes aún no tienen commits y las integraciones se hicieron con
+\texttt{git pull} directo sobre \texttt{main}, no con ramas y Pull Requests.
+Ambos puntos se corrigen con el flujo de la Figura~\ref{fig:flujo_ramas}
+(ver recomendaciones).

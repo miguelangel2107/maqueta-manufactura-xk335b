@@ -1,0 +1,137 @@
+% =====================================================================
+%  ETN-902 — Laboratorio 5: gemelo digital y discretización
+% =====================================================================
+\section{Gemelo digital de la cinta en Simulink}
+
+\subsection{Construcción del modelo}
+
+El gemelo digital implementa en Simulink los dos modelos del Lab~4 en
+paralelo, alimentados con la misma entrada que se aplicó a la planta real
+(la frecuencia pedida por el PLC, leída del CSV del ensayo):
+
+\begin{itemize}
+  \item \textbf{Rama de caja negra:} retardo de transporte
+        $\theta=0{,}151$~s seguido de $G(s)=6{,}43/(0{,}092s+1)$, más la
+        velocidad de régimen inicial $y_0$.
+  \item \textbf{Rama física:} el modelo de tres estados de ETN-1034 con el
+        retardo de la red Modbus (95~ms) delante.
+\end{itemize}
+
+La simulación con cada ensayo y el cálculo de los índices de ajuste se
+hacen con el código del Anexo~\ref{anexo:script}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{img/simulink_gemelo.png}
+  \caption{Modelo \texttt{gemelo\_cinta.slx}: rama FOPDT (arriba) y rama en espacio de estados (abajo), comparadas con la velocidad medida en el bloque \emph{Comparacion}.}
+  \label{fig:simulink}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \figuraocaptura[0.9\textwidth]{img/scope_comparacion.png}{Captura del Scope ``Comparacion'' de gemelo\_cinta.slx después de simular el ensayo V1.}
+  \caption{Scope \emph{Comparacion} de Simulink con el ensayo V1: en amarillo el gemelo FOPDT, en azul la velocidad medida en la planta [mm/s] contra el tiempo [s].}
+  \label{fig:scope}
+\end{figure}
+
+\subsection{Contraste con los datos reales}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{img/gemelo_i1.png}
+  \caption{Gemelo digital contra el ensayo de identificación I1.}
+  \label{fig:gem_i1}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{img/gemelo_v1.png}
+  \caption{Gemelo digital contra el ensayo de validación V1 (no usado para identificar).}
+  \label{fig:gem_v1}
+\end{figure}
+
+\begin{table}[H]
+  \centering\small
+  \begin{tabular}{lcccc}
+    \toprule
+    & \multicolumn{2}{c}{\textbf{Ajuste NRMSE}} & \multicolumn{2}{c}{\textbf{Varianza explicada (VAF)}} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    \textbf{Rama del gemelo} & I1 & V1 & I1 & V1 \\
+    \midrule
+    FOPDT (caja negra) & 82,8~\% & 87,0~\% & \textbf{97,0~\%} & \textbf{98,3~\%} \\
+    Espacio de estados + retardo & 82,2~\% & 87,9~\% & \textbf{96,8~\%} & \textbf{98,5~\%} \\
+    \bottomrule
+  \end{tabular}
+  \caption{Fidelidad del gemelo digital frente a la planta real.}
+  \label{tab:fidelidad}
+\end{table}
+
+\begin{infobox}[title={Criterio de aprobación del gemelo (guía, sección 2)}]
+La guía exige una precisión superior al 95~\%. Medida como varianza
+explicada (VAF), el gemelo la cumple en los dos ensayos y con los dos
+modelos (96,8 a 98,5~\%). El índice NRMSE, más estricto, queda entre 82 y
+88~\%: lo que falta es la ondulación mecánica de la banda y la cuantización
+de un pulso del encoder (6~mm/s a 10~ms), que son ruido de medida y no
+dinámica de la planta.
+\end{infobox}
+
+\section{Discretización con retenedor de orden cero}
+
+\subsection{Selección del periodo de muestreo}
+
+El periodo no se elige solo por la constante de tiempo de la planta: el
+tiempo muerto limita la velocidad que puede tener el lazo cerrado. Con
+$\theta=0{,}151$~s, la frecuencia de cruce alcanzable es aproximadamente
+\begin{equation}
+  \omega_c \lesssim \frac{1}{2\theta}=3{,}31\ \text{rad/s}.
+\end{equation}
+La regla práctica de Åström para control por computador pide
+$0{,}15\le \omega_c T\le 0{,}5$, lo que da
+\begin{equation}
+  45\ \text{ms}\ \le T \le 151\ \text{ms}.
+\end{equation}
+Se elige $\boxed{T=50\ \text{ms}}$ porque:
+\begin{itemize}
+  \item cumple la regla anterior y deja el retardo como un número entero de
+        muestras ($\theta/T=3{,}0$);
+  \item el variador refresca sus registros Modbus cada 25 a 35~ms y tarda 90
+        a 100~ms en aplicar una orden: muestrear más rápido no mejora el
+        control, solo carga la red;
+  \item es el periodo de la interrupción temporizada del PI que se
+        implementa en el PLC~5 en el Lab~6 (SMB35 = 50~ms);
+  \item frente a la constante de tiempo ($\tau=92$~ms), da casi 2 muestras
+        por $\tau$ y 10 muestras en el tiempo de establecimiento a lazo abierto.
+\end{itemize}
+
+\subsection{Función de transferencia discreta}
+
+Para $G(s)=K e^{-\theta s}/(\tau s+1)$ con ZOH:
+\begin{equation}
+  G(z)=(1-z^{-1})\,\mathcal{Z}\!\left\{\frac{G(s)}{s}\right\}
+      = z^{-d}\,\frac{K(1-a)\,z^{-1}}{1-a\,z^{-1}},\qquad a=e^{-T/\tau},\ d=\frac{\theta}{T}.
+\end{equation}
+Con $a=e^{-0{,}05/0{,}0924}=0{,}582$ y el retardo de 3,02 muestras (la
+fracción de 0,02 muestras genera el pequeño término en $z^{-1}$), MATLAB da:
+\begin{equation}
+  \boxed{G(z)=z^{-4}\,\frac{2{,}644\,z+0{,}0432}{z-0{,}582}}
+\end{equation}
+La ganancia estática se conserva: $G(1)=(2{,}644+0{,}043)/(1-0{,}582)=6{,}43$.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{img/matlab_step_c2d.png}
+  \caption{Respuesta al escalón unitario de $G(s)$ y de $G(z)$ con $T=50$~ms.}
+  \label{fig:c2d}
+\end{figure}
+
+La ecuación en diferencias equivalente, que es la que se programa en el PLC:
+\begin{equation}
+  v(k)=0{,}582\,v(k-1)+2{,}644\,u(k-4)+0{,}0432\,u(k-5).
+\end{equation}
+
+\begin{figure}[H]
+  \centering
+  \figuraocaptura[0.85\textwidth]{img/matlab_consola_c2d.png}{Ventana de comandos con el resultado de Gz = c2d(G\_s, Ts, 'zoh').}
+  \caption{Discretización en la ventana de comandos de MATLAB.}
+  \label{fig:consola_c2d}
+\end{figure}

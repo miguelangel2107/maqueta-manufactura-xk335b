@@ -1,0 +1,95 @@
+% =====================================================================
+%  ETN-1034 — Laboratorio 5: espacio de estados discreto, controlabilidad y observabilidad
+% =====================================================================
+\section{Simulación en espacio de estados}
+
+El modelo físico del Lab~4,
+\begin{equation}
+A=\begin{bmatrix} 0 & 1 & 0\\ 0 & -18{,}18 & 116{,}9\\ 0 & 0 & -10\end{bmatrix},\quad
+B=\begin{bmatrix}0\\0\\10\end{bmatrix},\quad
+C=\begin{bmatrix}1&0&0\end{bmatrix},
+\end{equation}
+se implementó con el bloque nativo \emph{State-Space} de Simulink
+(rama inferior de la Figura~\ref{fig:simulink}). Agregando delante el
+retardo de la red Modbus (95~ms), la rama física alcanza 96,8~\% (I1) y
+98,5~\% (V1) de varianza explicada, igual que el modelo de caja negra: el
+modelo analítico describe la planta tan bien como el experimental, pero
+además da acceso a cada estado.
+
+\subsection{Modelo discreto}
+
+Con $T=50$~ms y retenedor de orden cero,
+$A_d=e^{AT}$ y $B_d=\int_0^T e^{A\eta}\,d\eta\;B$:
+\begin{equation}
+A_d=\begin{bmatrix} 1 & 0{,}0328 & 0{,}0929\\ 0 & 0{,}4029 & 2{,}9093\\ 0 & 0 & 0{,}6065\end{bmatrix},\qquad
+B_d=\begin{bmatrix}0{,}0174\\ 0{,}9295\\ 0{,}3935\end{bmatrix}.
+\end{equation}
+Los polos discretos son $z=e^{\lambda T}$: $z_1=1$ (integrador de la
+posición), $z_2=e^{-18{,}18\cdot 0{,}05}=0{,}403$ (motor) y
+$z_3=e^{-10\cdot 0{,}05}=0{,}607$ (variador). Los dos últimos están dentro
+del círculo unitario; el polo en $z=1$ es la posición, que no es estable por
+sí misma y por eso se controla la velocidad.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.52\textwidth}
+    \includegraphics[width=\linewidth]{img/matlab_pzmap.png}
+    \caption{\texttt{pzmap} del sistema discreto, $T=50$~ms.}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.44\textwidth}
+    \includegraphics[width=\linewidth]{img/polos_plano_z.png}
+    \caption{Polos de $A_d$ para varios $T$.}
+  \end{subfigure}
+  \caption{Ubicación de los polos en el plano $z$. Al crecer $T$ los polos se acercan al origen.}
+  \label{fig:polos}
+\end{figure}
+
+\section{Propiedades estructurales}
+
+\subsection{Controlabilidad}
+\begin{equation}
+\mathcal{C}=\begin{bmatrix}B & AB & A^2B\end{bmatrix}=
+\begin{bmatrix}0 & 0 & 1169\\ 0 & 1169 & -32\,942\\ 10 & -100 & 1000\end{bmatrix},
+\qquad \operatorname{rank}(\mathcal{C})=3 .
+\end{equation}
+La matriz tiene rango completo: con la sola consigna de frecuencia se puede
+llevar la cinta a cualquier combinación de posición, velocidad y frecuencia.
+La planta es apta para realimentación de estados (LQR, Lab~7).
+
+\subsection{Observabilidad}
+
+Se evaluaron dos opciones de medición:
+
+\begin{table}[H]
+  \centering\small
+  \begin{tabularx}{\linewidth}{l c c Y}
+    \toprule
+    \textbf{Salida medida} & \textbf{$C$} & \textbf{rank$(\mathcal{O})$} & \textbf{Conclusión} \\
+    \midrule
+    Posición (cuentas del HSC0) & $[1\ 0\ 0]$ & 3 & Observable: de la posición se reconstruyen velocidad y frecuencia. \\
+    Solo velocidad & $[0\ 1\ 0]$ & 2 & No observable: la posición absoluta no se puede deducir de la velocidad. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Observabilidad según el sensor usado.}
+  \label{tab:obs}
+\end{table}
+
+Con $C=[1\ 0\ 0]$:
+\begin{equation}
+\mathcal{O}=\begin{bmatrix}C\\ CA\\ CA^2\end{bmatrix}=
+\begin{bmatrix}1 & 0 & 0\\ 0 & 1 & 0\\ 0 & -18{,}18 & 116{,}9\end{bmatrix},\qquad \operatorname{rank}(\mathcal{O})=3 .
+\end{equation}
+
+\begin{infobox}[title={Certificación para el control avanzado}]
+El sistema es controlable y observable midiendo la posición con el encoder.
+Queda habilitado para diseñar en el Lab~7 un controlador por realimentación
+de estados (LQR) con un observador que estime la frecuencia del variador,
+o leyéndola directamente por Modbus.
+\end{infobox}
+
+\begin{figure}[H]
+  \centering
+  \figuraocaptura[0.85\textwidth]{img/matlab_consola_rangos.png}{Ventana de comandos con el bloque PROPIEDADES ESTRUCTURALES (rank(Co), rank(Ob)) y las matrices Co y Ob\_pos.}
+  \caption{Cálculo de rangos en MATLAB con \texttt{ctrb}, \texttt{obsv} y \texttt{rank}.}
+  \label{fig:consola_rangos}
+\end{figure}

@@ -1,0 +1,42 @@
+\section{Introducción General y Objetivos}
+
+\subsection{Introducción}
+Con la documentación de la Fase~1 cerrada, la Fase~2 pasa del plano a la
+dinámica. Este laboratorio obtiene el modelo matemático del único lazo
+continuo de la celda XK-335B, la velocidad de la cinta de Selección
+(SIC-501), por dos caminos: el experimental, aplicando escalones a la planta
+real y ajustando un modelo de primer orden con tiempo muerto, y el
+analítico, a partir de las leyes físicas del variador, el motor y la banda
+escritas en espacio de estados. Ambos modelos son la base del gemelo digital
+del Lab~5 y del controlador discreto de la Fase~3.
+
+\subsection{Objetivo General}
+\begin{infobox}[title={Objetivo del Laboratorio Integrado}]
+    Obtener y validar el modelo dinámico de la cinta transportadora de la
+    unidad de Selección, experimental (función de transferencia) y analítico
+    (espacio de estados), a partir de ensayos reales en lazo abierto.
+\end{infobox}
+
+\subsection{Objetivos Específicos por Asignatura}
+
+\subsubsection{Sistemas de Control II (ETN-902)}
+\begin{itemize}
+    \item Aplicar escalones controlados a la frecuencia del variador y
+          registrar la curva de reacción de la velocidad en archivos CSV.
+    \item Identificar un modelo FOPDT por los métodos de Smith y de
+          Sundaresan--Krishnaswamy y validarlo con un ensayo independiente.
+\end{itemize}
+
+\subsubsection{Aplicación de Técnicas de Control (ETN-1034)}
+\begin{itemize}
+    \item Formular las ecuaciones físicas del variador, el motor con la
+          banda y la posición de la banda.
+    \item Escribir el modelo lineal en espacio de estados y definir el
+          significado físico de cada estado.
+\end{itemize}
+
+\subsubsection{Bases de Datos (ETN-1000)}
+\begin{itemize}
+    \item Traducir el modelo lógico de la Fase~1 a un script DDL ejecutable
+          con integridad referencial.
+\end{itemize}

@@ -1,0 +1,1 @@
+[Animacion/simulacion de los Mockups para el HMI](https://www.figma.com/proto/8Nin1tegyPVt3rmqV9AlFd/HMI-XK-335B-%E2%80%94-PanelView-5.7%22?node-id=3-2&p=f&t=AvfFUOIGzJBoVXj7-1&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=3%3A2)

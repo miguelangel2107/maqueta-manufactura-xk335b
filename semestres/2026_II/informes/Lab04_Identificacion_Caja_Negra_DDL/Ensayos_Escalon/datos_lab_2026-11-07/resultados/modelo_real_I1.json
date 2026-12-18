@@ -1,0 +1,28 @@
+{
+ "medido": true,
+ "fuente": "I1.csv",
+ "G": 6.1060720008134854,
+ "v0": 60.87510720301164,
+ "tau": 0.003779446821197182,
+ "theta": 0.03699841209692589,
+ "rampa_subida_hz_s": 50.202942767260254,
+ "rampa_bajada_hz_s": 50.98500907148272,
+ "lat_consigna": 0.09,
+ "escala_f_salida": 10.0,
+ "ajuste": 77.5594414031972,
+ "cuentas_pct": 0.010503924072160557,
+ "validacion": [
+  {
+   "id": "V1",
+   "ajuste": 79.13556790766614,
+   "rmse": 12.301484204677834,
+   "cuentas_pct": 1.0659955300254673
+  }
+ ],
+ "s_max": null,
+ "fa": null,
+ "fp": null,
+ "I0": null,
+ "kI": null,
+ "nota": "s_max, fa, fp, I0 y kI sin medir: faltan Z1, Z2, P y la escala de la corriente"
+}

@@ -1,0 +1,51 @@
+\section{Introducción General y Objetivos}
+
+\subsection{Introducción}
+El Laboratorio~1 dejó una lista de discrepancias entre los planos heredados y
+la celda de manufactura XK-335B real. Este segundo laboratorio convierte ese
+diagnóstico en documentación formal: los P\&ID de cada unidad bajo la norma
+ANSI/ISA-5.1-2009, los planos eléctricos de potencia y mando bajo IEC~60617,
+IEC~60445 e IEC~60947, y los mockups de las pantallas que usará el operador
+(HMI) y la supervisión (Dashboard del ERP). El resultado es la
+\textbf{versión~2.0} de la documentación de la planta, sobre la que se
+apoyan la identificación (Lab~4), la simulación (Lab~5) y el control (Fase~3).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.75\textwidth]{IMG/fotos/maqueta_xk335b.jpg}
+  \caption{Celda de manufactura flexible XK-335B del laboratorio de control.}
+  \label{fig:maqueta}
+\end{figure}
+
+\subsection{Objetivo General}
+\begin{infobox}[title={Objetivo del Laboratorio Integrado}]
+    Generar la versión~2.0 de la documentación de ingeniería de la celda
+    XK-335B (P\&ID, planos eléctricos e interfaces de usuario), corrigiendo
+    las discrepancias del Laboratorio~1 y aplicando las normas ISA e IEC.
+\end{infobox}
+
+\subsection{Objetivos Específicos por Asignatura}
+
+\subsubsection{Sistemas de Control II (ETN-902)}
+\begin{itemize}
+    \item Dibujar el P\&ID de cada unidad con la identificación de
+          instrumentos y los tipos de línea de la norma ISA-5.1.
+    \item Agrupar los instrumentos en lazos numerados e indicar dónde reside
+          cada controlador (campo, panel o función compartida del PLC).
+    \item Documentar el lazo continuo de velocidad de la cinta (SIC-501),
+          que se identifica y controla en los laboratorios siguientes.
+\end{itemize}
+
+\subsubsection{Aplicación de Técnicas de Control (ETN-1034)}
+\begin{itemize}
+    \item Elaborar los planos eléctricos separando la etapa de potencia
+          (variador, servodriver, motores) de la etapa de mando a 24~VDC.
+    \item Rotular cables y borneras con la dirección del PLC a la que llegan
+          y aplicar referencias cruzadas entre bobinas y contactos.
+\end{itemize}
+
+\subsubsection{Bases de Datos (ETN-1000)}
+\begin{itemize}
+    \item Modelado de Interfaces (UI/UX): Diseñar representaciones visuales estáticas y dinámicas (Wireframes y Mockups) para las interfaces Hombre-Máquina (HMI) de planta y las pantallas web del Dashboard del ERP centralizado.
+    \item Estructuración de Flujos de Captura: Determinar la jerarquía visual de navegación de las vistas y clasificar de forma exhaustiva los elementos gráficos que requieren almacenamiento permanente en el backend (tipos de datos de formularios, estados de alarmas y registros históricos).
+\end{itemize}

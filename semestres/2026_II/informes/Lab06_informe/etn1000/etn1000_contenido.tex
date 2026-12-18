@@ -1,0 +1,18 @@
+\section{Middleware de adquisición}
+
+La captura de datos de la planta la hace el concentrador \texttt{xk-hub}
+(Python), que es el único programa que abre el puerto del PLC~1:
+
+\begin{itemize}
+  \item Sondea por Modbus RTU los 128 registros de la celda (40001..40128),
+        a 115\,200 bps, dirección~1.
+  \item Reparte cada lectura por WebSocket, en JSON, al SCADA web y al
+        gemelo digital.
+  \item Guarda el histórico en una base SQLite (\texttt{historico.db}): tablas
+        de sesiones, muestras, cambios de registros, escrituras y alarmas.
+\end{itemize}
+
+\begin{infobox}[title={Sección en revisión}]
+La inserción en PostgreSQL que pide la guía depende del esquema de base de
+datos, que está en revisión. Por ahora el histórico queda en SQLite.
+\end{infobox}

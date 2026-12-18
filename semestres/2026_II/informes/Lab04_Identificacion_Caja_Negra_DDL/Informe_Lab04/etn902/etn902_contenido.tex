@@ -1,0 +1,169 @@
+% =====================================================================
+%  ETN-902 — Laboratorio 4: identificación experimental por caja negra
+% =====================================================================
+\section{Identificación experimental de la cinta (caja negra)}
+
+\subsection{Planta y montaje del ensayo}
+
+La planta identificada es el lazo SIC-501 del Lab~2: la cinta de la unidad
+de Selección, movida por un motor trifásico de inducción de 25~W
+(JSCC 80YS25GY38, reductor 10:1) alimentado por el variador Powtran PI9100A.
+El PLC~5 (CPU 224XP CN) escribe la consigna de frecuencia por Modbus RTU y
+cuenta los pulsos del encoder con el contador rápido HSC0. Los ensayos se
+hicieron el 7 de noviembre de 2026 con el modo laboratorio del SCADA, que
+guarda cada muestra en el PLC y la descarga después como archivo CSV.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\textwidth]{img/fig16_modulo_potencia_vfd_motor.jpg}
+  \caption{Variador PI9100A y motor de la cinta de Selección.}
+  \label{fig:montaje}
+\end{figure}
+
+\begin{infobox}[title={Seguridad del ensayo (guía, sección 2)}]
+Las excitaciones se limitaron a escalones de 10 a 20~Hz dentro del rango
+20--45~Hz, en lazo abierto. El protocolo de ensayo pide la cinta sin piezas
+y una segunda persona en la seta de emergencia. La frecuencia máxima usada (42~Hz) queda por debajo de
+los 50~Hz nominales del motor.
+\end{infobox}
+
+\subsection{Plan de ensayos}
+
+\begin{table}[H]
+  \centering\small
+  \begin{tabular}{cccccl}
+    \toprule
+    \textbf{Ensayo} & \textbf{T$_s$ [ms]} & \textbf{$f_0$ [Hz]} & \textbf{$f_1$ [Hz]} & \textbf{Rampa [s]} & \textbf{Uso} \\
+    \midrule
+    I1 & 10 & 25 & 35 & 0,1 & Identificación (escalón y vuelta) \\
+    V1 & 10 & 22 & 42 & 0,5 & Validación cruzada \\
+    Z1 & 50 & 0 & 30 & 25,5 & Curva estática y arranque \\
+    Z2 & 50 & 25 & 0 & 25,5 & Curva estática y parada \\
+    P1, P2 & 20 & 30 & 30 & 0,1 & Perturbación (freno manual) \\
+    \bottomrule
+  \end{tabular}
+  \caption{Ensayos realizados sobre la planta real (550 muestras cada uno, 300 en Z1/Z2).}
+  \label{tab:ensayos}
+\end{table}
+
+Cada CSV trae, por muestra: tiempo, frecuencia pedida por el PLC, frecuencia
+confirmada por el variador, frecuencia de salida y corriente leídas por
+Modbus, y los pulsos del encoder en ese periodo. La velocidad se calcula como
+$v=\Delta\text{cuentas}/(T_s\cdot 16{,}67\ \text{cuentas/mm})$.
+
+\subsection{Curva de reacción}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{img/i1_ensayo_crudo.png}
+  \caption{Ensayo I1. Arriba: frecuencia pedida, confirmada y de salida del variador. Abajo: velocidad de la banda cruda y filtrada (media móvil de 90~ms).}
+  \label{fig:i1_crudo}
+\end{figure}
+
+Se observan tres hechos que el modelo debe recoger:
+\begin{itemize}
+  \item El variador confirma la nueva consigna unos 90~ms después del pedido
+        (latencia de la red Modbus) y llega a 35~Hz con una rampa de unos
+        50~Hz/s.
+  \item La velocidad sube de 89 a 153~mm/s sin sobreimpulso: la respuesta
+        es de primer orden con tiempo muerto.
+  \item La señal tiene una ondulación de unos 6~mm/s: un pulso del encoder
+        en 10~ms vale 6~mm/s (cuantización) y además hay una ondulación
+        mecánica de la banda. Por eso se filtra antes de medir tiempos.
+\end{itemize}
+
+\subsection{Métodos de Smith y de Sundaresan--Krishnaswamy}
+
+Ambos métodos aproximan la planta con un modelo de primer orden con tiempo
+muerto (FOPDT):
+\begin{equation}
+  G(s)=\frac{\Delta V(s)}{\Delta F(s)}=\frac{K\,e^{-\theta s}}{\tau s+1}.
+\end{equation}
+La ganancia es el cambio de régimen dividido por el escalón:
+\begin{equation}
+  K=\frac{\Delta y}{\Delta u}=\frac{153{,}2-88{,}9}{35-25}=6{,}43\ \frac{\text{mm/s}}{\text{Hz}}.
+\end{equation}
+Los tiempos se leen sobre la respuesta normalizada (Figura~\ref{fig:smith}):
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{img/i1_metodo_smith.png}
+  \caption{Respuesta normalizada del escalón de subida de I1 y puntos característicos.}
+  \label{fig:smith}
+\end{figure}
+
+\begin{table}[H]
+  \centering\small
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabularx}{\linewidth}{l Y c c}
+    \toprule
+    \textbf{Método} & \textbf{Fórmulas} & \textbf{$\tau$ [s]} & \textbf{$\theta$ [s]} \\
+    \midrule
+    Smith & $\tau=1{,}5\,(t_{63{,}2}-t_{28{,}3})$, \quad $\theta=t_{63{,}2}-\tau$ \newline $t_{28{,}3}=0{,}182$~s, $t_{63{,}2}=0{,}243$~s & 0,092 & 0,151 \\
+    Sundaresan & $\tau=0{,}67\,(t_{85{,}3}-t_{35{,}3})$, \quad $\theta=1{,}3\,t_{35{,}3}-0{,}29\,t_{85{,}3}$ \newline $t_{35{,}3}=0{,}199$~s, $t_{85{,}3}=0{,}278$~s & 0,053 & 0,178 \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Parámetros del modelo FOPDT por los dos métodos.}
+  \label{tab:metodos}
+\end{table}
+
+El modelo elegido es el de Smith, por su mejor ajuste:
+\begin{equation}
+  \boxed{G(s)=\frac{6{,}43\;e^{-0{,}151\,s}}{0{,}092\,s+1}\quad\left[\frac{\text{mm/s}}{\text{Hz}}\right]}
+\end{equation}
+
+El tiempo muerto de 151~ms no es del motor: suma la latencia de la orden
+Modbus del PLC~5 al variador (90--100~ms) y el inicio de la rampa del
+variador. La constante de tiempo de 92~ms agrupa la rampa del variador y la
+inercia del motor con la banda.
+
+\subsection{Validación}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{img/matlab_i1_modelos.png}
+  \caption{Modelos de Smith y de Sundaresan contra el ensayo I1 (MATLAB, \texttt{lsim}).}
+  \label{fig:i1_modelos}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{img/matlab_v1_validacion.png}
+  \caption{Validación cruzada: el modelo obtenido con I1 simulado con la entrada del ensayo V1 (22 → 42~Hz), que no se usó para identificar.}
+  \label{fig:v1_val}
+\end{figure}
+
+\begin{table}[H]
+  \centering\small
+  \begin{tabular}{lcccc}
+    \toprule
+    & \multicolumn{2}{c}{\textbf{Ajuste NRMSE}} & \multicolumn{2}{c}{\textbf{Varianza explicada (VAF)}} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    \textbf{Modelo} & I1 & V1 & I1 & V1 \\
+    \midrule
+    Smith & 83,0~\% & 78,0~\% & 97,2~\% & 97,1~\% \\
+    Sundaresan & 82,0~\% & --- & --- & --- \\
+    \bottomrule
+  \end{tabular}
+  \caption{Índices de ajuste. NRMSE $=100\,(1-\lVert y-\hat y\rVert/\lVert y-\bar y\rVert)$; VAF $=100\,(1-\operatorname{var}(y-\hat y)/\operatorname{var}(y))$.}
+  \label{tab:ajuste}
+\end{table}
+
+El modelo explica el 97~\% de la variación de la velocidad incluso en un
+ensayo que no se usó para obtenerlo. Lo que no explica es la ondulación
+mecánica y la cuantización del encoder, que no dependen de la entrada.
+
+\subsection{Curva estática y zona muerta}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{img/z1_curva_estatica.png}
+  \caption{Velocidad contra frecuencia en la rampa lenta Z1.}
+  \label{fig:z1}
+\end{figure}
+
+La relación en régimen es $v\approx 6{,}1\,f-61$~mm/s por encima de unos
+19~Hz. Por debajo la cinta no es lineal: arranca a 13,9~Hz al subir y se
+detiene a 9,3~Hz al bajar (histéresis por la fricción estática). El modelo
+lineal vale solo en la zona de trabajo de 20 a 45~Hz, que es donde operará el
+controlador de los Labs~6 y~7.

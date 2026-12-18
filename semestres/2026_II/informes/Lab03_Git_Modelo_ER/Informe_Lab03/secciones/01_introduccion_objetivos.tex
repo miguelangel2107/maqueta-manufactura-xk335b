@@ -1,0 +1,40 @@
+\section{Introducción General y Objetivos}
+
+\subsection{Introducción}
+Con este laboratorio se cierra la Fase~1 (auditoría Kaizen e ingeniería
+inversa). Los planos versión~2.0 del Lab~2, las fichas técnicas del Lab~1 y
+los activos de semestres anteriores dejan de circular como archivos sueltos
+y pasan a un repositorio Git con historial, revisión de cambios y una página
+web de consulta. Al mismo tiempo, los requerimientos de datos de los Labs~1
+y~2 se formalizan en un modelo Entidad-Relación normalizado.
+
+\subsection{Objetivo General}
+\begin{infobox}[title={Objetivo del Laboratorio Integrado}]
+    Gestionar la documentación y el software de la celda XK-335B con control
+    de versiones (Git/GitHub) y formalizar el modelo de datos de la planta,
+    de modo que el trabajo de cada semestre quede trazable y reutilizable.
+\end{infobox}
+
+\subsection{Objetivos Específicos por Asignatura}
+
+\subsubsection{Sistemas de Control II (ETN-902)}
+\begin{itemize}
+    \item Estructurar el repositorio de la planta y registrar con commits
+          descriptivos cada corrección de los planos P\&ID y eléctricos.
+    \item Publicar la documentación en una página web navegable por
+          semestre, unidad y tipo de archivo.
+\end{itemize}
+
+\subsubsection{Aplicación de Técnicas de Control (ETN-1034)}
+\begin{itemize}
+    \item Definir el flujo de ramas, Pull Requests y revisión técnica
+          (ISA~5.1 / IEC) para integrar cambios al tronco \texttt{main}.
+    \item Documentar el historial (\texttt{git log -{}-graph}) y evaluar el
+          repositorio contra el \emph{Definition of Done}.
+\end{itemize}
+
+\subsubsection{Bases de Datos (ETN-1000)}
+\begin{itemize}
+    \item Modelado Relacional de Datos: Transformar los requerimientos de telemetría y los Mockups del Laboratorio 2 en un Modelo Entidad-Relación (E-R) formal y su correspondiente Modelo Lógico, aplicando reglas estrictas de normalización (1FN, 2FN, 3FN).
+    \item Estandarización de Repositorios: Diseñar y administrar la estructura de carpetas de un repositorio Git compartido, garantizando que el código de base de datos, el middleware y los archivos CAD coexistan de forma modular y documentada.
+\end{itemize}
